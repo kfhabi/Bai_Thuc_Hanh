@@ -1,184 +1,198 @@
+// TH02: Đọc DHT11 trên mô hình nhà kính (qua Uno I2C 0x08), biến trở ADC GPIO39 và LCD I2C 0x27.
+// So sánh 2 bản lập lịch khác nhau duy nhất ở cách chờ: millis() (không chặn) vs delay(2000) (chặn).
 #include <Arduino.h>
-#include <DHT.h>
 #include <Wire.h>
 #include <esp_system.h>
 #include <hd44780.h>
 #include <hd44780ioClass/hd44780_I2Cexp.h>
-#include "sampling_schedule.h"
-#include "th2_config.h"
+
 #include "th2_core.h"
+#include "uno_dht_i2c.h"
 
-using namespace th2config;
 namespace {
-const char *MODE = sampling::name();
-struct Sample {
-  uint32_t seq=0, tMs=0, dtMs=0;
-  float temperature=NAN, humidity=NAN, temperatureMa5=NAN, humidityMa5=NAN;
-  uint16_t adcRaw=0;
-  float adcPercent=0;
-  uint32_t adcMv=0, readMs=0;
-  bool valid=false;
-  const char *error="";
-};
-DHT dht(DHT_PIN, DHT11);
+
+constexpr uint8_t kAdcPin = 39;       // Biến trở RV1 -> ADC_IN -> GPIO39 (Farm House sheet 4)
+constexpr uint8_t kButtonPin = 0;     // Nút BOOT trên ESP32 (nhấn = LOW)
+constexpr uint32_t kPeriodMs = 2000;  // Chu kỳ lấy mẫu 2000 ms (>= 1000 ms theo datasheet DHT11)
+constexpr uint32_t kDebounceMs = 35;
+constexpr uint32_t kMaxSamples = 300;
+
+#ifdef TH2_USE_DELAY
+constexpr const char *kMode = "delay";
+#else
+constexpr const char *kMode = "millis";
+#endif
+
 hd44780_I2Cexp lcd;
-th2::MovingAverage5 temperatureFilter, humidityFilter;
-th2::DebouncedButton button(BUTTON_DEBOUNCE_MS);
-Sample lastSample;
-uint32_t sampleCount=0, nextEventId=1, validCount=0, errorCount=0;
-uint32_t buttonPressCount=0, lastMeasurementMs=0;
-bool hasMeasurement=false, recording=true, lcdDetected=false;
-bool lcdFilteredPage=false, lcdDirty=true;
-char bootId[12]={}, sessionId[32]={};
-int lcdStatus=-1;
-uint8_t lcdAddress=0, i2cAddresses[16]={}, i2cAddressCount=0;
-uint32_t i2cScanMs=0;
-const char *sampleHeader=
-  "boot_id,session_id,mode,seq,t_ms,dt_ms,temp_c,rh_pct,valid,error,"
-  "adc_raw,adc_percent,adc_mv,temp_ma5,rh_ma5,read_ms";
+th2::MovingAverage5 tempMa5, humMa5;
+th2::DebouncedButton button(kDebounceMs);
 
-String csvNumber(float value) { return isfinite(value)?String(value,2):String(); }
-String csvQuoted(const char *value) {
-  String out="\"";
-  while(*value) { if(*value=='"') out+='"'; out+=*value++; }
-  return out+'"';
+char bootId[12] = {};
+char sessionId[16] = {};
+uint32_t seqNo = 0, validCount = 0, errorCount = 0, eventId = 1;
+uint32_t lastSampleMs = 0, nextDueMs = 0;
+bool recording = true, lcdReady = false, showFilteredLcd = false;
+
+String fmtFloat(float v) { return isfinite(v) ? String(v, 2) : String(); }
+
+void logEvent(const char *type, const String &detail) {
+  String safe = detail;
+  safe.replace("\"", "\"\"");
+  Serial.printf("#EVENT,%s,%s,%s,%lu,%lu,\"%s\",\"%s\"\n",
+                bootId, sessionId, kMode,
+                static_cast<unsigned long>(eventId++),
+                static_cast<unsigned long>(millis()),
+                type, safe.c_str());
 }
-void addEvent(const char *type,const String &detail) {
-  Serial.print("#EVENT,");
-  Serial.print(String(bootId)+','+sessionId+','+MODE+','+String(nextEventId++)+','+String(millis())+',');
-  Serial.println(csvQuoted(type)+','+csvQuoted(detail.c_str()));
+
+void writeLcdLine(uint8_t row, const String &text) {
+  if (!lcdReady) return;
+  lcd.setCursor(0, row);
+  for (uint8_t i = 0; i < 16; ++i) lcd.write(i < text.length() ? text[i] : ' ');
 }
-void startNewSession() {
-  snprintf(sessionId,sizeof(sessionId),"%s-1",bootId);
-  Serial.println(sampleHeader);
-  addEvent("session","TH02 individual option A; mode="+String(MODE));
-}
-void scanI2c() {
-  i2cAddressCount=0; const uint32_t started=millis();
-  for(uint8_t address=1;address<127;++address) {
-    Wire.beginTransmission(address);
-    if(Wire.endTransmission()==0 && i2cAddressCount<sizeof(i2cAddresses)) {
-      i2cAddresses[i2cAddressCount++]=address;
-      Serial.printf("#I2C,0x%02X,ACK\n",address);
+
+void initI2cAndLcd() {
+  if (!uno_dht::begin()) {
+    logEvent("i2c_scan", "bus_init_failed");
+    return;
+  }
+  String found;
+  for (uint8_t addr = 0x08; addr <= 0x77; ++addr) {
+    Wire.beginTransmission(addr);
+    if (Wire.endTransmission() == 0) {
+      char hex[6];
+      snprintf(hex, sizeof(hex), "0x%02X", addr);
+      if (found.length()) found += ' ';
+      found += hex;
+      Serial.printf("#I2C,%s,ACK\n", hex);
     }
   }
-  i2cScanMs=millis()-started;
-  String detail="SDA="+String(SDA_PIN)+" SCL="+String(SCL_PIN)+" addresses=";
-  if(!i2cAddressCount) detail+="none";
-  for(uint8_t i=0;i<i2cAddressCount;++i) {
-    char address[8]; snprintf(address,sizeof(address),"0x%02X",i2cAddresses[i]);
-    if(i) detail+=' '; detail+=address;
-  }
-  addEvent("i2c_scan",detail+" scan_ms="+String(i2cScanMs));
-}
-void initializeLcd() {
-  lcdDetected=false; lcdAddress=0;
-  if(!LCD_ENABLED) { lcdStatus=-2; addEvent("lcd","disabled in th2_config.h"); return; }
-  if(!i2cAddressCount) { lcdStatus=-1; addEvent("lcd","no I2C device; Serial logging continues"); return; }
-  lcdStatus=lcd.begin(LCD_COLS,LCD_ROWS); lcdDetected=lcdStatus==0;
-  if(lcdDetected) {
-    lcdAddress=lcd.getProp(hd44780_I2Cexp::Prop_addr); lcd.backlight();
-    addEvent("lcd","initialized address="+String(lcdAddress)+" geometry="+
-      String(LCD_COLS)+"x"+String(LCD_ROWS));
-  } else addEvent("lcd","initialization failed status="+String(lcdStatus));
-  lcdDirty=true;
-}
-void printLcdLine(uint8_t row,const String &text) {
-  if(!lcdDetected || row>=LCD_ROWS) return;
-  lcd.setCursor(0,row);
-  for(uint8_t col=0;col<LCD_COLS;++col) lcd.write(col<text.length()?text[col]:' ');
-}
-void updateLcd() {
-  if(!lcdDirty || !lcdDetected) return;
-  lcdDirty=false;
-  if(!sampleCount) {
-    printLcdLine(0,"TH02 "+String(MODE)); printLcdLine(1,"Waiting DHT11...");
-  } else {
-    const Sample &s=lastSample;
-    if(!s.valid) {
-      printLcdLine(0,"DHT11 READ ERROR");
-      printLcdLine(1,"ADC:"+String(s.adcRaw)+" #"+String(s.seq));
-    } else if(!lcdFilteredPage) {
-      printLcdLine(0,"T:"+String(s.temperature,1)+"C H:"+String(s.humidity,0)+"%");
-      printLcdLine(1,"ADC:"+String(s.adcRaw)+" #"+String(s.seq));
-    } else {
-      printLcdLine(0,"MA5 T:"+(isfinite(s.temperatureMa5)?String(s.temperatureMa5,1)+"C":String("waiting")));
-      printLcdLine(1,"H:"+(isfinite(s.humidityMa5)?String(s.humidityMa5,1)+"%":String("waiting"))+
-        " A:"+String(s.adcPercent,0)+"%");
+  logEvent("i2c_scan", "SDA=33 SCL=32 addresses=" + (found.length() ? found : String("none")));
+
+  if (found.indexOf("0x27") >= 0 || found.indexOf("0x3F") >= 0) {
+    lcdReady = (lcd.begin(16, 2) == 0);
+    if (lcdReady) {
+      lcd.backlight();
+      writeLcdLine(0, String("TH02 ") + kMode);
+      writeLcdLine(1, "Waiting DHT11...");
     }
   }
-  if(LCD_ROWS>2) printLcdLine(2,String(MODE)+" "+(recording?"REC":"STOP"));
-  if(LCD_ROWS>3) printLcdLine(3,"Button: "+String(buttonPressCount));
 }
-void toggleLcd(const char *source) {
-  lcdFilteredPage=!lcdFilteredPage; lcdDirty=true;
-  addEvent(source,String("lcd_page=")+(lcdFilteredPage?"filtered":"raw"));
+
+// Khác biệt duy nhất giữa 2 bản: delay() đứng yên chờ 2000 ms, còn millis() kiểm tra mốc thời gian.
+bool sampleReady(uint32_t now) {
+#ifdef TH2_USE_DELAY
+  (void)now;
+  delay(kPeriodMs);
+  return true;
+#else
+  if (uint32_t(now - nextDueMs) < kPeriodMs) return false;
+  nextDueMs += kPeriodMs;
+  if (uint32_t(now - nextDueMs) >= kPeriodMs) nextDueMs = now;
+  return true;
+#endif
 }
-String sampleCsv(const Sample &s) {
-  String line; line.reserve(200);
-  line=String(bootId)+','+sessionId+','+MODE+','+String(s.seq)+','+String(s.tMs)+','+String(s.dtMs);
-  line+=','+csvNumber(s.temperature)+','+csvNumber(s.humidity);
-  line+=s.valid?",1,":",0,"; line+=s.error;
-  line+=','+String(s.adcRaw)+','+String(s.adcPercent,2)+','+String(s.adcMv);
-  line+=','+csvNumber(s.temperatureMa5)+','+csvNumber(s.humidityMa5)+','+String(s.readMs);
-  return line;
+
+void serviceInputs() {
+  if (button.update(digitalRead(kButtonPin) == LOW, millis())) {
+    showFilteredLcd = !showFilteredLcd;
+    logEvent("button", String("lcd_page=") + (showFilteredLcd ? "ma5" : "raw"));
+  }
+  while (Serial.available() > 0) {
+    if (Serial.read() == '?') {
+      Serial.printf("#PONG,%lu\n", static_cast<unsigned long>(millis()));
+    }
+  }
 }
+
 void takeSample() {
-  if(!recording || sampleCount>=MAX_SAMPLES) return;
-  const uint32_t started=millis();
-  // No backfilled samples after a slow request, pause, or new session.
-  if(hasMeasurement && !th2::sampleDue(started,lastMeasurementMs,SAMPLE_PERIOD_MS)) return;
-  lastMeasurementMs=started; hasMeasurement=true;
-  Sample s; s.seq=sampleCount+1; s.tMs=started;
-  s.dtMs=sampleCount?uint32_t(started-lastSample.tMs):0;
-  s.adcRaw=analogRead(ADC_PIN); s.adcPercent=s.adcRaw*100.0f/4095.0f;
-  // Calibrated voltage is a second ADC conversion, not the same raw sample.
-  s.adcMv=analogReadMilliVolts(ADC_PIN);
-  const float humidity=dht.readHumidity(), temperature=dht.readTemperature();
-  if(!isfinite(temperature)||!isfinite(humidity)) s.error="dht_read_failed";
-  else if(humidity<0||humidity>100||temperature< -40||temperature>80) s.error="out_of_range";
-  else {
-    s.valid=true; s.temperature=temperature; s.humidity=humidity;
-    temperatureFilter.add(temperature); humidityFilter.add(humidity);
-    s.temperatureMa5=temperatureFilter.value(); s.humidityMa5=humidityFilter.value();
+  const uint32_t started = millis();
+  const uint32_t dtMs = seqNo ? uint32_t(started - lastSampleMs) : 0;
+  lastSampleMs = started;
+  ++seqNo;
+
+  const uint16_t adcRaw = analogRead(kAdcPin);
+  const float adcPct = adcRaw * 100.0f / 4095.0f;
+  const uint32_t adcMv = analogReadMilliVolts(kAdcPin);
+
+  const uno_dht::Reading dht = uno_dht::read();
+  const bool valid = (dht.status == uno_dht::Status::Ok);
+  float temp = NAN, hum = NAN, tMa5 = NAN, hMa5 = NAN;
+  const char *err = "";
+
+  if (valid) {
+    ++validCount;
+    temp = dht.temperatureTenths / 10.0f;
+    hum = dht.humidityTenths / 10.0f;
+    tempMa5.add(temp);
+    humMa5.add(hum);
+    tMa5 = tempMa5.value();
+    hMa5 = humMa5.value();
+  } else {
+    ++errorCount;
+    err = uno_dht::statusName(dht.status);
+    logEvent("sensor_error", "seq=" + String(seqNo) + " " + err);
   }
-  s.readMs=millis()-started; lastSample=s; ++sampleCount;
-  if(s.valid) ++validCount;
-  else { ++errorCount; addEvent("sensor_error","seq="+String(s.seq)+" "+s.error); }
-  Serial.println(sampleCsv(s)); lcdDirty=true;
-  if(sampleCount==MAX_SAMPLES) {
-    recording=false; addEvent("finished","samples="+String(sampleCount)+" valid="+String(validCount)+" errors="+String(errorCount));
+
+  const uint32_t readMs = millis() - started;
+  Serial.printf("%s,%s,%s,%lu,%lu,%lu,%s,%s,%d,%s,%u,%.2f,%lu,%s,%s,%lu\n",
+                bootId, sessionId, kMode,
+                static_cast<unsigned long>(seqNo),
+                static_cast<unsigned long>(started),
+                static_cast<unsigned long>(dtMs),
+                fmtFloat(temp).c_str(), fmtFloat(hum).c_str(),
+                valid ? 1 : 0, err,
+                adcRaw, adcPct, static_cast<unsigned long>(adcMv),
+                fmtFloat(tMa5).c_str(), fmtFloat(hMa5).c_str(),
+                static_cast<unsigned long>(readMs));
+
+  if (lcdReady) {
+    if (!valid) {
+      writeLcdLine(0, "DHT11 ERR: " + String(err));
+      writeLcdLine(1, "ADC:" + String(adcRaw) + " #" + String(seqNo));
+    } else if (!showFilteredLcd) {
+      writeLcdLine(0, "T:" + String(temp, 1) + "C H:" + String(hum, 0) + "%");
+      writeLcdLine(1, "ADC:" + String(adcRaw) + " #" + String(seqNo));
+    } else {
+      writeLcdLine(0, "MA5 T:" + (isfinite(tMa5) ? String(tMa5, 1) + "C" : String("--")));
+      writeLcdLine(1, "H:" + (isfinite(hMa5) ? String(hMa5, 1) + "%" : String("--")) +
+                          " A:" + String(adcPct, 0) + "%");
+    }
+  }
+
+  if (seqNo >= kMaxSamples) {
+    logEvent("finished", "samples=" + String(seqNo) + " valid=" + String(validCount) +
+                             " errors=" + String(errorCount));
+    recording = false;
   }
 }
 
-} // namespace
+}  // namespace
 
 void setup() {
+  uno_dht::safePumpOff();
   Serial.begin(115200);
-  pinMode(BUTTON_PIN,INPUT_PULLUP);
-  pinMode(ADC_PIN,INPUT);
+  pinMode(kAdcPin, INPUT);
   analogReadResolution(12);
-  analogSetPinAttenuation(ADC_PIN,ADC_11db);
-  dht.begin();
-  snprintf(bootId,sizeof(bootId),"%08lx",(unsigned long)esp_random());
-  startNewSession();
-  Wire.begin(SDA_PIN,SCL_PIN);
-  Wire.setClock(100000);
-  Wire.setTimeOut(20);
-  scanI2c();
-  initializeLcd();
-  sampling::reset(millis());
-  updateLcd();
-  Serial.printf("#READY,TH02,%s,period_ms=%lu,max_samples=%u\n",MODE,
-    (unsigned long)SAMPLE_PERIOD_MS,(unsigned)MAX_SAMPLES);
+  analogSetPinAttenuation(kAdcPin, ADC_11db);
+  pinMode(kButtonPin, INPUT_PULLUP);
+
+  snprintf(bootId, sizeof(bootId), "%08lx", static_cast<unsigned long>(esp_random()));
+  snprintf(sessionId, sizeof(sessionId), "%s-1", bootId);
+
+  Serial.println("boot_id,session_id,mode,seq,t_ms,dt_ms,temp_c,rh_pct,valid,error,"
+                 "adc_raw,adc_percent,adc_mv,temp_ma5,rh_ma5,read_ms");
+  logEvent("session", String("TH02 greenhouse; Uno=0x08; ADC=GPIO39; mode=") + kMode);
+  initI2cAndLcd();
+  Serial.printf("#READY,TH02,%s,period_ms=%lu,max_samples=%lu\n",
+                kMode, static_cast<unsigned long>(kPeriodMs),
+                static_cast<unsigned long>(kMaxSamples));
+  nextDueMs = millis();
 }
 
 void loop() {
-  if(button.update(digitalRead(BUTTON_PIN)==LOW,millis())) {
-    ++buttonPressCount;
-    toggleLcd("button");
+  serviceInputs();
+  if (recording && sampleReady(millis())) {
+    takeSample();
   }
-  if(recording && sampling::ready(millis())) takeSample();
-  updateLcd();
-  delay(1); // Yield one RTOS tick; this is not the sampling interval.
 }

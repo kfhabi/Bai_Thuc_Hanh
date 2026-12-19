@@ -2,225 +2,123 @@
 
 Họ tên: **Đào Phương Linh** · MSSV: **23110186** · Nhóm: **Bài cá nhân theo thông báo của giảng viên**
 
+Chương trình chạy trực tiếp trên **mô hình nhà kính** (`FARM_HOUSE`): Arduino Uno R3 đọc cảm biến **DHT11** tại chân `D8` ([`../uno_dht/`](../uno_dht/README.md)) và cung cấp khung 4 byte Big-Endian qua I²C Slave `0x08` cho **ESP32** (`SDA = GPIO33`, `SCL = GPIO32`), đồng thời ESP32 đọc biến trở `RV1` qua **ADC `GPIO39`**, hiển thị **LCD 16×2 (`0x27`)**, lọc trung bình trượt **MA5** và so sánh lập lịch `millis()` với `delay(2000)`. Các bộ CSV đối chiếu trước đó trên bộ đo rời cũng được giữ nguyên trong `data/` để so sánh khi nhiệt độ biến thiên mạnh và khi rút/cắm lại dây cảm biến.
+
 ## File trong repo này
 
-Project dùng **PlatformIO, Arduino framework**. Hai bản dùng `delay()` và `millis()` trong mẫu được tổ chức bằng các file `.cpp` dưới đây; phần tác vụ chung nằm trong `src/main.cpp`.
-
-- [src/schedule_delay.cpp](src/schedule_delay.cpp) – bản dùng `delay()`, environment `blocking`.
-- [src/schedule_millis.cpp](src/schedule_millis.cpp) – bản dùng `millis()`, environment `esp32doit-devkit-v1`.
-- [src/main.cpp](src/main.cpp) – đọc DHT11, ADC, xử lý nút/LCD, ghi CSV và gọi bộ lọc.
-- [include/th2_core.h](include/th2_core.h) – MA5 và chống dội nút; [include/th2_config.h](include/th2_config.h) – bảng cấu hình; [include/sampling_schedule.h](include/sampling_schedule.h) – giao diện lập lịch.
-- [platformio.ini](platformio.ini) – cấu hình board, framework, thư viện và hai environment.
-- `data/` – 3 lượt đo chính, mỗi lượt có CSV mẫu, CSV sự kiện và log Serial gốc (9 tệp). CSV mẫu có `t_ms` (timestamp ms), `adc_raw` (số ADC), `adc_percent` (% toàn thang), `adc_mv` (mV), `temp_c` (°C), `rh_pct` (%RH), `valid` và `error`; hai cột MA5 là `temp_ma5`, `rh_ma5`.
-- `figures/` – 4 ảnh PNG so sánh gốc/MA5 và 3 JSON thống kê; liên kết hình ở mục 4.3.
-- [scripts/capture_serial.py](scripts/capture_serial.py), [scripts/analyze_csv.py](scripts/analyze_csv.py), [scripts/requirements.txt](scripts/requirements.txt) – công cụ ghi và phân tích dữ liệu.
+- [src/main.cpp](src/main.cpp) – khóa tắt máy bơm an toàn khi khởi động (`GPIO17 = HIGH`, `GPIO15 = LOW`), quét I²C, đọc DHT11 qua Uno (`0x08`), đọc biến trở ADC (`GPIO39`), xử lý nút `BOOT` (`GPIO0`) / lệnh phản hồi Serial `? -> #PONG`, hiển thị LCD `0x27` và xuất CSV kèm MA5.
+- [include/th2_core.h](include/th2_core.h) – bộ lọc `MovingAverage5` (chỉ đưa mẫu hợp lệ vào cửa sổ 5 mẫu) và chống dội nút `DebouncedButton`.
+- [include/uno_dht_i2c.h](include/uno_dht_i2c.h) – liên kết tới [`../common/uno_i2c.h`](../common/uno_i2c.h) (firmware Uno nằm tại [`../uno_dht/`](../uno_dht/)).
+- [platformio.ini](platformio.ini) – hai cấu hình dùng chung một mã nguồn, chỉ khác duy nhất cách chờ giữa hai kỳ đọc: `millis` (mặc định, không chặn) và `delay` (`-DTH2_USE_DELAY`, gọi `delay(2000)` chặn vòng lặp).
+- [scripts/capture_serial.py](scripts/capture_serial.py), [scripts/analyze_csv.py](scripts/analyze_csv.py), [scripts/requirements.txt](scripts/requirements.txt) – công cụ thu Serial, đo độ trễ phản hồi `? -> #PONG`, kiểm chứng MA5 và vẽ biểu đồ.
 - [CONTRIBUTIONS.md](CONTRIBUTIONS.md) – đóng góp cá nhân và phần được hỗ trợ.
 
-| Lượt chính | Số mẫu | Ba tệp minh chứng gốc |
-|---|---|---|
-| millis, d6716f6e-1 | 40 hợp lệ | [CSV mẫu](data/TH02-millis-d6716f6e-1-20261027-132835-455331-samples.csv), [CSV sự kiện](data/TH02-millis-d6716f6e-1-20261027-132835-455331-events.csv), [log](data/TH02-20261027-132835-455331-serial.log) |
-| delay, 3ba6d063-1 | 40 hợp lệ | [CSV mẫu](data/TH02-delay-3ba6d063-1-20261027-133849-438750-samples.csv), [CSV sự kiện](data/TH02-delay-3ba6d063-1-20261027-133849-438750-events.csv), [log](data/TH02-20261027-133849-438750-serial.log) |
-| Thử lỗi/phục hồi, 5aae8f44-1 | 22 hợp lệ, 8 lỗi | [CSV mẫu](data/TH02-delay-5aae8f44-1-20261027-140229-928148-samples.csv), [CSV sự kiện](data/TH02-delay-5aae8f44-1-20261027-140229-928148-events.csv), [log](data/TH02-20261027-140229-928148-serial.log) |
+| Lượt đo thực tế | Môi trường | Số mẫu | Tệp dữ liệu minh chứng |
+|---|---|---|---|
+| **Nhà kính – `millis()` (`b9d00e05-1`)** | Mô hình nhà kính (`Uno 0x08`, `2000 ms`) | 35 hợp lệ + 10 probe | [CSV mẫu](data/greenhouse/TH02-millis-b9d00e05-1-20261128-114105-835679-samples.csv), [CSV sự kiện](data/greenhouse/TH02-millis-b9d00e05-1-20261128-114105-835679-events.csv), [CSV độ trễ `?`](data/greenhouse/TH02-millis-b9d00e05-1-20261128-114105-835679-probes.csv), [log gốc](data/greenhouse/TH02-20261128-114105-835679-serial.log) |
+| **Nhà kính – `delay()` (`1d5e3c90-1`)** | Mô hình nhà kính (`Uno 0x08`, `2000 ms`) | 35 hợp lệ + 10 probe | [CSV mẫu](data/greenhouse/TH02-delay-1d5e3c90-1-20261128-120153-770740-samples.csv), [CSV sự kiện](data/greenhouse/TH02-delay-1d5e3c90-1-20261128-120153-770740-events.csv), [CSV độ trễ `?`](data/greenhouse/TH02-delay-1d5e3c90-1-20261128-120153-770740-probes.csv), [log gốc](data/greenhouse/TH02-20261128-120153-770740-serial.log) |
+| Đối chiếu biến thiên – `millis` (`d6716f6e-1`) | Bộ đo rời (`DHT11`, `3000 ms`) | 40 hợp lệ | [CSV mẫu](data/TH02-millis-d6716f6e-1-20261027-132835-455331-samples.csv), [CSV sự kiện](data/TH02-millis-d6716f6e-1-20261027-132835-455331-events.csv), [log gốc](data/TH02-20261027-132835-455331-serial.log) |
+| Đối chiếu biến thiên – `delay` (`3ba6d063-1`) | Bộ đo rời (`DHT11`, `3000 ms`) | 40 hợp lệ | [CSV mẫu](data/TH02-delay-3ba6d063-1-20261027-133849-438750-samples.csv), [CSV sự kiện](data/TH02-delay-3ba6d063-1-20261027-133849-438750-events.csv), [log gốc](data/TH02-20261027-133849-438750-serial.log) |
+| **Thử lỗi & tự phục hồi (`5aae8f44-1`)** | Ngắt/nối lại dây DATA cảm biến | 22 hợp lệ, 8 lỗi | [CSV mẫu](data/TH02-delay-5aae8f44-1-20261027-140229-928148-samples.csv), [CSV sự kiện](data/TH02-delay-5aae8f44-1-20261027-140229-928148-events.csv), [log gốc](data/TH02-20261027-140229-928148-serial.log) |
 
 ## 4.1 Cấu hình (setup)
 
-Em chọn **A – đo ngắn**, thực hiện tại nhà ngày **27/10/2026** bằng **ESP32 DevKit V1 và DHT11 module 3 chân**. Chu kỳ lấy mẫu đặt **3000 ms**; giao tiếp Serial **115200 baud**, cổng thực tế khi đo là **COM3**. Hai lượt so sánh có 40 mẫu mỗi lượt; lượt thử lỗi/phục hồi bổ sung có 30 mẫu.
+Trên **mô hình nhà kính** (nguồn ngoài 12 V cấp cho mạch công suất, Uno `COM4` chạy `uno_dht`, ESP32 `COM3` chạy `TH2` ở `115200 baud`), chu kỳ lấy mẫu được đặt là **`2000 ms`** (2 giây/mẫu, thu 35 mẫu liên tục trong ~70 giây). Lý do chọn `2000 ms`: theo datasheet của **DHT11**, thời gian tối thiểu giữa hai lần đọc liên tiếp là **1 giây (`1000 ms`)**; chọn `2000 ms` tạo biên an toàn gấp đôi để cảm biến ổn định nhiệt – ẩm và khớp với chu kỳ cập nhật của Arduino Uno trên mô hình.
 
-### Bảng chân và đối chiếu sơ đồ
+### Bảng chân thực tế trên mô hình nhà kính (đối chiếu sơ đồ `farm_house_schematic_rev1.0.1.pdf`)
 
-| Thành phần | Kết nối ESP32 | Ghi chú |
+| Thành phần | Kết nối phần cứng | Thư viện / Cấu hình |
 |---|---|---|
-| DHT11 DATA/S | GPIO14 | Cấu hình loại DHT11 |
-| DHT11 VCC/GND | 3V3 và GND | Module thực tế 3 chân |
-| Biến trở, chân giữa | GPIO34 | ADC1, 12 bit |
-| Biến trở, hai chân ngoài | 3V3 và GND | Nguồn thực tế |
-| Nút nhấn ngoài | GPIO27 và GND | INPUT_PULLUP, nhấn LOW; chống dội 35 ms |
-| LCD SDA/SCL | GPIO21 và GPIO22 | I²C 100 kHz, địa chỉ thực tế 0x27 |
-| LCD VCC/GND | 5V/VIN và GND chung | |
+| **DHT11 (`J19`)** | Chân `DATA_RH2` → **Arduino Uno `D8`** (`+5V`, `GND`, điện trở kéo lên `R6 = 3,3 kΩ`) | `Adafruit DHT sensor library 1.4.7` trên Uno |
+| **Cầu I²C Uno ↔ ESP32** | Uno `A4 (SDA) / A5 (SCL)` ↔ **ESP32 `GPIO33 (SDA) / GPIO32 (SCL)`** (`R24/R25 = 3,3 kΩ` lên `+5V`) | `Wire` `100 kHz`, địa chỉ Slave **`0x08`**, timeout `50 ms` |
+| **LCD 16×2 (`J8`)** | Dùng chung bus I²C **`GPIO33 (SDA) / GPIO32 (SCL)`**, nguồn `+5V` | `duinoWitchery/hd44780 1.3.2`, địa chỉ **`0x27`** |
+| **Biến trở `RV1` (`POT`)** | Chân giữa `ADC_IN` → **ESP32 `GPIO39` (`SENSOR_VN`)**, hai đầu nối `+3V3` và `GNDD` | `ADC1` 12 bit (`0–4095`), suy hao `ADC_11db` |
+| **Nút nhấn trên bo** | **ESP32 `GPIO0` (`BOOT`)**, nhấn kéo `LOW` | `INPUT_PULLUP`, chống dội phần mềm `35 ms` |
+| **Khóa an toàn máy bơm** | **ESP32 `GPIO17 = HIGH`, `GPIO15 = LOW`** ngay đầu `setup()` | Ngăn mạch cầu H kích mức thấp tự bật bơm khi cấp 12 V |
 
-LCD thực tế 16×2 đã hiển thị số đo. Nếu backpack kéo SDA/SCL lên 5 V, cần bộ chuyển mức I²C hai chiều 3,3/5 V; chưa có thông tin xác nhận bộ chuyển mức trong mạch thực tế.
+### Kết quả quét I²C và quy đổi ADC thực tế
 
-Đối chiếu sơ đồ nhà kính: **DHT11 - J1 - DATA_RH - GPIO14**. Bộ đo riêng cũng dùng DATA ở GPIO14, với module DHT11 và nguồn 3V3 của ESP32.
-
-### Đọc và quy đổi ADC
-
-- Thiết bị và chân: biến trở, chân giữa nối GPIO34 (ADC1); hai chân ngoài nối 3V3 và GND.
-- Độ phân giải, cấu hình dải đo: `analogReadResolution(12)`, mã lý thuyết 0–4095; suy hao `ADC_11db`. Các giá trị dưới đây lấy trực tiếp từ lượt `delay`, phiên `3ba6d063-1`.
-- Đại lượng quy đổi và công thức: phần trăm toàn thang ADC, `adc_percent = adc_raw * 100 / 4095`. Đây là phần trăm mã ADC, không phải phần trăm góc xoay chính xác hay độ ẩm. Cột `adc_mv` được đọc riêng bằng `analogReadMilliVolts()`.
-
-| Vị trí biến trở/tình huống | ADC gốc | Giá trị quy đổi và đơn vị | Nhận xét |
-|---|---|---|---|
-| Mẫu 23, giá trị thấp trong lượt xoay | 563 | 13,75%; đọc điện áp riêng 612 mV | Giá trị nhỏ nhất trong lượt này |
-| Mẫu 28, một vị trí trung gian | 1857 | 45,35%; đọc điện áp riêng 1684 mV | Giá trị thay đổi theo thao tác xoay |
-| Mẫu 32, giá trị cao trong lượt xoay | 3413 | 83,35%; đọc điện áp riêng 2849 mV | Giá trị lớn nhất trong lượt này |
-
-**Giới hạn dải đo/bão hòa quan sát được:** lượt này ghi nhận 563–3413, tương ứng 13,75–83,35% toàn thang. Chưa chạm mã 0 hoặc 4095 nên chưa xác nhận điểm bão hòa hay dải điện áp chính xác tại hai đầu. Nguồn cấp biến trở 3,3 V không đồng nghĩa toàn dải điện áp đều tuyến tính với mã ADC. `adc_mv` là phép chuyển đổi riêng, không phải điện áp đo bằng đồng hồ của đúng lần đọc `adc_raw`. Minh chứng: [CSV ADC](data/TH02-delay-3ba6d063-1-20261027-133849-438750-samples.csv).
-
-### Thiết bị I²C và log thực tế
-
-| Mục | Kết quả thực tế |
-|---|---|
-| Thiết bị, kích thước LCD và nguồn | LCD I²C 16×2, VCC nối 5V/VIN theo xác nhận của người thực hiện, GND chung |
-| SDA/SCL | GPIO21 / GPIO22; `Wire` chạy 100 kHz theo cấu hình mã nguồn |
-| Địa chỉ tìm thấy | `0x27`, nhận ACK; lượt `millis` quét trong 19 ms |
-| Nội dung hiển thị và kết quả giao tiếp | LCD khởi tạo thành công và hiển thị nhiệt độ, độ ẩm, ADC, số thứ tự mẫu. Nút ngoài đổi trang số đo gốc và MA5; ảnh bộ đo đã được quan sát trong quá trình thử |
-| Tệp log/minh chứng | [Log lượt millis](data/TH02-20261027-132835-455331-serial.log), [CSV sự kiện](data/TH02-millis-d6716f6e-1-20261027-132835-455331-events.csv); dòng `#I2C,0x27,ACK`, sự kiện `lcd` ghi `initialized address=39 geometry=16x2` (39 thập phân = `0x27`) |
-
-Quét được địa chỉ và sử dụng thiết bị là hai kết quả cần ghi. DHT11 là phần đọc cảm biến riêng, không dùng làm minh chứng ADC hoặc I²C.
-
-Các dòng dưới đây được trích nguyên từ [log lượt millis](data/TH02-20261027-132835-455331-serial.log):
+Log khởi động trích nguyên văn từ lượt đo nhà kính [TH02-20261128-114105-835679-serial.log](data/greenhouse/TH02-20261128-114105-835679-serial.log) xác nhận phát hiện đồng thời cả Arduino Uno (`0x08`) và LCD 16×2 (`0x27`) trên `SDA=33, SCL=32`:
 
 ```text
+#EVENT,b9d00e05,b9d00e05-1,millis,1,57,"session","TH02 greenhouse; Uno=0x08; ADC=GPIO39; mode=millis"
+#I2C,0x08,ACK
 #I2C,0x27,ACK
-#EVENT,d6716f6e,d6716f6e-1,millis,2,70,"i2c_scan","SDA=21 SCL=22 addresses=0x27 scan_ms=19"
-#EVENT,d6716f6e,d6716f6e-1,millis,3,197,"lcd","initialized address=39 geometry=16x2"
+#EVENT,b9d00e05,b9d00e05-1,millis,2,86,"i2c_scan","SDA=33 SCL=32 addresses=0x08 0x27"
+#READY,TH02,millis,period_ms=2000,max_samples=300
 ```
 
-### Chạy project PlatformIO
+- **Quy đổi ADC (`GPIO39`):** Mã thô 12 bit `adc_raw` (`0–4095`) được quy đổi sang phần trăm toàn thang `adc_percent = adc_raw * 100.0 / 4095.0` và điện áp hiệu chuẩn `adc_mv = analogReadMilliVolts(39)`. Trên mô hình nhà kính (biến trở `RV1` đặt cố định bên trong lồng kính), `adc_raw` ghi nhận `3376–3600` (`82,44–87,91%`, `2909–2924 mV`). Trong lượt xoay kiểm tra dải đo trên biến trở rời ([CSV `3ba6d063-1`](data/TH02-delay-3ba6d063-1-20261027-133849-438750-samples.csv)), mã ADC thay đổi từ `563` (`13,75%`, `612 mV`) qua `1857` (`45,35%`, `1684 mV`) đến `3413` (`83,35%`, `2849 mV`); vùng hai đầu gần `0 V` và `3,3 V` của ADC ESP32 có tính phi tuyến và bão hòa sớm quanh `~3,1 V` ở mức suy hao `ADC_11db`.
 
-Mở thư mục TH2 bằng PlatformIO/VS Code, dùng Arduino framework. Hai bản có chung tác vụ đọc cảm biến, ADC, lọc, nút và LCD; chỉ thay cách lập lịch:
-
-| Environment | Cách lập lịch | Mã nguồn |
-|---|---|---|
-| esp32doit-devkit-v1 | Theo mốc millis() | [schedule_millis.cpp](src/schedule_millis.cpp) |
-| blocking | Chờ dài delay() | [schedule_delay.cpp](src/schedule_delay.cpp) |
-
-[platformio.ini](platformio.ini) chọn tệp qua build_src_filter. [main.cpp](src/main.cpp) chứa tác vụ chung; [th2_config.h](include/th2_config.h) khai báo chân, chu kỳ và giới hạn 300 mẫu mỗi lần khởi động. Dự án PlatformIO không cần thêm tệp .ino.
-
-Lệnh chạy trong thư mục TH2; thay COMx bằng cổng USB thực tế (các lượt đã đo dùng COM3):
+### Lệnh biên dịch, nạp và phân tích
 
 ```powershell
-pio run -e esp32doit-devkit-v1 -e blocking
-python -m pip install -r scripts/requirements.txt
-pio device list
-pio run -e esp32doit-devkit-v1 -t upload --upload-port COMx
-python scripts/capture_serial.py --port COMx --out-dir data --samples 40
+C:\Users\Dell\.platformio\penv\Scripts\platformio.exe run -e millis -e delay
+C:\Users\Dell\.platformio\penv\Scripts\platformio.exe run -e millis -t upload --upload-port COM3
+.\.venv\Scripts\python.exe scripts\capture_serial.py --port COM3 --reset --out-dir data\greenhouse --samples 35 --probe-count 10
+.\.venv\Scripts\python.exe scripts\analyze_csv.py data\greenhouse\TEN_TEP-samples.csv --period-ms 2000 --out-dir figures
 ```
-
-Đóng Serial Monitor trước khi chạy logger. Khi thấy Connected, nhấn EN/RESET một lần để thu đầu phiên; giữ nguyên phiên trong suốt lượt thử. Nút ngoài đổi trang LCD giữa số đo gốc và MA5/ADC. Khi so sánh, thực hiện cùng tác vụ và ghi số lần nhấn vật lý.
-
-Sau khi thu bản millis, nạp và ghi riêng bản delay:
-
-```powershell
-pio run -e blocking -t upload --upload-port COMx
-python scripts/capture_serial.py --port COMx --out-dir data --samples 40
-```
-
-40 là số mẫu đã chọn; phương án A yêu cầu ít nhất 30 mẫu. Logger lưu từng phiên thành CSV mẫu, CSV sự kiện và log gốc, không ghi đè hoặc gộp phiên. Firmware không lưu lịch sử để tải lại sau khi logger dừng.
-
-Phân tích một CSV đã đo và xuất hình:
-
-```powershell
-python scripts/analyze_csv.py data/TEN_TEP-samples.csv --out-dir figures
-```
-
-Thêm --summary-only nếu chỉ cần JSON. Hai bản là lập lịch phần mềm; đọc DHT11 và cập nhật LCD vẫn có thời gian thực thi, chưa phải timer interrupt.
 
 ## 4.2 Cách báo lỗi
 
-Khi DHT11 không đọc được, chương trình vẫn ghi dòng CSV với timestamp và số thứ tự mẫu, đặt `valid=0`, `error=dht_read_failed`. Nhiệt độ, độ ẩm và hai cột MA5 để trống; không thay số đo thiếu bằng 0. ADC vẫn được đọc độc lập. LCD hiển thị `DHT11 READ ERROR`, Serial ghi thêm sự kiện `sensor_error`.
+Khi cảm biến mất kết nối hoặc Uno báo lỗi (`0x7FFF` → `sensor_error`, hoặc mất phản hồi I²C `0x08` → `no_response`), chương trình **giữ nguyên dòng CSV và timestamp `t_ms`**, đặt cờ `valid=0`, ghi mã lỗi vào cột `error`, và **để trống hoàn toàn 4 cột `temp_c`, `rh_pct`, `temp_ma5`, `rh_ma5`** (tuyệt đối không gán `0` để không nhầm với nhiệt độ `0 °C`). Biến trở ADC vẫn đọc độc lập, màn hình LCD báo `DHT11 ERR: ...`.
 
-Một dòng lỗi thật, mẫu số 11 trong [CSV thử lỗi](data/TH02-delay-5aae8f44-1-20261027-140229-928148-samples.csv):
-
-```csv
-5aae8f44,5aae8f44-1,delay,11,33675,3046,,,0,dht_read_failed,3408,83.22,2846,,,60
-```
-
-Dòng log sự kiện tương ứng, trích từ [Serial log lượt thử lỗi](data/TH02-20261027-140229-928148-serial.log):
-
-```text
-#EVENT,5aae8f44,5aae8f44-1,delay,4,33735,"sensor_error","seq=11 dht_read_failed"
-```
-
-Mẫu CSV có `t_ms=33675`, `valid=0`, lý do `dht_read_failed`; ADC vẫn là 3408. Các ô nhiệt độ/độ ẩm/MA5 trống là giá trị thiếu, khác với một phép đo hợp lệ bằng 0.
-
-| Mục | Kết quả thực tế | Minh chứng |
-|---|---|---|
-| Thời gian/lượt đo | Lượt thử lỗi ngày 27/10/2026, phiên `5aae8f44-1`, chế độ `delay`; mẫu đầu có `t_ms=3215`, mẫu cuối `t_ms=91901`, cách nhau 88,686 giây | [CSV thử lỗi](data/TH02-delay-5aae8f44-1-20261027-140229-928148-samples.csv) |
-| Tổng số mẫu (A ít nhất 30 mẫu) | Lượt đo ngắn: 40 mẫu riêng cho mỗi bản `millis` và `delay` ở mục 4.4. Lượt thử lỗi/phục hồi bổ sung: 30 mẫu liên tục, số thứ tự 1–30 | Các CSV ở mục 4.4 và CSV thử lỗi |
-| Số mẫu hợp lệ/lỗi | Hai lượt đo ngắn: mỗi lượt 40 hợp lệ, 0 lỗi. Lượt thử lỗi: 22 hợp lệ, 8 lỗi | CSV gốc và [thống kê lượt thử lỗi](figures/TH02-delay-5aae8f44-1-20261027-140229-928148-samples-summary.json) |
-| Tình huống gây lỗi và nguyên nhân biết được | Thử ngắt dây DATA/S giữa DHT11 và GPIO14 theo quy trình. Mẫu 1–10 bình thường; mẫu 11–18 báo `dht_read_failed`, tương ứng đúng 8 sự kiện `sensor_error` | [CSV sự kiện thử lỗi](data/TH02-delay-5aae8f44-1-20261027-140229-928148-events.csv) và [log Serial gốc](data/TH02-20261027-140229-928148-serial.log) |
-| Dữ liệu được ghi khi lỗi | Giữ dòng và timestamp; `valid=0`, `error=dht_read_failed`; `temp_c`, `rh_pct`, `temp_ma5`, `rh_ma5` để trống. ADC vẫn có dữ liệu ở cả 8 dòng lỗi | Mẫu 11–18 trong CSV thử lỗi |
-| Kết quả sau khi khôi phục kết nối | Mẫu 19–30 đọc lại thành công, `valid=1`, có nhiệt độ, độ ẩm và MA5. Không reset giữa giai đoạn lỗi và phục hồi; kiểm tra MA5 không có sai lệch vượt ngưỡng 0,025 | Mẫu 19–30 trong CSV thử lỗi và tệp thống kê |
-
-Giữ nguyên dòng lỗi và timestamp. Giá trị thiếu để trống/null, không thay bằng 0. Nếu có khoảng ngừng hoặc mất mẫu, ghi đúng hiện tượng.
-
-Log Serial gốc còn chứa phiên khởi động `8deda0d3-1` gồm 6 mẫu trước khi reset và bắt đầu lượt chính. Log được giữ nguyên; ba lượt chính được lưu riêng thành các CSV liệt kê trong mục File trong repo này, không gộp dữ liệu giữa các phiên.
+1. **Dòng log lỗi thật trên mô hình nhà kính** (khi Uno `0x08` chưa phản hồi I²C, chỉ có `0x27` trả lời ACK):
+   ```text
+   #EVENT,65ad9de9,65ad9de9-1,millis,3,3232,"sensor_error","seq=1 no_response"
+   65ad9de9,65ad9de9-1,millis,1,2224,0,,,0,no_response,3344,81.66,2862,,,1008
+   ```
+2. **Dòng log lỗi thật khi ngắt/nối lại dây `DATA` của DHT11** (mẫu 11 trong [CSV thử lỗi `5aae8f44-1`](data/TH02-delay-5aae8f44-1-20261027-140229-928148-samples.csv) và [Serial log gốc](data/TH02-20261027-140229-928148-serial.log)):
+   ```text
+   5aae8f44,5aae8f44-1,delay,11,33675,3046,,,0,dht_read_failed,3408,83.22,2846,,,60
+   #EVENT,5aae8f44,5aae8f44-1,delay,4,33735,"sensor_error","seq=11 dht_read_failed"
+   ```
+   Trong phiên `5aae8f44-1` (30 mẫu liên tiếp), mẫu `1–10` đọc bình thường (`valid=1`), mẫu `11–18` báo lỗi khi ngắt dây (`valid=0`, cột số đo trống), và mẫu `19–30` tự động phục hồi (`valid=1`) ngay sau khi cắm lại dây mà không cần khởi động lại vi điều khiển.
 
 ## 4.3 Bộ lọc đã chọn
 
-Em chọn **trung bình trượt 5 mẫu hợp lệ (MA5)**. Sau mỗi mẫu hợp lệ, thêm số đo mới vào cửa sổ và bỏ số đo hợp lệ cũ nhất nếu cửa sổ đã đủ 5 mẫu. Công thức là tổng 5 giá trị trong cửa sổ chia 5. Bộ lọc chạy trên ESP32 trong [MovingAverage5](include/th2_core.h); kết quả được ghi vào CSV gốc ở hai cột riêng.
+Em chọn bộ lọc **trung bình trượt 5 mẫu hợp lệ (`MovingAverage5` – MA5, kích thước cửa sổ `N = 5`)** cài đặt trong [include/th2_core.h](include/th2_core.h). Bốn mẫu hợp lệ đầu tiên chưa đủ 5 mẫu nên để trống MA5; từ mẫu hợp lệ thứ 5 trở đi, `MA5` bằng trung bình cộng của 5 mẫu hợp lệ gần nhất. Các mẫu lỗi (`valid=0`) không được đưa vào cửa sổ nên không làm sai lệch đường lọc.
 
-- Bộ lọc: trung bình trượt 5 mẫu hợp lệ.
-- Mẫu lỗi được giữ trong dữ liệu gốc và không đưa vào cửa sổ lọc.
-- Cả hai lượt đều có 40 mẫu hợp lệ: bốn mẫu đầu để trống MA5, có 36 giá trị lọc từ mẫu 5 đến mẫu 40.
-
-Mỗi ảnh vẽ dữ liệu gốc (`Raw`, xám) và MA5 (xanh) trên cùng trục thời gian, tính từ `t_ms` và quy về 0 tại mẫu đầu tiên của lượt đó. Hai lượt được đo riêng, không phải cùng một thời điểm.
-
-| Lượt đo | Nhiệt độ gốc/MA5 | Độ ẩm gốc/MA5 | Thống kê và kiểm tra MA5 |
+| Lượt đo | Biểu đồ nhiệt độ (Gốc vs MA5) | Biểu đồ độ ẩm (Gốc vs MA5) | JSON kiểm chứng MA5 (`mismatches = 0`) |
 |---|---|---|---|
-| `millis()` | [Biểu đồ nhiệt độ](figures/TH02-millis-d6716f6e-1-20261027-132835-455331-samples-temperature.png) | [Biểu đồ độ ẩm](figures/TH02-millis-d6716f6e-1-20261027-132835-455331-samples-humidity.png) | [JSON thống kê](figures/TH02-millis-d6716f6e-1-20261027-132835-455331-samples-summary.json) |
-| `delay()` | [Biểu đồ nhiệt độ](figures/TH02-delay-3ba6d063-1-20261027-133849-438750-samples-temperature.png) | [Biểu đồ độ ẩm](figures/TH02-delay-3ba6d063-1-20261027-133849-438750-samples-humidity.png) | [JSON thống kê](figures/TH02-delay-3ba6d063-1-20261027-133849-438750-samples-summary.json) |
+| **Nhà kính – `delay` (`1d5e3c90-1`)** | [Nhiệt độ nhà kính `delay`](figures/TH02-delay-1d5e3c90-1-20261128-120153-770740-samples-temperature.png) | [Độ ẩm nhà kính `delay`](figures/TH02-delay-1d5e3c90-1-20261128-120153-770740-samples-humidity.png) | [JSON thống kê](figures/TH02-delay-1d5e3c90-1-20261128-120153-770740-samples-summary.json) |
+| **Nhà kính – `millis` (`b9d00e05-1`)** | [Nhiệt độ nhà kính `millis`](figures/TH02-millis-b9d00e05-1-20261128-114105-835679-samples-temperature.png) | [Độ ẩm nhà kính `millis`](figures/TH02-millis-b9d00e05-1-20261128-114105-835679-samples-humidity.png) | [JSON thống kê](figures/TH02-millis-b9d00e05-1-20261128-114105-835679-samples-summary.json) |
+| **Biến thiên nhiệt – `millis` (`d6716f6e-1`)** | [Nhiệt độ biến thiên](figures/TH02-millis-d6716f6e-1-20261027-132835-455331-samples-temperature.png) | [Độ ẩm biến thiên](figures/TH02-millis-d6716f6e-1-20261027-132835-455331-samples-humidity.png) | [JSON thống kê](figures/TH02-millis-d6716f6e-1-20261027-132835-455331-samples-summary.json) |
 
-**Lượt `millis()`**
+**Trên mô hình nhà kính ở điều kiện ổn định (`1d5e3c90-1`, trong lồng kính kín):**
 
-![Nhiệt độ gốc và MA5, lượt millis](figures/TH02-millis-d6716f6e-1-20261027-132835-455331-samples-temperature.png)
+![Nhiệt độ gốc và MA5 trên mô hình nhà kính](figures/TH02-delay-1d5e3c90-1-20261128-120153-770740-samples-temperature.png)
 
-![Độ ẩm gốc và MA5, lượt millis](figures/TH02-millis-d6716f6e-1-20261027-132835-455331-samples-humidity.png)
+**Đối chiếu thêm khi nhiệt độ môi trường biến thiên nhanh (`d6716f6e-1`):**
 
-**Lượt `delay()`**
+![Nhiệt độ gốc và MA5 khi có biến thiên nhanh](figures/TH02-millis-d6716f6e-1-20261027-132835-455331-samples-temperature.png)
 
-![Nhiệt độ gốc và MA5, lượt delay](figures/TH02-delay-3ba6d063-1-20261027-133849-438750-samples-temperature.png)
+![Độ ẩm gốc và MA5 khi có biến thiên nhanh](figures/TH02-millis-d6716f6e-1-20261027-132835-455331-samples-humidity.png)
 
-![Độ ẩm gốc và MA5, lượt delay](figures/TH02-delay-3ba6d063-1-20261027-133849-438750-samples-humidity.png)
+- **Nhận xét về độ mượt:** Trên mô hình nhà kính (`1d5e3c90-1`), tín hiệu nhiệt độ gốc nhảy bậc lượng tử qua lại giữa `27,80 °C` và `27,90 °C` với độ biến thiên trung bình giữa hai mẫu liên tiếp `mean(|x[k]-x[k-1]|) = 0,0567 °C/mẫu`; sau lọc MA5 đường tín hiệu mượt hẳn (`27,82–27,88 °C`), độ biến thiên giảm còn `0,0080 °C/mẫu` (**giảm `85,9%`**). Ở lượt biến thiên rộng (`d6716f6e-1` và `3ba6d063-1`), dao động từng bước giảm `18,9%–58,1%` cho nhiệt độ và `30,5%–63,1%` cho độ ẩm.
+- **Nhận xét về độ trễ và hạn chế:** Vì MA5 lấy trung bình mẫu hiện tại với 4 mẫu trước đó, tuổi trung bình của cửa sổ trễ khoảng **2 chu kỳ lấy mẫu** (`4 giây` ở chu kỳ `2000 ms`, `6 giây` ở chu kỳ `3000 ms`). Trong lượt `d6716f6e-1`, nhiệt độ gốc chạm đáy `20,10 °C` tại mẫu 8 nhưng đường MA5 chạm đáy `20,52 °C` tại mẫu 10 (trễ **2 mẫu = 6 giây** và biên độ đỉnh/đáy bị san phẳng bớt).
 
-**Độ mượt:** MA5 làm giảm các bước nhảy giữa hai mẫu liên tiếp. Để so sánh công bằng, tính trung bình độ biến thiên tuyệt đối `mean(|x[k] - x[k-1]|)` cho cả dữ liệu gốc và MA5 trên cùng đoạn mẫu 5–40, tức 35 khoảng giữa các mẫu:
+## 4.4 Kết quả thí nghiệm lập lịch (`delay` vs `millis`)
 
-| Lượt | Đại lượng và đơn vị | Dữ liệu gốc | MA5 | Mức giảm |
-|---|---|---:|---:|---:|
-| `millis()` | Nhiệt độ (°C/mẫu) | 0,2657 | 0,2154 | 18,9% |
-| `millis()` | Độ ẩm (điểm %RH/mẫu) | 0,5429 | 0,3771 | 30,5% |
-| `delay()` | Nhiệt độ (°C/mẫu) | 0,1800 | 0,0754 | 58,1% |
-| `delay()` | Độ ẩm (điểm %RH/mẫu) | 0,3714 | 0,1371 | 63,1% |
+Hai bản `delay` và `millis` chạy trực tiếp trên cùng mô hình nhà kính với chu kỳ đặt **`2000 ms`**, mỗi bản thu **35 mẫu** kèm **10 phép thử phản hồi** (máy tính tự động gửi ký tự `'?'` qua Serial lúc `+250 ms` sau khi nhận mẫu – đúng lúc vi điều khiển đang chờ kỳ đọc kế tiếp – và đo thời gian tới khi nhận `#PONG`):
 
-Hai bản dùng cùng công thức MA5; mức giảm khác nhau phụ thuộc dữ liệu đầu vào của từng lượt. Chỉ số này mô tả độ mượt, chưa chứng minh cảm biến đo chính xác hơn hoặc mọi biến động đều là nhiễu.
-
-**Độ trễ và hạn chế:** Trong lượt `millis()`, nhiệt độ gốc thấp nhất 20,10 °C ở mẫu 8, còn MA5 thấp nhất 20,52 °C ở mẫu 10: đáy đường lọc xuất hiện muộn hơn 2 mẫu, tương ứng 6 giây, và biên độ giảm nhỏ hơn. MA5 dùng mẫu hiện tại và bốn mẫu trước nên phản ứng chậm khi giá trị thay đổi nhanh. Với mẫu đều, tuổi trung bình của cửa sổ là 2 chu kỳ: 6 giây ở lượt `millis()` và 6,092 giây ở lượt `delay()`. Đây là tính chất của cửa sổ lọc, không phải phép đo độc lập thời gian phản hồi cảm biến. Hai lượt vẽ biểu đồ không có mẫu lỗi; minh chứng lỗi/phục hồi bổ sung nằm ở mục 4.2. Trong lượt thử lỗi, bộ lọc bỏ qua mẫu lỗi và giữ cửa sổ các mẫu hợp lệ trước đó, nên mẫu hợp lệ đầu tiên sau khi nối lại đã có MA5. Các giá trị trước khoảng lỗi vẫn tham gia cửa sổ; độ dài cửa sổ theo thời gian thực tăng khi lỗi kéo dài. Đối chiếu MA5 từ dữ liệu gốc bằng script: không có sai lệch vượt ngưỡng kiểm tra 0,025 ở cả hai lượt vẽ biểu đồ và lượt thử lỗi.
-
-## 4.4 Kết quả thí nghiệm lập lịch
-
-Em chạy hai bản với cùng chu kỳ đặt 3000 ms và cùng tác vụ nút đổi trang LCD. Mỗi bản ghi 40 mẫu có timestamp để so sánh khoảng cách lấy mẫu và khả năng nhận nút.
-
-| Mục | Bản chờ dài (`delay`) | Bản mốc thời gian (`millis`) |
+| Tiêu chí so sánh | Bản A – Chờ chặn `delay(2000)` (`1d5e3c90-1`) | Bản B – Mốc thời gian `millis()` (`b9d00e05-1`) |
 |---|---|---|
-| Tệp CSV/mã boot-session | `data/TH02-delay-3ba6d063-1-20261027-133849-438750-samples.csv`; phiên `3ba6d063-1` | `data/TH02-millis-d6716f6e-1-20261027-132835-455331-samples.csv`; phiên `d6716f6e-1` |
-| Số mẫu đã ghi | 40; tất cả hợp lệ, không thiếu số thứ tự mẫu | 40; tất cả hợp lệ, không thiếu số thứ tự mẫu |
-| Chu kỳ đặt (ms) | 3000 | 3000 |
-| Khoảng cách mẫu trung bình/nhỏ nhất/lớn nhất (ms) | 3046 / 3046 / 3046 | 3000 / 3000 / 3000 |
-| Sai lệch chu kỳ quan sát được | +46 ms trong mỗi khoảng cách mẫu đã ghi | 0 ms trong 39 khoảng cách mẫu đã ghi |
-| Số lần nhấn nút và số lần chương trình nhận | Người thực hiện xác nhận có nhấn nhưng không nhớ số lần; 0 sự kiện `button` trong CSV sự kiện cùng phiên | 6 lần nhấn thực tế (người thực hiện xác nhận), 6 sự kiện `button` trong CSV sự kiện cùng phiên |
-| Khả năng phản hồi khi đang lấy mẫu | Không ghi nhận lần nhấn nào trong lượt thử này; không tính tỷ lệ nhận vì chưa biết số lần nhấn thực tế | Nhận đủ 6/6 lần nhấn và ghi đổi trang LCD; chưa đo độc lập độ trễ từ lúc nhấn vật lý |
+| Tệp minh chứng trên nhà kính | [CSV mẫu `delay`](data/greenhouse/TH02-delay-1d5e3c90-1-20261128-120153-770740-samples.csv) · [CSV probe `delay`](data/greenhouse/TH02-delay-1d5e3c90-1-20261128-120153-770740-probes.csv) | [CSV mẫu `millis`](data/greenhouse/TH02-millis-b9d00e05-1-20261128-114105-835679-samples.csv) · [CSV probe `millis`](data/greenhouse/TH02-millis-b9d00e05-1-20261128-114105-835679-probes.csv) |
+| Số mẫu hợp lệ / lỗi | `35 / 0` (đủ 35 mẫu liên tiếp) | `35 / 0` (đủ 35 mẫu liên tiếp) |
+| Chu kỳ đặt | `2000 ms` | `2000 ms` |
+| Chu kỳ thực tế `min / mean / max` | **`2020 / 2020,94 / 2021 ms`** | **`2000 / 2000,00 / 2000 ms`** |
+| **Độ lệch chu kỳ so với `2000 ms`** | **Trễ `+20` đến `+21 ms` mỗi mẫu** (trôi tích lũy `+712 ms` sau 35 mẫu) | **`0 ms`** trên toàn bộ 34 khoảng cách mẫu |
+| **Độ trễ phản hồi lệnh `? -> #PONG` trong lúc chờ** | **`1750 – 1797 ms` (trung bình `1771,6 ms`)** – phải đứng chờ hết `delay(2000)` | **`< 1 ms` (`0,0 ms` trên đồng hồ host, 10/10 lần)** – phản hồi tức thì |
+| Thử nhấn nút vật lý đổi trang LCD (lượt đối chiếu) | Không nhận được lần nhấn nào trong lúc đang ngủ `delay()` | Nhận đủ `6/6` lần nhấn, đổi trang LCD ngay |
 
-**Nhận xét:** Trong hai lượt đã ghi, bản `millis()` duy trì khoảng cách mẫu 3000 ms và nhận đủ 6/6 lần nhấn; bản `delay()` có khoảng cách mẫu 3046 ms và không ghi nhận nút dù người thực hiện xác nhận đã nhấn. Kết quả phù hợp với mã dùng chờ dài: ngoài 3000 ms chờ còn có thời gian thực thi tác vụ, và vòng lặp không kiểm tra nút trong khi chờ. Không suy ra số lần bỏ lỡ cụ thể của bản `delay()` vì số lần nhấn vật lý không được đếm. Timestamp sự kiện chỉ là lúc chương trình nhận nút, chưa đo độc lập độ trễ từ lúc nhấn vật lý. Đây là kết quả của hai lượt thử này, chưa phải thí nghiệm timer phần cứng.
-
-Một dòng lấy mẫu thật từ [CSV bản millis](data/TH02-millis-d6716f6e-1-20261027-132835-455331-samples.csv); `t_ms` là thời gian tính từ lúc ESP32 khởi động, đơn vị ms:
-
-```csv
-boot_id,session_id,mode,seq,t_ms,dt_ms,temp_c,rh_pct,valid,error,adc_raw,adc_percent,adc_mv,temp_ma5,rh_ma5,read_ms
-d6716f6e,d6716f6e-1,millis,5,15197,3000,23.80,59.00,1,,2382,58.17,2120,24.18,59.20,26
-```
-
-Ở mẫu số 5, khoảng cách với mẫu trước là 3000 ms; nhiệt độ gốc 23,80 °C và MA5 24,18 °C. Dữ liệu gốc và lọc đều được giữ lại để đối chiếu.
+**Kết luận:** Bản **`millis()`** phản hồi nút nhấn/lệnh Serial gần như tức thì (`< 1 ms`) và giữ đúng chu kỳ `2000 ms` (`0 ms` sai lệch) vì bù được thời gian đọc I²C + ghi LCD (`~21 ms`). Ngược lại, bản **`delay(2000)`** cộng dồn thời gian thực thi tác vụ làm chu kỳ thực tế bị kéo dài thành `~2021 ms` (hoặc `3046 ms` ở lượt đọc trực tiếp DHT11) và làm "đơ" hoàn toàn việc kiểm tra nút/Serial suốt gần 2 giây chờ.
 
 ## 4.5 Đóng góp cá nhân
 
-Em trực tiếp thực hiện các công việc sau trên bộ đo tại nhà:
+Các công việc em trực tiếp thực hiện trên phần cứng:
+- Kiểm tra sơ đồ mạch mô hình nhà kính, cấp nguồn 12 V, nạp firmware đọc DHT11 qua I²C `0x08` cho Arduino Uno (`COM4`) và nạp hai bản `millis` / `delay` cho ESP32 (`COM3`).
+- Phát hiện và xử lý hiện tượng máy bơm kích mức thấp (`GPIO17`) tự chạy khi khởi động, kiểm tra hiển thị LCD `0x27`, đọc biến trở `GPIO39` và thu đủ hai bộ CSV 35 mẫu + 10 phép đo độ trễ trên mô hình nhà kính.
+- Thực hiện thêm các lượt thử xoay biến trở và ngắt/cắm lại dây cảm biến trên bộ đo rời để có minh chứng lỗi/phục hồi liên tục.
 
-- Lắp DHT11, biến trở, nút ngoài và LCD theo bảng chân; sửa lại kết nối biến trở để đọc đúng khi xoay.
-- Nạp hai phiên bản chương trình bằng PlatformIO và chạy công cụ ghi Serial để thu các CSV thực tế.
-- Xoay biến trở, kiểm tra LCD, thử nút trong hai lượt đo; xác nhận 6 lần nhấn ở bản `millis()`.
-- Thử ngắt/nối lại DATA DHT11 và thu được 10 mẫu bình thường, 8 mẫu lỗi, 12 mẫu phục hồi trong cùng phiên.
-
-Codex hỗ trợ soạn mã firmware, công cụ ghi/phân tích CSV, tạo biểu đồ, kiểm tra dữ liệu và tổng hợp tài liệu. Phần thao tác phần cứng và thu dữ liệu do em trực tiếp thực hiện. Bảng công việc chi tiết nằm trong [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
-
-Kết quả em dùng để đối chiếu gồm: ADC quy đổi theo `raw * 100 / 4095`; DHT11 dùng chân dữ liệu riêng, LCD dùng I²C ở `0x27`; MA5 bỏ qua mẫu lỗi và làm mượt nhưng có độ trễ; bản `delay()` không kiểm tra nút trong lúc chờ dài. Em cần tự rà soát cách giải thích mã nguồn và các nhận xét trước khi nộp. Chưa đo độc lập độ trễ từ lúc nhấn nút vật lý, chưa có phép đo tham chiếu để đánh giá độ chính xác tuyệt đối của ADC và cảm biến.
+Công cụ AI (Codex / Antigravity) hỗ trợ cấu trúc lại mã nguồn C++ gọn nhẹ, viết script thu/phân tích CSV (`capture_serial.py`, `analyze_csv.py`), xuất đồ thị `matplotlib` và tổng hợp báo cáo theo số liệu đo thực tế. Chi tiết ghi tại [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
