@@ -1,0 +1,17 @@
+{
+    "mode":  "software_simulation",
+    "passed":  true,
+    "checked":  [
+                    "rbac_and_input_validation",
+                    "schedule_start_duration_stop_ack",
+                    "online_backup_contains_schedule_and_history",
+                    "persistent_mode_history_and_no_duplicate",
+                    "rain_invalid_stale_busy_fault_interlocks",
+                    "disabled_and_missed_schedule",
+                    "start_ack_timeout",
+                    "active_rain_and_stop_ack_timeout",
+                    "inflight_restart_not_replayed",
+                    "firmware_timer_telemetry_and_daily_recurrence",
+                    "operator_stop_and_manual_mode_restart"
+                ]
+}

@@ -1,0 +1,21 @@
+{
+    "mode":  "software_e2e_verification",
+    "passed":  true,
+    "checked":  [
+                    "dashboard_assets_200",
+                    "th5_sqlite_wal_multi_node_dedup",
+                    "aiot_history_and_isolated_simulation",
+                    "th8_rbac_401_403_200_and_audit_log",
+                    "th6_cmd_id_pending_to_confirmed_ack",
+                    "th7_admin_mode_thresholds_and_mode_conflict",
+                    "th9_online_backup_integrity_sha256"
+                ],
+    "audit_entries":  21,
+    "backup":  {
+                   "time":  "2026-12-19T23:30:01.602+07:00",
+                   "file":  "greenhouse_20261219T233001_574140+0700.db",
+                   "rows":  2,
+                   "integrity":  "ok",
+                   "sha256":  "39e758307ddfb89dde02f611cd08a037f726cf94302d6b2f8afdeb65885c08e2"
+               }
+}

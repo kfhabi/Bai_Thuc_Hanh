@@ -1,0 +1,27 @@
+{"time": "2026-12-01T11:36:20.644+07:00", "event": "cmd_forwarded", "cmd_id": "c1678384-311e-4220-974f-27ee7399065f", "device_id": "node01", "cmd": "STRIP_ON", "issued_at_ms": 1796099780644, "source": "manual", "status": "pending", "reason": null, "late_ack": null}
+{"time": "2026-12-01T11:36:25.798+07:00", "event": "ack_timeout", "cmd_id": "c1678384-311e-4220-974f-27ee7399065f", "device_id": "node01"}
+{"time": "2026-12-01T11:39:57.087+07:00", "event": "auto_mode_changed", "previous": "manual", "mode": "auto"}
+{"time": "2026-12-01T11:39:57.287+07:00", "event": "auto_condition", "condition": "stale", "temp": 26.2, "hum": 57.0, "sample_age_ms": 3402709, "seq": 157, "state": "STOPPED", "armed": true, "start_temp_c": 32.0, "stop_temp_c": 30.0}
+{"time": "2026-12-01T11:39:57.768+07:00", "event": "auto_mode_changed", "previous": "auto", "mode": "manual"}
+{"time": "2026-12-01T11:39:58.283+07:00", "event": "auto_mode_changed", "previous": "manual", "mode": "auto"}
+{"time": "2026-12-01T11:39:58.304+07:00", "event": "auto_condition", "condition": "stale", "temp": 26.2, "hum": 57.0, "sample_age_ms": 3403726, "seq": 157, "state": "STOPPED", "armed": true, "start_temp_c": 32.0, "stop_temp_c": 30.0}
+{"time": "2026-12-01T11:39:58.775+07:00", "event": "auto_mode_changed", "previous": "auto", "mode": "manual"}
+{"time": "2026-12-01T11:39:59.871+07:00", "event": "auto_mode_changed", "previous": "manual", "mode": "auto"}
+{"time": "2026-12-01T11:40:00.361+07:00", "event": "auto_condition", "condition": "stale", "temp": 26.2, "hum": 57.0, "sample_age_ms": 3405783, "seq": 157, "state": "STOPPED", "armed": true, "start_temp_c": 32.0, "stop_temp_c": 30.0}
+{"time": "2026-12-01T11:40:38.077+07:00", "event": "pump_rest_changed", "rest_sec": 6.0, "source": "manual"}
+{"time": "2026-12-01T11:40:38.083+07:00", "event": "cmd_forwarded", "cmd_id": "e9214228-2e61-44ae-82d9-791c6779196e", "device_id": "node01", "cmd": "SET_REST", "issued_at_ms": 1796100038083, "rest_sec": 6.0, "source": "manual", "status": "pending", "reason": null, "late_ack": null}
+{"time": "2026-12-01T11:40:43.286+07:00", "event": "ack_timeout", "cmd_id": "e9214228-2e61-44ae-82d9-791c6779196e", "device_id": "node01"}
+{"time": "2026-12-01T11:41:00.047+07:00", "event": "auto_mode_changed", "previous": "auto", "mode": "manual"}
+{"time": "2026-12-01T11:41:00.719+07:00", "event": "auto_mode_changed", "previous": "manual", "mode": "auto"}
+{"time": "2026-12-01T11:41:01.179+07:00", "event": "auto_condition", "condition": "stale", "temp": 26.2, "hum": 57.0, "sample_age_ms": 3466601, "seq": 157, "state": "STOPPED", "armed": true, "start_temp_c": 32.0, "stop_temp_c": 30.0}
+{"time": "2026-12-01T11:41:01.209+07:00", "event": "auto_mode_changed", "previous": "auto", "mode": "manual"}
+{"time": "2026-12-01T11:41:01.704+07:00", "event": "auto_mode_changed", "previous": "manual", "mode": "auto"}
+{"time": "2026-12-01T11:41:02.181+07:00", "event": "auto_mode_changed", "previous": "auto", "mode": "manual"}
+{"time": "2026-12-01T11:41:04.057+07:00", "event": "cmd_forwarded", "cmd_id": "4acc8fd0-4af5-4582-9d8d-6716bebfbc45", "device_id": "node01", "cmd": "RESET", "issued_at_ms": 1796100064057, "source": "manual", "status": "pending", "reason": null, "late_ack": null}
+{"time": "2026-12-01T11:41:09.364+07:00", "event": "ack_timeout", "cmd_id": "4acc8fd0-4af5-4582-9d8d-6716bebfbc45", "device_id": "node01"}
+{"time": "2026-12-01T14:12:33.975+07:00", "event": "run_limit_changed", "run_limit_sec": 10.0, "source": "manual"}
+{"time": "2026-12-01T14:12:33.989+07:00", "event": "cmd_forwarded", "cmd_id": "cb0a3157-8a78-4e46-a551-8458cf6ba632", "device_id": "node01", "cmd": "SET_LIMIT", "issued_at_ms": 1796109153985, "run_limit_sec": 10.0, "source": "manual", "status": "pending", "reason": null, "late_ack": null}
+{"time": "2026-12-01T14:12:34.664+07:00", "event": "ack_matched", "cmd_id": "cb0a3157-8a78-4e46-a551-8458cf6ba632", "device_id": "node01", "cmd": "SET_LIMIT", "issued_at_ms": 1796109153985, "run_limit_sec": 10.0, "source": "manual", "status": "confirmed", "reason": "limit_updated", "late_ack": null, "ack": {"result": "executed", "duplicate": false, "reason": "limit_updated", "state": "STOPPED", "received_at_ms": 1796109154663}}
+{"time": "2026-12-01T14:13:15.668+07:00", "event": "auto_mode_changed", "previous": "manual", "mode": "auto"}
+{"time": "2026-12-01T14:13:16.081+07:00", "event": "auto_condition", "condition": "below_start_threshold", "temp": 24.7, "hum": 70.0, "sample_age_ms": 1169, "seq": 75, "state": "STOPPED", "armed": true, "start_temp_c": 32.0, "stop_temp_c": 30.0}
+{"time": "2026-12-01T14:13:16.429+07:00", "event": "auto_mode_changed", "previous": "auto", "mode": "manual"}
