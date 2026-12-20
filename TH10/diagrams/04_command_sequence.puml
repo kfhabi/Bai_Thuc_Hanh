@@ -1,0 +1,46 @@
+@startuml
+skinparam shadowing false
+
+actor "Người dùng\n(operator / admin)" as USER
+participant "Dashboard / curl" as UI
+participant "hub_server.py\n(HTTPS + RBAC + TH7)" as HUB
+participant "Mosquitto TLS\n(ACL)" as BROKER
+participant "ESP32 node01\n(safetyTask + TH3)" as NODE
+
+USER -> UI : Bấm Bật LED / Dừng (hoặc đổi chế độ)
+UI -> HUB : POST /api/commands {"cmd":"START"}\nAuthorization: Bearer <token>
+HUB -> HUB : Kiểm token (SHA-256 + compare_digest)\nvà kiểm quyền RBAC
+
+alt Thiếu / sai token
+  HUB -> HUB : Ghi audit status=401
+  HUB --> UI : 401 authentication_required
+else Đổi chế độ / ngưỡng / backup bằng vai operator
+  HUB -> HUB : Ghi audit status=403
+  HUB --> UI : 403 forbidden
+else Hợp lệ quyền
+  HUB -> HUB : Tạo cmd_id (UUID), TTL=3s, deadline ACK=5s\nKiểm xung đột chế độ TH7
+  alt Xung đột chế độ tự động (mode_conflict)
+    HUB --> UI : 409 rejected (mode_conflict)
+  else Được phép chuyển tiếp
+    HUB -> BROKER : Publish sv23110186/node01/cmd (QoS 0, retain=false)
+    HUB --> UI : 202 pending (cmd_id)
+    UI -> UI : Hiển thị "Chờ ACK" (CHƯA báo thành công)
+
+    BROKER -> NODE : Kiểm ACL read/write & chuyển lệnh
+    NODE -> NODE : Kiểm UUID, đồng hồ NTP, TTL, restart_fence,\nchống trùng cmd_id, ưu tiên STOP & trạng thái FAULT
+
+    alt Thực thi thành công / bị node từ chối
+      NODE -> BROKER : Publish sv23110186/node01/ack (cmd_id, result, reason, state)
+      BROKER -> HUB : Chuyển tiếp ACK
+      HUB -> HUB : Khớp cmd_id -> confirmed hoặc rejected
+      UI -> HUB : GET /api/commands/{cmd_id}
+      HUB --> UI : Trạng thái confirmed / rejected
+    else Không nhận được ACK sau 5 giây
+      HUB -> HUB : Chuyển trạng thái expired (ack_timeout)
+      UI -> HUB : GET /api/commands/{cmd_id}
+      HUB --> UI : expired ("Hết thời gian chờ")
+      note over NODE, HUB: Nếu ACK đến muộn sau 5s,\nHUB ghi nhận late_ack, không tự phát lệnh bật mới.
+    end
+  end
+end
+@enduml

@@ -1,0 +1,48 @@
+@startuml
+skinparam shadowing false
+skinparam componentStyle rectangle
+
+node "Mô hình nhà kính — ESP32 node01" as N1 {
+  component "DHT11 qua Uno R3 I2C 0x08\n+ LCD 16x2 I2C 0x27 (SDA=33/SCL=32)" as S1
+  component "TH3 Safety FSM + Buzzer (GPIO 21)\nsafetyTask (Core 1, 5s max)" as FSM1
+  component "Dải LED (GPIO 12) · LED Xanh/Đỏ (27/26)\nNút STOP (GPIO 0) · Khóa bơm (17/15)" as IO1
+  component "MQTT TLS Client\n(WiFiClientSecure + CA + NTP)" as M1
+  S1 --> FSM1
+  FSM1 --> IO1
+  FSM1 --> M1
+}
+
+node "Mô hình nhà kính — ESP32 node02" as N2 {
+  component "DHT11 qua Uno R3 I2C 0x08\nĐệm RAM 64 mẫu FIFO" as S2
+  component "MQTT TLS (LWT + Backfill)\n/ Deep Sleep RTC + GPIO Hold" as M2
+  S2 --> M2
+}
+
+node "PC / VPS — Hạ tầng điều hành TH10" as HOST {
+  node "Docker Container" {
+    component "Mosquitto Broker\nTLS 1.2 :8883\npassword_file + acl.conf" as BROKER
+  }
+
+  component "TH5/ingest_service.py\n(ingest-service, wildcard +/telemetry)\nValidate + Dedup" as INGEST
+  database "SQLite WAL\nTH10/data/greenhouse.db" as DB
+  component "hub_server.py\n(control-service)\nHTTPS TLS 1.2 :8443\nRBAC + RuleEngine + Backup" as HUB
+  folder "backups/\nSHA-256 + integrity_check" as BK
+  folder "logs/\naccess.jsonl · decisions.jsonl · ingest.jsonl" as LOGS
+
+  BROKER --> INGEST : TLS 8883\n(read telemetry)
+  INGEST --> DB : WAL commit
+  INGEST --> LOGS
+  HUB <--> BROKER : TLS 8883\n(write cmd / read ack, status)
+  HUB --> DB : read-only + online backup
+  HUB --> BK : backup WAL -> DELETE
+  HUB --> LOGS
+}
+
+node "Trình duyệt người vận hành / quản trị" as CLIENT {
+  component "Dashboard TH10\n(Biểu đồ, Bản sao số 3D,\nNhật ký ACK, RBAC Token)" as UI
+}
+
+M1 --> BROKER : TLS 8883 (user: node01)
+M2 --> BROKER : TLS 8883 (user: node02)
+CLIENT <--> HUB : HTTPS 8443 + Bearer Token
+@enduml

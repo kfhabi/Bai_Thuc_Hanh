@@ -1,0 +1,40 @@
+@startuml
+skinparam shadowing false
+
+participant "DHT11 (Uno 0x08) + ESP32\n(node01 / node02)" as NODE
+participant "Mosquitto TLS\n(:8883 + ACL)" as BROKER
+participant "TH5/ingest_service.py\n(sv23110186/+/telemetry)" as INGEST
+database "SQLite WAL\ngreenhouse.db" as DB
+participant "hub_server.py\n(RBAC)" as HUB
+participant "Dashboard TH10" as UI
+
+loop Mỗi 3 giây (non-blocking)
+  NODE -> NODE : Đọc temp, hum & kiểm dải hợp lệ
+  alt Mạng bình thường
+    NODE -> BROKER : Publish telemetry (boot_id, seq, temp_valid, hum_valid)
+    BROKER -> BROKER : Kiểm mật khẩu & ACL write topic
+    BROKER -> INGEST : Chuyển tiếp bản tin
+    INGEST -> INGEST : validate_payload() & kiểm khớp device_id
+    alt Bản tin hợp lệ
+      INGEST -> DB : INSERT ON CONFLICT(device_id, boot_id, seq) DO NOTHING
+      note right: Mẫu lỗi cảm biến vẫn được lưu\nvới temp_valid/hum_valid = 0
+    else Sai schema / sai device_id
+      INGEST -> INGEST : Từ chối & ghi JSONL status=rejected
+    end
+  else node02 mất Wi-Fi / Broker
+    NODE -> NODE : Lưu FIFO vào bộ đệm RAM (tối đa 64 mẫu)
+    BROKER -> HUB : Phát LWT {"online":false,"reason":"lwt"}
+    ... Khi kết nối lại ...
+    NODE -> BROKER : Gửi bù QoS 1 theo thứ tự, chỉ xóa khỏi đệm sau PUBACK
+    BROKER -> INGEST : Gửi bù -> chống trùng bằng (device_id, boot_id, seq)
+  end
+end
+
+loop Mỗi 2 giây (có Bearer token)
+  UI -> HUB : GET /api/telemetry?device=node01|node02
+  HUB -> DB : Đọc bản ghi mới nhất (mode=ro)
+  HUB -> HUB : Tính age_ms -> fresh (<=30s) hoặc stale (>30s)
+  HUB --> UI : JSON telemetry + availability + mqtt_payload
+  UI -> UI : Cập nhật KPI, biểu đồ, 3D Twin & cảnh báo dữ liệu cũ
+end
+@enduml

@@ -1,0 +1,21 @@
+services:
+  broker:
+    image: eclipse-mosquitto:2
+    user: "0:0"
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    ports:
+      - "8883:8883"
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        umask 077
+        cp /provision/server.key /provision/server.crt /provision/passwords /run/th10/
+        chown -R mosquitto:mosquitto /run/th10
+        exec mosquitto -c /mosquitto/config/mosquitto.conf
+    tmpfs:
+      - /run/th10:mode=0750
+    volumes:
+      - ./broker/private:/provision:ro
+      - ./broker/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./broker/acl.conf:/mosquitto/config/acl.conf:ro

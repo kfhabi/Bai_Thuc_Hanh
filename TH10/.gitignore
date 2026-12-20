@@ -1,0 +1,21 @@
+# Bí mật, chứng chỉ riêng tư, mật khẩu & khóa
+broker/private/
+broker/.provision-*/
+firmware/include/node01/secrets.h
+firmware/include/node02/secrets.h
+scripts/run_demo_local.ps1
+.env
+*.key
+*.pem
+*.srl
+
+# Dữ liệu runtime, sao lưu & log cục bộ (trừ log đã chọn lọc đưa vào demo_log/)
+data/
+backups/
+logs/
+*.db
+*.db-wal
+*.db-shm
+__pycache__/
+.venv/
+.pio/

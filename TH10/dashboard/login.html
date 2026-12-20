@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12261e">
+  <title>Đăng nhập - Trung tâm Nhà kính</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      color: #13221b;
+      background: #eef2ee;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(60, 166, 124, .18), transparent 30rem),
+        linear-gradient(135deg, #eef4ef, #e5ece7);
+    }
+    .login-card {
+      width: min(420px, 100%);
+      padding: 2rem;
+      border: 1px solid #d0ddd5;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, .96);
+      box-shadow: 0 18px 45px -24px rgba(18, 38, 30, .38);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      margin-bottom: 1.4rem;
+    }
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: #fff;
+      background: linear-gradient(145deg, #27916c, #145941);
+      font-size: 1.35rem;
+    }
+    h1 { margin: 0; font-size: 1.25rem; }
+    .subtitle { margin: .25rem 0 0; color: #64766d; font-size: .86rem; }
+    label {
+      display: block;
+      margin-bottom: .45rem;
+      font-size: .86rem;
+      font-weight: 700;
+    }
+    input {
+      width: 100%;
+      min-height: 46px;
+      padding: .68rem .8rem;
+      border: 1px solid #bac9c0;
+      border-radius: 9px;
+      font: inherit;
+    }
+    input:focus {
+      outline: 2px solid #16654a;
+      outline-offset: 2px;
+      border-color: #16654a;
+    }
+    button {
+      width: 100%;
+      min-height: 46px;
+      margin-top: .8rem;
+      border: 0;
+      border-radius: 9px;
+      color: #fff;
+      background: #16654a;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: #104e39; }
+    button:disabled { cursor: wait; opacity: .65; }
+    .feedback {
+      min-height: 2.2rem;
+      margin: .8rem 0 0;
+      color: #b8233c;
+      font-size: .84rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="login-card">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">GH</div>
+      <div>
+        <h1>Trung tâm Nhà kính</h1>
+        <p class="subtitle">Giám sát &amp; điều khiển an toàn</p>
+      </div>
+    </div>
+    <form id="login-form">
+      <label for="token">Mã truy cập phiên</label>
+      <input id="token" type="password" autocomplete="current-password" placeholder="Nhập mã vận hành hoặc quản trị" required>
+      <button id="login-button" type="submit">Đăng nhập</button>
+    </form>
+    <p class="feedback" id="login-feedback" role="alert"></p>
+  </main>
+  <script>
+    'use strict';
+    const form = document.getElementById('login-form');
+    const input = document.getElementById('token');
+    const button = document.getElementById('login-button');
+    const feedback = document.getElementById('login-feedback');
+    const savedToken = sessionStorage.getItem('greenhouse_token');
+
+    async function verifyToken(token) {
+      const response = await fetch('/api/whoami', {
+        headers: { Authorization: 'Bearer ' + token },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(5000)
+      });
+      return response;
+    }
+
+    if (savedToken) {
+      verifyToken(savedToken).then(response => {
+        if (response.ok) location.replace('/');
+      }).catch(() => {});
+    }
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!input.reportValidity()) return;
+      const token = input.value.trim();
+      feedback.textContent = '';
+      button.disabled = true;
+      button.textContent = 'Đang xác thực…';
+      try {
+        const response = await verifyToken(token);
+        if (response.status === 401) {
+          feedback.textContent = 'Mã truy cập không hợp lệ.';
+          input.select();
+          return;
+        }
+        if (!response.ok) {
+          feedback.textContent = 'Máy chủ không thể xác thực phiên.';
+          return;
+        }
+        sessionStorage.setItem('greenhouse_token', token);
+        location.replace('/');
+      } catch {
+        feedback.textContent = 'Không kết nối được đến máy chủ.';
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Đăng nhập';
+      }
+    });
+  </script>
+</body>
+</html>

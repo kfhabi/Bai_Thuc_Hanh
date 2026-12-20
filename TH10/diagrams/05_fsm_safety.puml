@@ -1,0 +1,29 @@
+@startuml
+skinparam shadowing false
+
+[*] --> STOPPED : Khởi động (LED = LOW)
+
+state STOPPED {
+  STOPPED : Đầu ra tắt (an toàn)
+  STOPPED : Luật TH7 chỉ tái nạp (armed=true)\nkhi nhiệt độ <= 30°C & mẫu mới <= 7s
+}
+
+state RUNNING {
+  RUNNING : Đầu ra bật (LED = HIGH)
+  RUNNING : Giới hạn thời gian chạy tối đa = 5s
+  RUNNING : Đang theo dõi hợp lệ cảm biến & mạng
+}
+
+state FAULT {
+  FAULT : Khóa an toàn (LED = LOW)
+  FAULT : Chặn mọi lệnh START\n(thủ công và tự động)
+}
+
+STOPPED --> RUNNING : Lệnh START hợp lệ (nút cứng / API / TH7 >= 32°C)\n&& mẫu cảm biến hợp lệ && online && !STOP
+RUNNING --> STOPPED : Lệnh STOP (ưu tiên cao nhất)\nhoặc hết 5s timeout\nhoặc mất mạng / mẫu cũ > 7s (TH7)\nhoặc nhiệt độ <= 30°C (TH7)
+
+STOPPED --> FAULT : Dữ liệu cảm biến lỗi / quá hạn > 7s\n(!inputValid)
+RUNNING --> FAULT : Dữ liệu cảm biến lỗi / quá hạn > 7s\n(tắt đầu ra ngay lập tức)
+
+FAULT --> STOPPED : Cảm biến hợp lệ trở lại\n&& nhấn nút RESET/STOP vật lý\n(không tự bật tải ngay)
+@enduml

@@ -1,0 +1,90 @@
+{
+  "generated_at_vn": "2026-11-28T15:28:25+07:00",
+  "dataset_file": "greenhouse_dataset.csv",
+  "total_valid_greenhouse_samples": 111,
+  "node01_samples": 48,
+  "node02_samples": 63,
+  "node01_temp_forecast": {
+    "train_samples": 33,
+    "test_samples": 15,
+    "train_window_vn": [
+      "2026-11-28T12:38:23.365+07:00",
+      "2026-11-28T13:40:36.516+07:00"
+    ],
+    "test_window_vn": [
+      "2026-11-28T13:40:39.614+07:00",
+      "2026-11-28T14:26:04.622+07:00"
+    ],
+    "selected_alpha_on_train": 0.95,
+    "baseline_persistence_test": {
+      "n_test": 15,
+      "mae": 0.0467,
+      "rmse": 0.1571
+    },
+    "proposed_ewma_test": {
+      "n_test": 15,
+      "mae": 0.0491,
+      "rmse": 0.1572
+    }
+  },
+  "node01_hum_forecast": {
+    "train_samples": 33,
+    "test_samples": 15,
+    "train_window_vn": [
+      "2026-11-28T12:38:23.365+07:00",
+      "2026-11-28T13:40:36.516+07:00"
+    ],
+    "test_window_vn": [
+      "2026-11-28T13:40:39.614+07:00",
+      "2026-11-28T14:26:04.622+07:00"
+    ],
+    "selected_alpha_on_train": 0.95,
+    "baseline_persistence_test": {
+      "n_test": 15,
+      "mae": 0.0,
+      "rmse": 0.0
+    },
+    "proposed_ewma_test": {
+      "n_test": 15,
+      "mae": 0.0,
+      "rmse": 0.0
+    }
+  },
+  "node02_hum_forecast": {
+    "train_samples": 44,
+    "test_samples": 19,
+    "train_window_vn": [
+      "2026-11-28T14:29:10.738+07:00",
+      "2026-11-28T14:36:28.914+07:00"
+    ],
+    "test_window_vn": [
+      "2026-11-28T14:36:28.914+07:00",
+      "2026-11-28T14:42:10.713+07:00"
+    ],
+    "selected_alpha_on_train": 0.55,
+    "baseline_persistence_test": {
+      "n_test": 19,
+      "mae": 0.0526,
+      "rmse": 0.2294
+    },
+    "proposed_ewma_test": {
+      "n_test": 19,
+      "mae": 0.087,
+      "rmse": 0.2558
+    }
+  },
+  "node01_spike_anomaly_detection": {
+    "learned_residual_threshold_c": 1.2,
+    "real_hardware_test_samples": 15,
+    "false_alarms_on_real_test": {
+      "baseline_static_range_0_60C": 0,
+      "proposed_ewma_residual_gate": 0
+    },
+    "synthetic_in_range_spike_test_separate": {
+      "note": "Ca mô phỏng tách riêng khỏi số đo thật: cộng xung đơn mẫu +5.5/+6.5/+8.0°C (lên ~32.5..35.0°C, vẫn nằm trong [0,60]°C).",
+      "injected_spikes": 3,
+      "detected_by_static_range_0_60C": 0,
+      "detected_by_ewma_residual_gate": 3
+    }
+  }
+}
