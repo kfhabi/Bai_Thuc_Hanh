@@ -1,0 +1,7 @@
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite*
+*.jsonl
+firmware/include/secrets.h

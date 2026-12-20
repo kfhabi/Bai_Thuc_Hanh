@@ -1,0 +1,11 @@
+{
+  "device_id": "node02",
+  "start_ms": 1795850949738,
+  "end_ms": 1795851731713,
+  "rows": 63,
+  "row_sha256": "341913707a29ffef893426e8901017956025009fb19e1b7413abe79c5150b98d",
+  "integrity": "ok",
+  "matched": true,
+  "backup": "E:\\PTUDIOT\\Code_thuc_hanh\\TH9\\backup\\telemetry_backup.db",
+  "restored": "E:\\PTUDIOT\\Code_thuc_hanh\\TH9\\backup\\telemetry_restored.db"
+}

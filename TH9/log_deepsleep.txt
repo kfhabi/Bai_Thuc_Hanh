@@ -1,0 +1,52 @@
+# TH09 — Nhật ký 3 chu kỳ Deep Sleep liên tiếp trên ESP32 nhà kính (node02)
+
+## 1. Nhật ký Serial (`COM3`, tốc độ 115200, cảm biến Uno I2C 0x08 DHT11)
+[2026-11-28T14:41:04.806+07:00] ets Jul 29 2019 12:21:46
+[2026-11-28T14:41:04.812+07:00] rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+[2026-11-28T14:41:04.812+07:00] configsip: 0, SPIWP:0xee
+[2026-11-28T14:41:04.812+07:00] clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+[2026-11-28T14:41:04.812+07:00] mode:DIO, clock div:2
+[2026-11-28T14:41:04.830+07:00] load:0x3fff0030,len:1184
+[2026-11-28T14:41:04.830+07:00] load:0x40078000,len:13232
+[2026-11-28T14:41:04.834+07:00] load:0x40080400,len:3028
+[2026-11-28T14:41:04.834+07:00] entry 0x400805e4
+[2026-11-28T14:41:05.259+07:00] TH9 {"event":"wake","boot_id":"280a4e09d38673ac","rtc_cycle":1,"wake_reason":"boot","rtc_seq":1,"ram_seq":0}
+[2026-11-28T14:41:17.946+07:00] TH9 {"event":"online","boot_id":"280a4e09d38673ac","reconnect_ms":12682}
+[2026-11-28T14:41:18.051+07:00] TH9 {"event":"sleep","boot_id":"280a4e09d38673ac","rtc_cycle":1,"awake_ms":12795,"next_sleep_s":20,"sent":true}
+[2026-11-28T14:41:37.734+07:00] ets Jul 29 2019 12:21:46
+[2026-11-28T14:41:37.734+07:00] rst:0x5 (DEEPSLEEP_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+[2026-11-28T14:41:37.734+07:00] configsip: 0, SPIWP:0xee
+[2026-11-28T14:41:37.748+07:00] clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+[2026-11-28T14:41:37.751+07:00] mode:DIO, clock div:2
+[2026-11-28T14:41:37.751+07:00] load:0x3fff0030,len:1184
+[2026-11-28T14:41:37.751+07:00] load:0x40078000,len:13232
+[2026-11-28T14:41:37.751+07:00] load:0x40080400,len:3028
+[2026-11-28T14:41:37.751+07:00] entry 0x400805e4
+[2026-11-28T14:41:37.848+07:00] TH9 {"event":"wake","boot_id":"280a4e09d38673ac","rtc_cycle":2,"wake_reason":"timer","rtc_seq":2,"ram_seq":0}
+[2026-11-28T14:41:40.507+07:00] TH9 {"event":"online","boot_id":"280a4e09d38673ac","reconnect_ms":2665}
+[2026-11-28T14:41:40.620+07:00] TH9 {"event":"sleep","boot_id":"280a4e09d38673ac","rtc_cycle":2,"awake_ms":2776,"next_sleep_s":20,"sent":true}
+[2026-11-28T14:42:00.498+07:00] ets Jul 29 2019 12:21:46
+[2026-11-28T14:42:00.498+07:00] rst:0x5 (DEEPSLEEP_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+[2026-11-28T14:42:00.512+07:00] configsip: 0, SPIWP:0xee
+[2026-11-28T14:42:00.518+07:00] clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+[2026-11-28T14:42:00.518+07:00] mode:DIO, clock div:2
+[2026-11-28T14:42:00.518+07:00] load:0x3fff0030,len:1184
+[2026-11-28T14:42:00.518+07:00] load:0x40078000,len:13232
+[2026-11-28T14:42:00.518+07:00] load:0x40080400,len:3028
+[2026-11-28T14:42:00.529+07:00] entry 0x400805e4
+[2026-11-28T14:42:00.616+07:00] TH9 {"event":"wake","boot_id":"280a4e09d38673ac","rtc_cycle":3,"wake_reason":"timer","rtc_seq":3,"ram_seq":0}
+[2026-11-28T14:42:10.689+07:00] TH9 {"event":"online","boot_id":"280a4e09d38673ac","reconnect_ms":10075}
+[2026-11-28T14:42:10.805+07:00] TH9 {"event":"sleep","boot_id":"280a4e09d38673ac","rtc_cycle":3,"awake_ms":10189,"next_sleep_s":20,"sent":true}
+
+## 2. Bản ghi Telemetry nhận tại `TH5/ingest_service.py` qua MQTT TLS 8883
+{"time": "2026-11-28T14:41:03.470+07:00", "event": "session", "broker": "172.16.51.0", "port": 8883, "topic": "sv23110186/node02/telemetry", "db": "E:\\PTUDIOT\\Code_thuc_hanh\\TH5\\data\\telemetry.db"}
+{"time": "2026-11-28T14:41:03.552+07:00", "event": "subscribed", "topic": "sv23110186/node02/telemetry"}
+{"time": "2026-11-28T14:41:17.964+07:00", "event": "record", "received_at_ms": 1795851677959, "topic": "sv23110186/node02/telemetry", "retained": false, "status": "inserted", "device_id": "node02", "boot_id": "280a4e09d38673ac", "seq": 1, "quality_reason": "", "latency_ms": 4.862}
+{"time": "2026-11-28T14:41:40.555+07:00", "event": "record", "received_at_ms": 1795851700549, "topic": "sv23110186/node02/telemetry", "retained": false, "status": "inserted", "device_id": "node02", "boot_id": "280a4e09d38673ac", "seq": 2, "quality_reason": "", "latency_ms": 5.986}
+{"time": "2026-11-28T14:42:10.719+07:00", "event": "record", "received_at_ms": 1795851730713, "topic": "sv23110186/node02/telemetry", "retained": false, "status": "inserted", "device_id": "node02", "boot_id": "280a4e09d38673ac", "seq": 3, "quality_reason": "", "latency_ms": 6.206}
+
+## 3. Trạng thái `sv23110186/node02/status` khi đi ngủ (`reason: sleep`)
+{"time": "2026-11-28T14:41:03.558+07:00", "topic": "sv23110186/node02/status", "retain": true, "payload": "{\"online\":false,\"reason\":\"sleep\"}"}
+{"time": "2026-11-28T14:41:17.966+07:00", "topic": "sv23110186/node02/status", "retain": false, "payload": "{\"online\":false,\"reason\":\"sleep\"}"}
+{"time": "2026-11-28T14:41:40.549+07:00", "topic": "sv23110186/node02/status", "retain": false, "payload": "{\"online\":false,\"reason\":\"sleep\"}"}
+{"time": "2026-11-28T14:42:10.715+07:00", "topic": "sv23110186/node02/status", "retain": false, "payload": "{\"online\":false,\"reason\":\"sleep\"}"}

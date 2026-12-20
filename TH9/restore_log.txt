@@ -1,0 +1,31 @@
+# TH09 — Sao lưu trực tuyến SQLite WAL, khôi phục và đối chiếu truy vấn
+# Thời điểm thực hiện: 2026-11-28T14:42:45.197+07:00
+# Cửa sổ thời gian tuyệt đối cố định (theo cột ts): 2026-11-28T14:29:09.738+07:00 -> 2026-11-28T14:42:11.713+07:00
+# Tổng số bản ghi node02 trong DB gốc: 63
+
+## 1. Kết quả backup_restore.py (sqlite3.Connection.backup() + PRAGMA integrity_check)
+{
+  "device_id": "node02",
+  "start_ms": 1795850949738,
+  "end_ms": 1795851731713,
+  "rows": 63,
+  "row_sha256": "341913707a29ffef893426e8901017956025009fb19e1b7413abe79c5150b98d",
+  "integrity": "ok",
+  "matched": true,
+  "backup": "E:\\PTUDIOT\\Code_thuc_hanh\\TH9\\backup\\telemetry_backup.db",
+  "restored": "E:\\PTUDIOT\\Code_thuc_hanh\\TH9\\backup\\telemetry_restored.db"
+}
+
+## 2. Ba bản ghi deep sleep (boot_id 280a4e09d38673ac) trong DB gốc: boot_id, seq, temp, hum, ts
+('280a4e09d38673ac', 1, 27.0, 46.0, 1795851677959)
+('280a4e09d38673ac', 2, 27.0, 46.0, 1795851700549)
+('280a4e09d38673ac', 3, 27.0, 46.0, 1795851730713)
+
+## 3. Truy vấn Bài 5 (TH5/query_timerange.py --json) trên DB gốc TH5/data/telemetry.db
+{"device_id": "node02", "start_vn": "2026-11-28T14:29:09.738+07:00", "end_vn": "2026-11-28T14:42:11.713+07:00", "row_count": 63}
+orig_json_sha256: 7faa2884df45c3585908e46f36644016f75ae19ce3b97847477cc87a2fb64278
+
+## 4. Cùng truy vấn trên DB đã khôi phục TH9/backup/telemetry_restored.db
+{"device_id": "node02", "start_vn": "2026-11-28T14:29:09.738+07:00", "end_vn": "2026-11-28T14:42:11.713+07:00", "row_count": 63}
+rest_json_sha256: 7faa2884df45c3585908e46f36644016f75ae19ce3b97847477cc87a2fb64278
+byte_identical: True

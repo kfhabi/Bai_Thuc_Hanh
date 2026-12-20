@@ -1,0 +1,5 @@
+{"time": "2026-11-28T14:34:18.925+07:00", "topic": "sv23110186/node02/status", "retain": true, "payload": "{\"online\":true}"}
+{"time": "2026-11-28T14:34:23.253+07:00", "topic": "sv23110186/node02/status", "retain": false, "payload": "{\"online\":false,\"reason\":\"lwt\"}"}
+{"time": "2026-11-28T14:34:23.319+07:00", "topic": "sv23110186/node02/status", "retain": false, "payload": "{\"online\":true}"}
+{"time": "2026-11-28T14:34:49.407+07:00", "topic": "sv23110186/node02/status", "retain": false, "payload": "{\"online\":false,\"reason\":\"lwt\"}"}
+{"time": "2026-11-28T14:36:28.689+07:00", "topic": "sv23110186/node02/status", "retain": false, "payload": "{\"online\":true}"}
