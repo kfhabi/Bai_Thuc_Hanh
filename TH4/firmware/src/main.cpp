@@ -1,32 +1,55 @@
-#include <WiFi.h>
-#include <PubSubClient.h>
+// TH04: ESP32 đọc cảm biến qua Uno I2C 0x08, tách 3 task FreeRTOS + 4 queue giới hạn gửi MQTT.
+// - SensorTask (core 1, prio 1, chu kỳ 3s): đọc cảm biến -> ghi đè latestSensorQueue & đẩy FIFO telemetryQueue (10 mẫu).
+// - SafetyTask (core 1, prio 2, chu kỳ 20ms): chạy FSM Bài 3 độc lập mạng, nhận STOP qua Task Notification.
+// - MqttTask   (core 0, prio 1): kết nối Wi-Fi/MQTT, gửi mẫu từ telemetryQueue và nhận lệnh từ topic cmd.
+#include <Arduino.h>
 #include <ArduinoJson.h>
-#include <DHT.h>
-#include <math.h>
-#include "secrets.h"
+#include <PubSubClient.h>
+#include <WiFi.h>
+#include <Wire.h>
+#include <esp_random.h>
 #include <freertos/FreeRTOS.h>
-#include <freertos/task.h>
 #include <freertos/queue.h>
-#include "th3_core.h"
+#include <freertos/task.h>
 #include <string.h>
 
-DHT dht(14, DHT11);
+#if __has_include("secrets.h")
+#include "secrets.h"
+#else
+#include "secrets.example.h"
+#endif
+#include "../../../common/fsm_safety.h"
+#include "../../../common/uno_i2c.h"
 
-WiFiClient espClient;
-PubSubClient client(espClient);
+#ifndef TH4_ACTUATOR_PIN
+#define TH4_ACTUATOR_PIN 13  // Dải LED J11 qua MOSFET Q10 30N06 trên mô hình nhà kính
+#endif
+#ifndef TH4_RAIN_PIN
+#define TH4_RAIN_PIN -1
+#endif
+#ifndef TH4_RAIN_ACTIVE_LOW
+#define TH4_RAIN_ACTIVE_LOW 1
+#endif
+#ifndef TH4_QUEUE_STRESS
+#define TH4_QUEUE_STRESS 0
+#endif
+
+namespace {
+
+constexpr int kActuatorPin = TH4_ACTUATOR_PIN;
+constexpr int kLedRedPin = 26;
+constexpr int kStartPin = 4;
+constexpr int kStopPin = 25;
+constexpr uint32_t kStopBit = 1u << 0;
+
 struct SensorSample {
   uint32_t seq;
   uint32_t uptimeMs;
   float temp;
   float hum;
-  bool tempValid;
-  bool humValid;
-};
-
-QueueHandle_t telemetryQueue = nullptr;
-void publishQueuedSample();
-enum class ControlCommand : uint8_t {
-  Start, Stop, Reset
+  bool dhtValid;
+  bool raining;
+  bool rainValid;
 };
 
 struct SafetyStatus {
@@ -39,361 +62,257 @@ struct SafetyStatus {
   char reason[24];
 };
 
+enum class ControlCommand : uint8_t { Start, Reset };
+
+WiFiClient espClient;
+PubSubClient mqtt(espClient);
+QueueHandle_t telemetryQueue = nullptr;
 QueueHandle_t commandQueue = nullptr;
 QueueHandle_t latestSensorQueue = nullptr;
 QueueHandle_t statusQueue = nullptr;
-
 TaskHandle_t safetyTaskHandle = nullptr;
-constexpr uint32_t STOP_BIT = 1u << 0;
 
-// Khai báo chân GPIO
-const int PIN_LED_RED = 26;
-const int PIN_START = 27;
-const int PIN_STOP = 25;
+void writeOutputs(bool running) {
+  digitalWrite(kActuatorPin, running ? HIGH : LOW);
+  if (kActuatorPin == 13) digitalWrite(12, running ? HIGH : LOW);
+  if (kActuatorPin != kLedRedPin) digitalWrite(kLedRedPin, running ? HIGH : LOW);
+}
 
-// Hàm xử lý khi bạn bấm nút hoặc gửi JSON từ Web Dashboard
-void callback(char* topic, byte* payload, unsigned int length) {
+void onMqttMessage(char *, byte *payload, unsigned int length) {
   JsonDocument doc;
-  if (deserializeJson(doc, payload, length)) return;
-  if (!doc["cmd"].is<const char*>()) return;
-  if (safetyTaskHandle == nullptr) return;
-
-  const char* action = doc["cmd"];
-
+  if (deserializeJson(doc, payload, length) || !doc["cmd"].is<const char *>() || !safetyTaskHandle) return;
+  const char *action = doc["cmd"];
   if (strcmp(action, "STOP") == 0) {
-    xTaskNotify(safetyTaskHandle, STOP_BIT, eSetBits);
+    xTaskNotify(safetyTaskHandle, kStopBit, eSetBits);
     return;
   }
+  ControlCommand cmd;
+  if (strcmp(action, "START") == 0) cmd = ControlCommand::Start;
+  else if (strcmp(action, "RESET") == 0) cmd = ControlCommand::Reset;
+  else return;
 
-  ControlCommand command;
-  if (strcmp(action, "START") == 0) {
-    command = ControlCommand::Start;
-  } else if (strcmp(action, "RESET") == 0) {
-    command = ControlCommand::Reset;
-  } else {
-    return;
-  }
-
-  if (xQueueSend(commandQueue, &command, 0) != pdPASS) {
+  if (xQueueSend(commandQueue, &cmd, 0) != pdPASS) {
     Serial.println("CMD rejected: queue full");
   }
 }
 
-void reconnect() {
-  if (client.connect("sv23110186-node01",
-                     MQTT_USER, MQTT_PASSWORD)) {
-    Serial.println("MQTT connected");
-    client.subscribe("sv23110186/node01/cmd");
-  } else {
-    Serial.printf("MQTT connect failed: %d\n", client.state());
-  }
-}
-
-void SensorTask(void* parameter) {
+void sensorTask(void *) {
   TickType_t lastWake = xTaskGetTickCount();
-  uint32_t seq = 0;
-  uint32_t dropped = 0;
+  bool busReady = uno_dht::begin();
+  uint32_t seq = 0, dropped = 0;
 
   while (true) {
     vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(3000));
+    if (!busReady) busReady = uno_dht::begin();
 
-    SensorSample sample{};
-    sample.seq = ++seq;
-    sample.uptimeMs = millis();
-    sample.temp = dht.readTemperature();
-    sample.hum = dht.readHumidity();
-    sample.tempValid = isfinite(sample.temp);
-    sample.humValid = isfinite(sample.hum);
-
-    xQueueOverwrite(latestSensorQueue, &sample);
-
-    if (xQueueSend(telemetryQueue, &sample, 0) != pdPASS) {
-      dropped++;
+    SensorSample s{};
+    s.seq = ++seq;
+    s.uptimeMs = millis();
+    if (busReady) {
+      const auto r = uno_dht::read();
+      s.dhtValid = (r.status == uno_dht::Status::Ok);
+      s.temp = r.temperatureTenths / 10.0f;
+      s.hum = r.humidityTenths / 10.0f;
+    }
+    s.rainValid = (TH4_RAIN_PIN >= 0);
+    if (s.rainValid) {
+      s.raining = (digitalRead(TH4_RAIN_PIN) == (TH4_RAIN_ACTIVE_LOW ? LOW : HIGH));
     }
 
+    xQueueOverwrite(latestSensorQueue, &s);
+    if (xQueueSend(telemetryQueue, &s, 0) != pdPASS) ++dropped;
+
     Serial.printf("SENSOR seq=%lu queue=%u dropped=%lu\n",
-                  (unsigned long)sample.seq,
-                  (unsigned)uxQueueMessagesWaiting(telemetryQueue),
-                  (unsigned long)dropped);
+                  static_cast<unsigned long>(s.seq),
+                  static_cast<unsigned>(uxQueueMessagesWaiting(telemetryQueue)),
+                  static_cast<unsigned long>(dropped));
   }
 }
 
-struct DebouncedPress {
-  bool raw;
-  bool stable;
+struct Debounce {
+  bool raw, stable;
   uint32_t changedMs;
-
-  bool update(bool down, uint32_t now) {
-    if (down != raw) {
-      raw = down;
-      changedMs = now;
-    }
-
-    if (raw != stable && uint32_t(now - changedMs) >= 35) {
-      stable = raw;
-      return stable;
-    }
-
+  bool pressed(bool down, uint32_t now) {
+    if (down != raw) { raw = down; changedMs = now; }
+    if (raw != stable && uint32_t(now - changedMs) >= 35u) { stable = raw; return stable; }
     return false;
   }
 };
 
-void SafetyTask(void* parameter) {
+void safetyTask(void *) {
   th3::Controller controller(5000);
-
   const uint32_t beganMs = millis();
-  uint32_t lastCheckMs = beganMs;
-  uint32_t checks = 0, maxGapMs = 0, lateCount = 0;
-
-  bool firstStart = digitalRead(PIN_START) == LOW;
-  bool firstStop = digitalRead(PIN_STOP) == LOW;
-
-  DebouncedPress startButton{firstStart, firstStart, beganMs};
-  DebouncedPress stopButton{firstStop, firstStop, beganMs};
-
+  uint32_t lastCheckMs = beganMs, checks = 0, maxGapMs = 0, lateCount = 0;
+  Debounce startBtn{digitalRead(kStartPin) == LOW, digitalRead(kStartPin) == LOW, beganMs};
+  Debounce stopBtn{digitalRead(kStopPin) == LOW, digitalRead(kStopPin) == LOW, beganMs};
   TickType_t lastWake = xTaskGetTickCount();
-  digitalWrite(PIN_LED_RED, LOW);
+  writeOutputs(false);
 
   while (true) {
-    SensorSample sample{};
-    bool haveSample =
-        xQueuePeek(latestSensorQueue, &sample, 0) == pdPASS;
-
-    uint32_t now = millis();
-    uint32_t gap = now - lastCheckMs;
+    SensorSample s{};
+    const bool haveSample = (xQueuePeek(latestSensorQueue, &s, 0) == pdPASS);
+    const uint32_t now = millis();
+    const uint32_t gap = now - lastCheckMs;
     lastCheckMs = now;
-
     if (gap > maxGapMs) maxGapMs = gap;
-    if (checks != 0 && gap > 20) lateCount++;
-    checks++;
+    if (checks != 0 && gap > 20u) ++lateCount;
+    ++checks;
 
-    bool rawStop = digitalRead(PIN_STOP) == LOW;
-    bool start =
-        startButton.update(digitalRead(PIN_START) == LOW, now);
-    bool stopEdge = stopButton.update(rawStop, now);
-    bool stop = rawStop;
-    bool reset = false;
+    const bool rawStop = (digitalRead(kStopPin) == LOW);
+    bool start = startBtn.pressed(digitalRead(kStartPin) == LOW, now);
+    const bool stopEdge = stopBtn.pressed(rawStop, now);
+    bool stop = rawStop, reset = false;
 
-    ControlCommand command;
-    for (unsigned i = 0; i < 8; i++) {
-      if (xQueueReceive(commandQueue, &command, 0) != pdPASS) {
-        break;
-      }
-
-      if (command == ControlCommand::Start) start = true;
-      if (command == ControlCommand::Stop) stop = true;
-      if (command == ControlCommand::Reset) reset = true;
+    ControlCommand cmd;
+    for (unsigned i = 0; i < 8; ++i) {
+      if (xQueueReceive(commandQueue, &cmd, 0) != pdPASS) break;
+      if (cmd == ControlCommand::Start) start = true;
+      else reset = true;
     }
 
     uint32_t notified = 0;
-    xTaskNotifyWait(0, STOP_BIT, &notified, 0);
-    if (notified & STOP_BIT) stop = true;
+    xTaskNotifyWait(0, kStopBit, &notified, 0);
+    if (notified & kStopBit) stop = true;
+    if (stop) { start = false; xQueueReset(commandQueue); }
+    if (stopEdge && controller.state() == th3::State::Fault) reset = true;
 
-    if (stop) {
-      start = false;
-      xQueueReset(commandQueue);
-    }
+    const bool freshValid = haveSample && s.dhtValid && uint32_t(now - s.uptimeMs) <= 7000u;
+    const bool grace = !haveSample && uint32_t(now - beganMs) < 7000u;
+    controller.update(now, start && freshValid, stop, freshValid || grace, reset);
+    writeOutputs(controller.running());
 
-    if (stopEdge && controller.state() == th3::State::Fault) {
-      reset = true;
-    }
-
-    bool freshValid =
-        haveSample && sample.tempValid && sample.humValid &&
-        uint32_t(now - sample.uptimeMs) <= 7000;
-
-    bool grace =
-        !haveSample && uint32_t(now - beganMs) < 7000;
-
-    if (!freshValid) start = false;
-
-    controller.update(now, start, stop, freshValid || grace,
-                      reset, true, false);
-
-    digitalWrite(PIN_LED_RED,
-                 controller.running() ? HIGH : LOW);
-
-    SafetyStatus status{};
-    status.state = controller.state();
-    status.running = controller.running();
-    status.uptimeMs = now;
-    status.checks = checks;
-    status.maxGapMs = maxGapMs;
-    status.lateCount = lateCount;
-
-    snprintf(status.reason, sizeof(status.reason), "%s",
-             controller.reason());
-
-    xQueueOverwrite(statusQueue, &status);
+    SafetyStatus st{controller.state(), controller.running(), now, checks, maxGapMs, lateCount, {}};
+    snprintf(st.reason, sizeof(st.reason), "%s", controller.reason());
+    xQueueOverwrite(statusQueue, &st);
     vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(20));
   }
 }
 
-void MqttTask(void* parameter) {
+void publishQueuedSample(const char *bootId) {
+  SensorSample s{};
+  if (xQueuePeek(telemetryQueue, &s, 0) != pdPASS) return;
+
+  JsonDocument doc;
+  doc["device_id"] = "node01";
+  doc["boot_id"] = bootId;
+  doc["seq"] = s.seq;
+  doc["uptime"] = s.uptimeMs / 1000;
+  doc["uptime_unit"] = "s";
+  doc["temp_unit"] = "C";
+  doc["hum_unit"] = "%";
+  if (s.dhtValid) {
+    doc["temp"] = s.temp;
+    doc["hum"] = s.hum;
+  } else {
+    doc["temp"] = nullptr;
+    doc["hum"] = nullptr;
+  }
+  doc["temp_valid"] = s.dhtValid;
+  doc["hum_valid"] = s.dhtValid;
+  if (s.rainValid) {
+    doc["rain"] = s.raining ? 1 : 0;
+    doc["rain_unit"] = "binary";
+    doc["rain_valid"] = true;
+  }
+  doc["rssi"] = WiFi.RSSI();
+
+  SafetyStatus st{};
+  if (xQueuePeek(statusQueue, &st, 0) == pdPASS) {
+    doc["ledR"] = st.running ? 1 : 0;
+    doc["state"] = th3::stateName(st.state);
+    doc["safety_checks"] = st.checks;
+  }
+
+  char buf[512];
+  serializeJson(doc, buf);
+  if (mqtt.publish("sv23110186/node01/telemetry", buf)) {
+    xQueueReceive(telemetryQueue, &s, 0);
+  } else {
+    Serial.printf("MQTT publish_failed seq=%lu\n", static_cast<unsigned long>(s.seq));
+    vTaskDelay(pdMS_TO_TICKS(500));
+  }
+}
+
+void mqttTask(void *) {
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
 
   espClient.setTimeout(2);
-  client.setServer(MQTT_HOST, 1883);
-  client.setBufferSize(512);
-  client.setSocketTimeout(2);
-  client.setCallback(callback);
+  mqtt.setServer(MQTT_HOST, 1883);
+  mqtt.setBufferSize(512);
+  mqtt.setSocketTimeout(2);
+  mqtt.setCallback(onMqttMessage);
 
-  uint32_t lastAttempt = 0;
+  char bootId[17]{};
+  snprintf(bootId, sizeof(bootId), "%08lx%08lx",
+           static_cast<unsigned long>(esp_random()), static_cast<unsigned long>(esp_random()));
 
-  const bool queueStressTest = false;
-  uint32_t lastPublish = 0;
-
-  Serial.printf("QUEUE_STRESS=%d\n", queueStressTest ? 1 : 0);  
+  const bool stress = (TH4_QUEUE_STRESS != 0);
+  uint32_t lastAttempt = 0, lastPublish = 0;
+  Serial.printf("QUEUE_STRESS=%d\n", stress ? 1 : 0);
 
   while (true) {
     if (WiFi.status() != WL_CONNECTED) {
       vTaskDelay(pdMS_TO_TICKS(100));
       continue;
     }
-
-    if (!client.connected()) {
-      if (millis() - lastAttempt >= 2000) {
-        reconnect();
+    if (!mqtt.connected()) {
+      if (uint32_t(millis() - lastAttempt) >= 2000u) {
         lastAttempt = millis();
+        if (mqtt.connect("sv23110186-node01", MQTT_USER, MQTT_PASSWORD)) {
+          Serial.println("MQTT connected");
+          mqtt.subscribe("sv23110186/node01/cmd");
+        } else {
+          Serial.printf("MQTT connect failed: %d\n", mqtt.state());
+        }
       }
       vTaskDelay(pdMS_TO_TICKS(100));
       continue;
     }
-
-    if (client.loop()) {
-      if (!queueStressTest ||
-          uint32_t(millis() - lastPublish) >= 8000) {
-        lastPublish = millis();
-        publishQueuedSample();
-      }
+    if (mqtt.loop() && (!stress || uint32_t(millis() - lastPublish) >= 8000u)) {
+      lastPublish = millis();
+      publishQueuedSample(bootId);
     }
-
     vTaskDelay(pdMS_TO_TICKS(10));
   }
 }
 
-void setup() {
-  Serial.begin(115200);
-  pinMode(PIN_LED_RED, OUTPUT);
-  pinMode(PIN_START, INPUT_PULLUP);
-  pinMode(PIN_STOP, INPUT_PULLUP);
+}  // namespace
 
-  dht.begin();
+void setup() {
+  uno_dht::safePumpOff();
+  Serial.begin(115200);
+  pinMode(kActuatorPin, OUTPUT);
+  if (kActuatorPin == 13) pinMode(12, OUTPUT);
+  if (kActuatorPin != kLedRedPin) pinMode(kLedRedPin, OUTPUT);
+  writeOutputs(false);
+  pinMode(kStartPin, INPUT_PULLUP);
+  pinMode(kStopPin, INPUT_PULLUP);
+  if (TH4_RAIN_PIN >= 0) pinMode(TH4_RAIN_PIN, INPUT);
+
   telemetryQueue = xQueueCreate(10, sizeof(SensorSample));
   commandQueue = xQueueCreate(8, sizeof(ControlCommand));
   latestSensorQueue = xQueueCreate(1, sizeof(SensorSample));
-  statusQueue = xQueueCreate(1, sizeof(SafetyStatus));  
-
-  if (telemetryQueue == nullptr ||
-    commandQueue == nullptr ||
-    latestSensorQueue == nullptr ||
-    statusQueue == nullptr)  {
-    Serial.println("ERROR: Cannot create queue");
-    while (true) {
-      vTaskDelay(pdMS_TO_TICKS(1000));
-    }
+  statusQueue = xQueueCreate(1, sizeof(SafetyStatus));
+  if (!telemetryQueue || !commandQueue || !latestSensorQueue || !statusQueue) {
+    Serial.println("ERROR: Cannot create TH4 queues");
+    return;
   }
-
-  digitalWrite(PIN_LED_RED, LOW);
-
   Serial.println("Queue ready: 10 samples");
 
-  BaseType_t safetyCreated = xTaskCreatePinnedToCore(
-    SafetyTask, "SafetyTask", 4096, nullptr,
-    2, &safetyTaskHandle, 1);
-
-  if (safetyCreated != pdPASS) {
-    Serial.println("ERROR: Cannot create SafetyTask");
-    while (true) {
-      vTaskDelay(pdMS_TO_TICKS(1000));
-    }
-  }
-
-  BaseType_t sensorCreated = xTaskCreatePinnedToCore(
-    SensorTask, "SensorTask", 4096, nullptr, 1, nullptr, 1);
-
-  if (sensorCreated != pdPASS) {
-    Serial.println("ERROR: Cannot create SensorTask");
-    while (true) {
-      vTaskDelay(pdMS_TO_TICKS(1000));
-    }
-  } 
-
-  BaseType_t mqttCreated = xTaskCreatePinnedToCore(
-    MqttTask, "MqttTask", 6144, nullptr, 1, nullptr, 0);
-
-  if (mqttCreated != pdPASS) {
-    Serial.println("ERROR: Cannot create MqttTask");
-    while (true) {
-      vTaskDelay(pdMS_TO_TICKS(1000));
-    }
-  } 
-}
-
-void publishQueuedSample() {
-
-  // Định kỳ mỗi 2 giây gửi dữ liệu cảm biến & trạng thái lên Web
-  SensorSample sample{};
-  if (xQueuePeek(telemetryQueue, &sample, 0) == pdPASS) {
-
-    JsonDocument doc;
-    doc["device_id"] = "node01";
-    doc["temp_unit"] = "C";
-    doc["hum_unit"] = "%";
-    doc["uptime_unit"] = "s";   
-    // Giả lập số liệu (bạn có thể thay bằng dht.readTemperature() nếu có cảm biến DHT11/DHT22)
-    float temp = sample.temp;
-    float hum = sample.hum;
-    bool tempValid = sample.tempValid;
-    bool humValid = sample.humValid;    
-
-    if (tempValid) doc["temp"] = temp;
-    else doc["temp"] = nullptr;
-
-    if (humValid) doc["hum"] = hum;
-    else doc["hum"] = nullptr;
-
-    doc["temp_valid"] = tempValid;
-    doc["hum_valid"] = humValid;
-    doc["rssi"] = WiFi.RSSI();
-    doc["seq"] = sample.seq;
-    doc["uptime"] = sample.uptimeMs / 1000;
-
-    SafetyStatus safety{};
-    if (xQueuePeek(statusQueue, &safety, 0) == pdPASS) {
-      doc["ledR"] = safety.running ? 1 : 0;
-      doc["state"] = th3::stateName(safety.state);
-      doc["safety_checks"] = safety.checks;
-    }
-
-    char buffer[512];
-    serializeJson(doc, buffer);
-    if (client.publish("sv23110186/node01/telemetry", buffer)) {
-      xQueueReceive(telemetryQueue, &sample, 0);
-    } else {
-      Serial.printf("MQTT publish_failed seq=%lu\n",
-                    (unsigned long)sample.seq);
-      vTaskDelay(pdMS_TO_TICKS(500));
-    }
-  }
+  xTaskCreatePinnedToCore(safetyTask, "SafetyTask", 4096, nullptr, 2, &safetyTaskHandle, 1);
+  xTaskCreatePinnedToCore(sensorTask, "SensorTask", 4096, nullptr, 1, nullptr, 1);
+  xTaskCreatePinnedToCore(mqttTask, "MqttTask", 6144, nullptr, 1, nullptr, 0);
 }
 
 void loop() {
-  SafetyStatus safety{};
-
-  if (xQueuePeek(statusQueue, &safety, 0) == pdPASS) {
-    Serial.printf(
-        "SAFETY t_ms=%lu state=%s checks=%lu "
-        "max_gap_ms=%lu late=%lu reason=%s\n",
-        (unsigned long)safety.uptimeMs,
-        th3::stateName(safety.state),
-        (unsigned long)safety.checks,
-        (unsigned long)safety.maxGapMs,
-        (unsigned long)safety.lateCount,
-        safety.reason);
+  SafetyStatus st{};
+  if (xQueuePeek(statusQueue, &st, 0) == pdPASS) {
+    Serial.printf("SAFETY t_ms=%lu state=%s checks=%lu max_gap_ms=%lu late=%lu reason=%s\n",
+                  static_cast<unsigned long>(st.uptimeMs), th3::stateName(st.state),
+                  static_cast<unsigned long>(st.checks), static_cast<unsigned long>(st.maxGapMs),
+                  static_cast<unsigned long>(st.lateCount), st.reason);
   }
-
   vTaskDelay(pdMS_TO_TICKS(1000));
 }
