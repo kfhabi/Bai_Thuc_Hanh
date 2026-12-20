@@ -1,0 +1,18 @@
+{
+  "mode": "baseline",
+  "started_at": "2026-11-28T12:38:24.976+07:00",
+  "duration_seconds": 30.027,
+  "rows_at_start": 1,
+  "rows_at_end": 11,
+  "record_statuses": {
+    "inserted": 10
+  },
+  "latency_samples": 10,
+  "latency_mean_ms": 6.364,
+  "latency_p95_ms": 6.732,
+  "latency_max_ms": 6.974,
+  "queries": {
+    "query_count": 0,
+    "query_errors": 0
+  }
+}

@@ -1,0 +1,7 @@
+{"time": "2026-11-28T12:40:15.867+07:00", "event": "session", "broker": "172.16.51.0", "port": 1883, "topic": "sv23110186/node01/telemetry", "db": "E:\\PTUDIOT\\Code_thuc_hanh\\TH5\\data\\telemetry.db"}
+{"time": "2026-11-28T12:40:15.899+07:00", "event": "subscribed", "topic": "sv23110186/node01/telemetry"}
+{"time": "2026-11-28T12:40:17.355+07:00", "event": "record", "received_at_ms": 1795844417344, "topic": "sv23110186/node01/telemetry", "retained": false, "status": "inserted", "device_id": "node01", "boot_id": "e2f01f81e8eaa187", "seq": 175, "quality_reason": "", "latency_ms": 13.83}
+{"time": "2026-11-28T12:40:20.345+07:00", "event": "record", "received_at_ms": 1795844420338, "topic": "sv23110186/node01/telemetry", "retained": false, "status": "inserted", "device_id": "node01", "boot_id": "e2f01f81e8eaa187", "seq": 176, "quality_reason": "", "latency_ms": 6.641}
+{"time": "2026-11-28T12:40:23.379+07:00", "event": "record", "received_at_ms": 1795844423373, "topic": "sv23110186/node01/telemetry", "retained": false, "status": "inserted", "device_id": "node01", "boot_id": "e2f01f81e8eaa187", "seq": 177, "quality_reason": "", "latency_ms": 5.277}
+{"time": "2026-11-28T12:40:26.383+07:00", "event": "record", "received_at_ms": 1795844426374, "topic": "sv23110186/node01/telemetry", "retained": false, "status": "inserted", "device_id": "node01", "boot_id": "e2f01f81e8eaa187", "seq": 178, "quality_reason": "", "latency_ms": 8.047}
+{"time": "2026-11-28T12:40:27.937+07:00", "event": "summary", "elapsed_seconds": 12.063, "counts": {"inserted": 4}}

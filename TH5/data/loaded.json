@@ -1,0 +1,20 @@
+{
+  "mode": "loaded",
+  "started_at": "2026-11-28T12:38:58.536+07:00",
+  "duration_seconds": 30.021,
+  "rows_at_start": 12,
+  "rows_at_end": 22,
+  "record_statuses": {
+    "inserted": 10
+  },
+  "latency_samples": 10,
+  "latency_mean_ms": 5.774,
+  "latency_p95_ms": 6.08,
+  "latency_max_ms": 6.114,
+  "queries": {
+    "query_count": 2748101,
+    "query_errors": 0,
+    "query_latency_mean_ms": 0.008318635050396483,
+    "query_latency_max_ms": 3.0726999993930804
+  }
+}
