@@ -1,0 +1,12 @@
+{"time": "2026-11-28T14:26:03.139+07:00", "peer": "127.0.0.1", "role": "unauthenticated", "action": "telemetry.read", "status": 401, "cmd_id": null}
+{"time": "2026-11-28T14:26:03.176+07:00", "peer": "127.0.0.1", "role": "unauthenticated", "action": "command.send", "status": 401, "cmd_id": null}
+{"time": "2026-11-28T14:26:03.208+07:00", "peer": "127.0.0.1", "role": "operator", "action": "telemetry.read", "status": 200, "cmd_id": null}
+{"time": "2026-11-28T14:26:03.246+07:00", "peer": "127.0.0.1", "role": "operator", "action": "command.send", "status": 202, "cmd_id": "17f49ca0-7d52-45bb-9adb-2b5588ca2214"}
+{"time": "2026-11-28T14:26:04.071+07:00", "peer": "127.0.0.1", "role": "operator", "action": "command.read", "status": 200, "cmd_id": "17f49ca0-7d52-45bb-9adb-2b5588ca2214"}
+{"time": "2026-11-28T14:26:04.092+07:00", "peer": "127.0.0.1", "role": "operator", "action": "command.send", "status": 202, "cmd_id": "83f3f41c-e209-4572-bbc7-64d2e51ab483"}
+{"time": "2026-11-28T14:26:04.906+07:00", "peer": "127.0.0.1", "role": "operator", "action": "command.read", "status": 200, "cmd_id": "83f3f41c-e209-4572-bbc7-64d2e51ab483"}
+{"time": "2026-11-28T14:26:04.925+07:00", "peer": "127.0.0.1", "role": "operator", "action": "mode.write", "status": 403, "cmd_id": null}
+{"time": "2026-11-28T14:26:04.937+07:00", "peer": "127.0.0.1", "role": "operator", "action": "thresholds.write", "status": 403, "cmd_id": null}
+{"time": "2026-11-28T14:26:04.957+07:00", "peer": "127.0.0.1", "role": "admin", "action": "thresholds.write", "status": 200, "cmd_id": null}
+{"time": "2026-11-28T14:26:04.986+07:00", "peer": "127.0.0.1", "role": "admin", "action": "mode.write", "status": 200, "cmd_id": null}
+{"time": "2026-11-28T14:26:05.026+07:00", "peer": "127.0.0.1", "role": "admin", "action": "mode.write", "status": 200, "cmd_id": null}

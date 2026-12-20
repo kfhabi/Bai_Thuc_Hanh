@@ -1,0 +1,47 @@
+# TH08 — Nhật ký kiểm chứng truy cập HỢP LỆ (TLS 8883 + ESP32 nhà kính + RBAC 2 vai)
+
+## 1. Kết quả xác minh TLS, Telemetry node01 qua TLS và API hợp lệ (operator / admin)
+[2026-11-28T14:25:47.440+07:00] TLS_VERIFY_OK target=172.16.51.0:8883 version=TLSv1.3 cipher=TLS_AES_256_GCM_SHA384 subject=((('commonName', '172.16.51.0'),),) san=(('IP Address', '172.16.51.0'), ('DNS', '172.16.51.0'), ('IP Address', '127.0.0.1'), ('DNS', '127.0.0.1'), ('DNS', 'localhost'))
+[2026-11-28T14:25:52.713+07:00] ESP32_TLS_TELEMETRY topic=sv23110186/node01/telemetry payload={"device_id":"node01","boot_id":"4fd96f4529d2cf93","seq":26,"uptime":75,"uptime_unit":"s","sample_age_ms":5,"sensor_status":"ok","temp_unit":"C","hum_unit":"%","temp":27,"hum":45,"temp_valid":true,"hum_valid":true,"state":"STOPPED","ledR":0,"rssi":-56}
+[2026-11-28T14:25:52.713+07:00] ESP32_TLS_TELEMETRY topic=sv23110186/node01/telemetry payload={"device_id":"node01","boot_id":"4fd96f4529d2cf93","seq":27,"uptime":78,"uptime_unit":"s","sample_age_ms":14,"sensor_status":"ok","temp_unit":"C","hum_unit":"%","temp":27,"hum":45,"temp_valid":true,"hum_valid":true,"state":"STOPPED","ledR":0,"rssi":-55}
+[2026-11-28T14:26:03.208+07:00] HTTPS_OPERATOR_ALLOWED GET /api/telemetry -> HTTP 200 {"ts": 1795850761642, "seq": 30, "boot_id": "4fd96f4529d2cf93", "temp": 27.1, "hum": 45.0, "temp_unit": "C", "hum_unit": "%", "temp_valid": true, "hum_valid": true, "quality_reason": "", "device_id": "node01", "availability": "fresh", "age_ms": 1581, "freshness_known": true, "state": "STOPPED", "mqtt_payload": {"device_id": "node01", "boot_id": "4fd96f4529d2cf93", "seq": 30, "uptime": 87, "uptime_unit": "s", "sample_age_ms": 15, "sensor_status": "ok", "temp_unit": "C", "hum_unit": "%", "temp": 27.1, "hum": 45, "temp_valid": true, "hum_valid": true, "state": "STOPPED", "ledR": 0, "rssi": -56}}
+[2026-11-28T14:26:04.071+07:00] HTTPS_OPERATOR_COMMAND_START POST /api/commands -> HTTP 202, GET /api/commands/17f49ca0-7d52-45bb-9adb-2b5588ca2214 -> HTTP 200 {"cmd_id": "17f49ca0-7d52-45bb-9adb-2b5588ca2214", "device_id": "node01", "cmd": "START", "issued_at_ms": 1795850763239, "source": "manual", "status": "confirmed", "reason": "start", "late_ack": null, "ack": {"result": "executed", "duplicate": false, "reason": "start", "state": "RUNNING", "received_at_ms": 1795850763402}}
+[2026-11-28T14:26:04.906+07:00] HTTPS_OPERATOR_COMMAND_STOP POST /api/commands -> HTTP 202, GET /api/commands/83f3f41c-e209-4572-bbc7-64d2e51ab483 -> HTTP 200 {"cmd_id": "83f3f41c-e209-4572-bbc7-64d2e51ab483", "device_id": "node01", "cmd": "STOP", "issued_at_ms": 1795850764090, "source": "manual", "status": "confirmed", "reason": "stop", "late_ack": null, "ack": {"result": "executed", "duplicate": false, "reason": "stop", "state": "STOPPED", "received_at_ms": 1795850764321}}
+[2026-11-28T14:26:04.957+07:00] HTTPS_ADMIN_ALLOWED POST /api/thresholds -> HTTP 200 {"broker_ready": true, "automation": true, "mode": "manual", "manual_start_allowed": true, "safety": {"ack_timeout_sec": 5, "stale_ms": 30000}, "thresholds": {"start_temp": 32.0, "stop_temp": 29.5, "run_limit_sec": 5.0, "max_age_ms": 7000}}
+[2026-11-28T14:26:04.986+07:00] HTTPS_ADMIN_ALLOWED POST /api/mode (auto) -> HTTP 200 {"broker_ready": true, "automation": true, "mode": "auto", "manual_start_allowed": false, "safety": {"ack_timeout_sec": 5, "stale_ms": 30000}, "thresholds": {"start_temp": 32.0, "stop_temp": 29.5, "run_limit_sec": 5.0, "max_age_ms": 7000}}
+[2026-11-28T14:26:05.028+07:00] HTTPS_ADMIN_ALLOWED POST /api/mode (manual) -> HTTP 200 {"broker_ready": true, "automation": true, "mode": "manual", "manual_start_allowed": true, "safety": {"ack_timeout_sec": 5, "stale_ms": 30000}, "thresholds": {"start_temp": 32.0, "stop_temp": 29.5, "run_limit_sec": 5.0, "max_age_ms": 7000}}
+
+## 2. Trích xuất Mosquitto TLS Broker (`th8-broker-1` cổng 8883)
+2026-11-28T14:24:37+0700: New client connected from 172.19.0.1:38126 as sv23110186-node01 (p4, c1, k15, u'node01').
+2026-11-28T14:24:37+0700: Client sv23110186-node01 negotiated TLSv1.2 cipher ECDHE-RSA-AES256-GCM-SHA384
+2026-11-28T14:24:37+0700: Sending CONNACK to sv23110186-node01 (0, 0)
+2026-11-28T14:24:37+0700: Received SUBSCRIBE from sv23110186-node01
+2026-11-28T14:24:37+0700: Sending SUBACK to sv23110186-node01
+2026-11-28T14:24:38+0700: Received PUBLISH from sv23110186-node01 (d0, q0, r0, m0, 'sv23110186/node01/telemetry', ... (254 bytes))
+2026-11-28T14:25:47+0700: New client connected from 172.19.0.1:54438 as th8-verify-obs (p4, c1, k15, u'control-service').
+2026-11-28T14:25:47+0700: New client connected from 172.19.0.1:54442 as th8-cmd-watch (p4, c1, k15, u'node01').
+2026-11-28T14:25:48+0700: New client connected from 172.19.0.1:54452 as th5-ingest-bf23d75efd (p4, c1, k30, u'ingest-service').
+2026-11-28T14:25:54+0700: New client connected from 172.19.0.1:54486 as th8-acl-node01 (p4, c1, k10, u'node01').
+2026-11-28T14:25:56+0700: New client connected from 172.19.0.1:54502 as th8-acl-node01 (p4, c1, k10, u'node01').
+2026-11-28T14:25:59+0700: New client connected from 172.19.0.1:38200 as th8-acl-ingest-service (p4, c1, k10, u'ingest-service').
+2026-11-28T14:26:01+0700: New client connected from 172.19.0.1:38216 as auto-AB48BB65-C33B-2796-4851-23C2724F0BF2 (p4, c1, k20, u'control-service').
+
+## 3. Trích xuất `TH5/ingest_service.py` nhận dữ liệu qua TLS (`ingest-service`)
+{"time": "2026-11-28T14:25:48.020+07:00", "event": "session", "broker": "172.16.51.0", "port": 8883, "topic": "sv23110186/+/telemetry", "db": "E:\\PTUDIOT\\Code_thuc_hanh\\TH5\\data\\telemetry.db"}
+{"time": "2026-11-28T14:25:48.084+07:00", "event": "subscribed", "topic": "sv23110186/+/telemetry"}
+{"time": "2026-11-28T14:25:49.637+07:00", "event": "record", "received_at_ms": 1795850749624, "topic": "sv23110186/node01/telemetry", "retained": false, "status": "inserted", "device_id": "node01", "boot_id": "4fd96f4529d2cf93", "seq": 26, "quality_reason": "", "latency_ms": 12.636}
+{"time": "2026-11-28T14:25:52.648+07:00", "event": "record", "received_at_ms": 1795850752640, "topic": "sv23110186/node01/telemetry", "retained": false, "status": "inserted", "device_id": "node01", "boot_id": "4fd96f4529d2cf93", "seq": 27, "quality_reason": "", "latency_ms": 6.926}
+{"time": "2026-11-28T14:25:55.649+07:00", "event": "record", "received_at_ms": 1795850755644, "topic": "sv23110186/node01/telemetry", "retained": false, "status": "inserted", "device_id": "node01", "boot_id": "4fd96f4529d2cf93", "seq": 28, "quality_reason": "", "latency_ms": 5.465}
+{"time": "2026-11-28T14:25:58.629+07:00", "event": "record", "received_at_ms": 1795850758622, "topic": "sv23110186/node01/telemetry", "retained": false, "status": "inserted", "device_id": "node01", "boot_id": "4fd96f4529d2cf93", "seq": 29, "quality_reason": "", "latency_ms": 6.991}
+{"time": "2026-11-28T14:26:01.647+07:00", "event": "record", "received_at_ms": 1795850761642, "topic": "sv23110186/node01/telemetry", "retained": false, "status": "inserted", "device_id": "node01", "boot_id": "4fd96f4529d2cf93", "seq": 30, "quality_reason": "", "latency_ms": 5.554}
+{"time": "2026-11-28T14:26:04.627+07:00", "event": "record", "received_at_ms": 1795850764622, "topic": "sv23110186/node01/telemetry", "retained": false, "status": "inserted", "device_id": "node01", "boot_id": "4fd96f4529d2cf93", "seq": 31, "quality_reason": "", "latency_ms": 5.223}
+
+## 4. Nhật ký kiểm toán `access.jsonl` (các truy cập HTTP 200 / 202 hợp lệ)
+{"time": "2026-11-28T14:26:03.208+07:00", "peer": "127.0.0.1", "role": "operator", "action": "telemetry.read", "status": 200, "cmd_id": null}
+{"time": "2026-11-28T14:26:03.246+07:00", "peer": "127.0.0.1", "role": "operator", "action": "command.send", "status": 202, "cmd_id": "17f49ca0-7d52-45bb-9adb-2b5588ca2214"}
+{"time": "2026-11-28T14:26:04.071+07:00", "peer": "127.0.0.1", "role": "operator", "action": "command.read", "status": 200, "cmd_id": "17f49ca0-7d52-45bb-9adb-2b5588ca2214"}
+{"time": "2026-11-28T14:26:04.092+07:00", "peer": "127.0.0.1", "role": "operator", "action": "command.send", "status": 202, "cmd_id": "83f3f41c-e209-4572-bbc7-64d2e51ab483"}
+{"time": "2026-11-28T14:26:04.906+07:00", "peer": "127.0.0.1", "role": "operator", "action": "command.read", "status": 200, "cmd_id": "83f3f41c-e209-4572-bbc7-64d2e51ab483"}
+{"time": "2026-11-28T14:26:04.957+07:00", "peer": "127.0.0.1", "role": "admin", "action": "thresholds.write", "status": 200, "cmd_id": null}
+{"time": "2026-11-28T14:26:04.986+07:00", "peer": "127.0.0.1", "role": "admin", "action": "mode.write", "status": 200, "cmd_id": null}
+{"time": "2026-11-28T14:26:05.026+07:00", "peer": "127.0.0.1", "role": "admin", "action": "mode.write", "status": 200, "cmd_id": null}

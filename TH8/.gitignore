@@ -1,0 +1,7 @@
+broker/private/
+broker/.provision-*/
+firmware/include/secrets.h
+.env
+*.key
+*.pem
+*.jsonl

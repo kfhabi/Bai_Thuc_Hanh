@@ -1,0 +1,35 @@
+# TH08 — Nhật ký kiểm chứng truy cập BỊ TỪ CHỐI (Sai CA/SAN + MQTT ACL + HTTPS 401/403)
+
+## 1. Kết quả từ chối bắt tay TLS, từ chối mật khẩu MQTT, chặn Topic ACL và chặn API 401/403
+[2026-11-28T14:25:47.477+07:00] TLS_VERIFY_DENIED_HOSTNAME target=172.16.51.0:8883 server_hostname=wrong.invalid error=[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'wrong.invalid'. (_ssl.c:1010)
+[2026-11-28T14:25:47.638+07:00] TLS_VERIFY_DENIED_UNTRUSTED_CA target=172.16.51.0:8883 ca=Untrusted_Rogue_CA error=[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)
+[2026-11-28T14:25:54.798+07:00] MQTT_AUTH_DENIED user=node01 password=wrong_password_123 connack=['Not authorized', 'Not authorized']
+[2026-11-28T14:25:56.238+07:00] MQTT_ACL_PUBLISH_BLOCKED user=node01 target_topic=sv23110186/node01/cmd delivered_to_cmd_subscriber=0
+[2026-11-28T14:25:57.703+07:00] MQTT_ACL_PUBLISH_BLOCKED user=node01 target_topic=sv23110186/node02/telemetry delivered_to_cmd_subscriber=0
+[2026-11-28T14:25:59.153+07:00] MQTT_ACL_PUBLISH_BLOCKED user=node02 target_topic=sv23110186/node01/cmd delivered_to_cmd_subscriber=0
+[2026-11-28T14:26:00.600+07:00] MQTT_ACL_PUBLISH_BLOCKED user=ingest-service target_topic=sv23110186/node01/cmd delivered_to_cmd_subscriber=0
+[2026-11-28T14:26:03.139+07:00] HTTPS_UNAUTHENTICATED GET /api/telemetry -> HTTP 401 {"error": "authentication_required"}
+[2026-11-28T14:26:03.176+07:00] HTTPS_INVALID_TOKEN POST /api/commands -> HTTP 401 {"error": "authentication_required"}
+[2026-11-28T14:26:04.925+07:00] HTTPS_OPERATOR_FORBIDDEN POST /api/mode -> HTTP 403 {"error": "forbidden"}
+[2026-11-28T14:26:04.941+07:00] HTTPS_OPERATOR_FORBIDDEN POST /api/thresholds -> HTTP 403 {"error": "forbidden"}
+
+## 2. Nhật ký Mosquitto TLS Broker ghi nhận từ chối xác thực & chặn ACL (`th8-broker-1`)
+2026-11-28T14:25:47+0700: Client 172.19.0.1 [172.19.0.1:54414] disconnected: Protocol error.
+2026-11-28T14:25:47+0700: OpenSSL Error while trying to get the error[0]: error:0A000418:SSL routines::tlsv1 alert unknown ca
+2026-11-28T14:25:47+0700: Client 172.19.0.1 [172.19.0.1:54428] disconnected: Protocol error.
+2026-11-28T14:25:52+0700: Sending CONNACK to th8-bad-pw (0, 5)
+2026-11-28T14:25:52+0700: Client th8-bad-pw [172.19.0.1:54466] disconnected: not authorised.
+2026-11-28T14:25:53+0700: Sending CONNACK to th8-bad-pw (0, 5)
+2026-11-28T14:25:53+0700: Client th8-bad-pw [172.19.0.1:54478] disconnected: not authorised.
+2026-11-28T14:25:55+0700: Denied PUBLISH from th8-acl-node01 (d0, q1, r0, m1, 'sv23110186/node01/cmd', ... (56 bytes))
+2026-11-28T14:25:56+0700: Denied PUBLISH from th8-acl-node01 (d0, q1, r0, m1, 'sv23110186/node02/telemetry', ... (44 bytes))
+2026-11-28T14:25:58+0700: Denied PUBLISH from th8-acl-node02 (d0, q1, r0, m1, 'sv23110186/node01/cmd', ... (56 bytes))
+2026-11-28T14:25:59+0700: Denied PUBLISH from th8-acl-ingest-service (d0, q1, r0, m1, 'sv23110186/node01/cmd', ... (57 bytes))
+2026-11-28T14:26:05+0700: OpenSSL Error while trying to get the error[0]: error:0A000126:SSL routines::unexpected eof while reading
+2026-11-28T14:26:06+0700: OpenSSL Error while trying to get the error[0]: error:0A000126:SSL routines::unexpected eof while reading
+
+## 3. Nhật ký kiểm toán `access.jsonl` (các truy cập bị chặn HTTP 401 / 403)
+{"time": "2026-11-28T14:26:03.139+07:00", "peer": "127.0.0.1", "role": "unauthenticated", "action": "telemetry.read", "status": 401, "cmd_id": null}
+{"time": "2026-11-28T14:26:03.176+07:00", "peer": "127.0.0.1", "role": "unauthenticated", "action": "command.send", "status": 401, "cmd_id": null}
+{"time": "2026-11-28T14:26:04.925+07:00", "peer": "127.0.0.1", "role": "operator", "action": "mode.write", "status": 403, "cmd_id": null}
+{"time": "2026-11-28T14:26:04.937+07:00", "peer": "127.0.0.1", "role": "operator", "action": "thresholds.write", "status": 403, "cmd_id": null}
