@@ -1,0 +1,102 @@
+{
+  "source": "TH03-house-full-20261128-120653-events.csv",
+  "source_sha256": "2ac5df7f3fca5e7e1904aecbdf87f969dc7a9e983a71dd38341912b2a3bda852",
+  "input_rows": 662,
+  "boot_markers": 1,
+  "session_mode": "last_boot",
+  "selected_boot": 1,
+  "selected_boot_row_index": 1,
+  "clock_config": {
+    "apb_hz": "80000000",
+    "divider": "80",
+    "alarm_ticks": "100000",
+    "nominal_us": "100000"
+  },
+  "start_ms": 42638,
+  "end_ms": 73576,
+  "method": "Use the last captured boot. Begin at first explicit LOAD event; split at every LOAD event; exclude first timer/millis row of each phase; interval statistics require pending=1 for timer.",
+  "measurement": "loop_dt_us measures loop handling intervals, not ISR timestamps or hardware waveform jitter.",
+  "load_on_condition": "Bounded busy work configured as 3000 us per loop; do not infer button operations without logged button events.",
+  "button_events_in_session": 0,
+  "button_events_in_selected_boot": 0,
+  "pending_max": 1,
+  "pending_gt_one_rows": 0,
+  "phases": [
+    {
+      "load": 0,
+      "start_ms": 42638,
+      "end_ms": 57840,
+      "phase": 1,
+      "duration_ms": 15202,
+      "counts": {
+        "timer": {
+          "raw": 152,
+          "first_row_excluded": 1,
+          "pending_not_one_excluded": 0,
+          "kept": 151
+        },
+        "millis": {
+          "raw": 152,
+          "first_row_excluded": 1,
+          "pending_not_one_excluded": 0,
+          "kept": 151
+        }
+      }
+    },
+    {
+      "load": 1,
+      "start_ms": 57840,
+      "end_ms": 73576,
+      "phase": 2,
+      "duration_ms": 15736,
+      "counts": {
+        "timer": {
+          "raw": 152,
+          "first_row_excluded": 1,
+          "pending_not_one_excluded": 0,
+          "kept": 151
+        },
+        "millis": {
+          "raw": 151,
+          "first_row_excluded": 1,
+          "pending_not_one_excluded": 0,
+          "kept": 150
+        }
+      }
+    }
+  ],
+  "groups": [
+    {
+      "load": 0,
+      "kind": "timer",
+      "samples": 151,
+      "min_ms": 99.996,
+      "mean_ms": 100.0,
+      "max_ms": 100.004
+    },
+    {
+      "load": 0,
+      "kind": "millis",
+      "samples": 151,
+      "min_ms": 100.0,
+      "mean_ms": 100.00001324503312,
+      "max_ms": 100.002
+    },
+    {
+      "load": 1,
+      "kind": "timer",
+      "samples": 151,
+      "min_ms": 97.117,
+      "mean_ms": 100.00264238410595,
+      "max_ms": 101.561
+    },
+    {
+      "load": 1,
+      "kind": "millis",
+      "samples": 150,
+      "min_ms": 100.258,
+      "mean_ms": 100.34613333333333,
+      "max_ms": 101.518
+    }
+  ]
+}

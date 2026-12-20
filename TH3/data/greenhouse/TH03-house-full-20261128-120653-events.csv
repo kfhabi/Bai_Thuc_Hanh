@@ -1,0 +1,663 @@
+t_ms,type,detail
+53,output,duty=0
+57,boot,TH03 greenhouse; actuator_gpio=13 uno_0x08=online state=STOPPED
+58,timer_config,apb_hz=80000000 divider=80 alarm_ticks=100000 nominal_us=100000
+69,status,state=STOPPED reason=boot pin=13 duty=0 selected=128 uno_detected=1 sensor_valid=1 boot_falling_edges=0 boot_debounced_presses=0 timer_ticks=0 load=0 timeout_ms=10000
+2840,status,state=STOPPED reason=boot pin=13 duty=0 selected=128 uno_detected=1 sensor_valid=1 boot_falling_edges=0 boot_debounced_presses=0 timer_ticks=27 load=0 timeout_ms=10000
+3369,pwm,selected_duty=64 selected_percent=25
+3769,output,duty=64
+3769,state,STOPPED->RUNNING reason=start
+6305,output,duty=0
+6305,state,RUNNING->STOPPED reason=stop
+7120,pwm,selected_duty=128 selected_percent=50
+7540,output,duty=128
+7540,state,STOPPED->RUNNING reason=start
+10036,output,duty=0
+10036,state,RUNNING->STOPPED reason=stop
+10853,pwm,selected_duty=255 selected_percent=100
+11287,output,duty=255
+11287,state,STOPPED->RUNNING reason=start
+13802,output,duty=0
+13802,state,RUNNING->STOPPED reason=stop
+14668,pwm,selected_duty=128 selected_percent=50
+15068,output,duty=128
+15068,state,STOPPED->RUNNING reason=start
+25068,output,duty=0
+25068,state,RUNNING->STOPPED reason=timeout
+26301,status,state=STOPPED reason=timeout pin=13 duty=0 selected=128 uno_detected=1 sensor_valid=1 boot_falling_edges=0 boot_debounced_presses=0 timer_ticks=262 load=0 timeout_ms=10000
+26832,output,duty=128
+26832,state,STOPPED->RUNNING reason=start
+28881,output,duty=0
+28881,input,invalid malformed_command
+28882,command,unknown_use_HELP
+28882,state,RUNNING->FAULT reason=input_invalid
+29716,start_rejected,input_invalid
+30351,input,valid reset_required
+30988,state,FAULT->STOPPED reason=fault_reset
+31809,output,duty=128
+31809,state,STOPPED->RUNNING reason=start
+33842,output,duty=0
+33843,input,invalid simulated_fault
+33843,state,RUNNING->FAULT reason=input_invalid
+35316,input,valid reset_required
+35945,state,FAULT->STOPPED reason=fault_reset
+41790,busy_test,duration_ms=5000 i2c_reads=8934 raw_edges_captured=0
+42638,load,off
+42658,timer,ticks=426 pending=1 loop_dt_us=18991 nominal_tick_us=100000 load=0
+42738,millis,loop_dt_us=99098 target_us=100000 load=0
+42757,timer,ticks=427 pending=1 loop_dt_us=99996 nominal_tick_us=100000 load=0
+42838,millis,loop_dt_us=100002 target_us=100000 load=0
+42857,timer,ticks=428 pending=1 loop_dt_us=100004 nominal_tick_us=100000 load=0
+42938,millis,loop_dt_us=100000 target_us=100000 load=0
+42957,timer,ticks=429 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+43038,millis,loop_dt_us=100000 target_us=100000 load=0
+43057,timer,ticks=430 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+43138,millis,loop_dt_us=100000 target_us=100000 load=0
+43157,timer,ticks=431 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+43238,millis,loop_dt_us=100000 target_us=100000 load=0
+43257,timer,ticks=432 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+43338,millis,loop_dt_us=100000 target_us=100000 load=0
+43357,timer,ticks=433 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+43438,millis,loop_dt_us=100000 target_us=100000 load=0
+43457,timer,ticks=434 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+43538,millis,loop_dt_us=100000 target_us=100000 load=0
+43557,timer,ticks=435 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+43638,millis,loop_dt_us=100000 target_us=100000 load=0
+43657,timer,ticks=436 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+43738,millis,loop_dt_us=100000 target_us=100000 load=0
+43757,timer,ticks=437 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+43838,millis,loop_dt_us=100000 target_us=100000 load=0
+43857,timer,ticks=438 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+43938,millis,loop_dt_us=100000 target_us=100000 load=0
+43957,timer,ticks=439 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+44038,millis,loop_dt_us=100000 target_us=100000 load=0
+44057,timer,ticks=440 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+44138,millis,loop_dt_us=100000 target_us=100000 load=0
+44157,timer,ticks=441 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+44238,millis,loop_dt_us=100000 target_us=100000 load=0
+44257,timer,ticks=442 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+44338,millis,loop_dt_us=100000 target_us=100000 load=0
+44357,timer,ticks=443 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+44438,millis,loop_dt_us=100000 target_us=100000 load=0
+44457,timer,ticks=444 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+44538,millis,loop_dt_us=100000 target_us=100000 load=0
+44557,timer,ticks=445 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+44638,millis,loop_dt_us=100000 target_us=100000 load=0
+44657,timer,ticks=446 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+44738,millis,loop_dt_us=100000 target_us=100000 load=0
+44757,timer,ticks=447 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+44838,millis,loop_dt_us=100000 target_us=100000 load=0
+44857,timer,ticks=448 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+44938,millis,loop_dt_us=100000 target_us=100000 load=0
+44957,timer,ticks=449 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+45038,millis,loop_dt_us=100000 target_us=100000 load=0
+45057,timer,ticks=450 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+45138,millis,loop_dt_us=100000 target_us=100000 load=0
+45157,timer,ticks=451 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+45238,millis,loop_dt_us=100000 target_us=100000 load=0
+45257,timer,ticks=452 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+45338,millis,loop_dt_us=100000 target_us=100000 load=0
+45357,timer,ticks=453 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+45438,millis,loop_dt_us=100000 target_us=100000 load=0
+45457,timer,ticks=454 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+45538,millis,loop_dt_us=100000 target_us=100000 load=0
+45557,timer,ticks=455 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+45638,millis,loop_dt_us=100000 target_us=100000 load=0
+45657,timer,ticks=456 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+45738,millis,loop_dt_us=100000 target_us=100000 load=0
+45757,timer,ticks=457 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+45838,millis,loop_dt_us=100000 target_us=100000 load=0
+45857,timer,ticks=458 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+45938,millis,loop_dt_us=100000 target_us=100000 load=0
+45957,timer,ticks=459 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+46038,millis,loop_dt_us=100000 target_us=100000 load=0
+46057,timer,ticks=460 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+46138,millis,loop_dt_us=100000 target_us=100000 load=0
+46157,timer,ticks=461 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+46238,millis,loop_dt_us=100000 target_us=100000 load=0
+46257,timer,ticks=462 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+46338,millis,loop_dt_us=100000 target_us=100000 load=0
+46357,timer,ticks=463 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+46438,millis,loop_dt_us=100000 target_us=100000 load=0
+46457,timer,ticks=464 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+46538,millis,loop_dt_us=100000 target_us=100000 load=0
+46557,timer,ticks=465 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+46638,millis,loop_dt_us=100000 target_us=100000 load=0
+46657,timer,ticks=466 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+46738,millis,loop_dt_us=100000 target_us=100000 load=0
+46757,timer,ticks=467 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+46838,millis,loop_dt_us=100000 target_us=100000 load=0
+46857,timer,ticks=468 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+46938,millis,loop_dt_us=100000 target_us=100000 load=0
+46957,timer,ticks=469 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+47038,millis,loop_dt_us=100000 target_us=100000 load=0
+47057,timer,ticks=470 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+47138,millis,loop_dt_us=100000 target_us=100000 load=0
+47157,timer,ticks=471 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+47238,millis,loop_dt_us=100000 target_us=100000 load=0
+47257,timer,ticks=472 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+47338,millis,loop_dt_us=100000 target_us=100000 load=0
+47357,timer,ticks=473 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+47438,millis,loop_dt_us=100000 target_us=100000 load=0
+47457,timer,ticks=474 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+47538,millis,loop_dt_us=100000 target_us=100000 load=0
+47557,timer,ticks=475 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+47638,millis,loop_dt_us=100000 target_us=100000 load=0
+47657,timer,ticks=476 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+47738,millis,loop_dt_us=100000 target_us=100000 load=0
+47757,timer,ticks=477 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+47838,millis,loop_dt_us=100000 target_us=100000 load=0
+47857,timer,ticks=478 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+47938,millis,loop_dt_us=100000 target_us=100000 load=0
+47957,timer,ticks=479 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+48038,millis,loop_dt_us=100000 target_us=100000 load=0
+48057,timer,ticks=480 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+48138,millis,loop_dt_us=100000 target_us=100000 load=0
+48157,timer,ticks=481 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+48238,millis,loop_dt_us=100000 target_us=100000 load=0
+48257,timer,ticks=482 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+48338,millis,loop_dt_us=100000 target_us=100000 load=0
+48357,timer,ticks=483 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+48438,millis,loop_dt_us=100000 target_us=100000 load=0
+48457,timer,ticks=484 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+48538,millis,loop_dt_us=100000 target_us=100000 load=0
+48557,timer,ticks=485 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+48638,millis,loop_dt_us=100000 target_us=100000 load=0
+48657,timer,ticks=486 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+48738,millis,loop_dt_us=100000 target_us=100000 load=0
+48757,timer,ticks=487 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+48838,millis,loop_dt_us=100000 target_us=100000 load=0
+48857,timer,ticks=488 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+48938,millis,loop_dt_us=100000 target_us=100000 load=0
+48957,timer,ticks=489 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+49038,millis,loop_dt_us=100000 target_us=100000 load=0
+49057,timer,ticks=490 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+49138,millis,loop_dt_us=100000 target_us=100000 load=0
+49157,timer,ticks=491 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+49238,millis,loop_dt_us=100000 target_us=100000 load=0
+49257,timer,ticks=492 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+49338,millis,loop_dt_us=100000 target_us=100000 load=0
+49357,timer,ticks=493 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+49438,millis,loop_dt_us=100000 target_us=100000 load=0
+49457,timer,ticks=494 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+49538,millis,loop_dt_us=100000 target_us=100000 load=0
+49557,timer,ticks=495 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+49638,millis,loop_dt_us=100000 target_us=100000 load=0
+49657,timer,ticks=496 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+49738,millis,loop_dt_us=100000 target_us=100000 load=0
+49757,timer,ticks=497 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+49838,millis,loop_dt_us=100000 target_us=100000 load=0
+49857,timer,ticks=498 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+49938,millis,loop_dt_us=100000 target_us=100000 load=0
+49957,timer,ticks=499 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+50038,millis,loop_dt_us=100000 target_us=100000 load=0
+50057,timer,ticks=500 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+50138,millis,loop_dt_us=100000 target_us=100000 load=0
+50157,timer,ticks=501 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+50238,millis,loop_dt_us=100000 target_us=100000 load=0
+50257,timer,ticks=502 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+50338,millis,loop_dt_us=100000 target_us=100000 load=0
+50357,timer,ticks=503 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+50438,millis,loop_dt_us=100000 target_us=100000 load=0
+50457,timer,ticks=504 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+50538,millis,loop_dt_us=100000 target_us=100000 load=0
+50557,timer,ticks=505 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+50638,millis,loop_dt_us=100000 target_us=100000 load=0
+50657,timer,ticks=506 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+50738,millis,loop_dt_us=100000 target_us=100000 load=0
+50757,timer,ticks=507 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+50838,millis,loop_dt_us=100000 target_us=100000 load=0
+50857,timer,ticks=508 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+50938,millis,loop_dt_us=100000 target_us=100000 load=0
+50957,timer,ticks=509 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+51038,millis,loop_dt_us=100000 target_us=100000 load=0
+51057,timer,ticks=510 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+51138,millis,loop_dt_us=100000 target_us=100000 load=0
+51157,timer,ticks=511 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+51238,millis,loop_dt_us=100000 target_us=100000 load=0
+51257,timer,ticks=512 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+51338,millis,loop_dt_us=100000 target_us=100000 load=0
+51357,timer,ticks=513 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+51438,millis,loop_dt_us=100000 target_us=100000 load=0
+51457,timer,ticks=514 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+51538,millis,loop_dt_us=100000 target_us=100000 load=0
+51557,timer,ticks=515 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+51638,millis,loop_dt_us=100000 target_us=100000 load=0
+51657,timer,ticks=516 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+51738,millis,loop_dt_us=100000 target_us=100000 load=0
+51757,timer,ticks=517 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+51838,millis,loop_dt_us=100000 target_us=100000 load=0
+51857,timer,ticks=518 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+51938,millis,loop_dt_us=100000 target_us=100000 load=0
+51957,timer,ticks=519 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+52038,millis,loop_dt_us=100000 target_us=100000 load=0
+52057,timer,ticks=520 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+52138,millis,loop_dt_us=100000 target_us=100000 load=0
+52157,timer,ticks=521 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+52238,millis,loop_dt_us=100000 target_us=100000 load=0
+52257,timer,ticks=522 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+52338,millis,loop_dt_us=100000 target_us=100000 load=0
+52357,timer,ticks=523 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+52438,millis,loop_dt_us=100000 target_us=100000 load=0
+52457,timer,ticks=524 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+52538,millis,loop_dt_us=100000 target_us=100000 load=0
+52557,timer,ticks=525 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+52638,millis,loop_dt_us=100000 target_us=100000 load=0
+52657,timer,ticks=526 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+52738,millis,loop_dt_us=100000 target_us=100000 load=0
+52757,timer,ticks=527 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+52838,millis,loop_dt_us=100000 target_us=100000 load=0
+52857,timer,ticks=528 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+52938,millis,loop_dt_us=100000 target_us=100000 load=0
+52957,timer,ticks=529 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+53038,millis,loop_dt_us=100000 target_us=100000 load=0
+53057,timer,ticks=530 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+53138,millis,loop_dt_us=100000 target_us=100000 load=0
+53157,timer,ticks=531 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+53238,millis,loop_dt_us=100000 target_us=100000 load=0
+53257,timer,ticks=532 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+53338,millis,loop_dt_us=100000 target_us=100000 load=0
+53357,timer,ticks=533 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+53438,millis,loop_dt_us=100000 target_us=100000 load=0
+53457,timer,ticks=534 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+53538,millis,loop_dt_us=100000 target_us=100000 load=0
+53557,timer,ticks=535 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+53638,millis,loop_dt_us=100000 target_us=100000 load=0
+53657,timer,ticks=536 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+53738,millis,loop_dt_us=100000 target_us=100000 load=0
+53757,timer,ticks=537 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+53838,millis,loop_dt_us=100000 target_us=100000 load=0
+53857,timer,ticks=538 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+53938,millis,loop_dt_us=100000 target_us=100000 load=0
+53957,timer,ticks=539 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+54038,millis,loop_dt_us=100000 target_us=100000 load=0
+54057,timer,ticks=540 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+54138,millis,loop_dt_us=100000 target_us=100000 load=0
+54157,timer,ticks=541 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+54238,millis,loop_dt_us=100000 target_us=100000 load=0
+54257,timer,ticks=542 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+54338,millis,loop_dt_us=100000 target_us=100000 load=0
+54357,timer,ticks=543 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+54438,millis,loop_dt_us=100000 target_us=100000 load=0
+54457,timer,ticks=544 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+54538,millis,loop_dt_us=100000 target_us=100000 load=0
+54557,timer,ticks=545 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+54638,millis,loop_dt_us=100000 target_us=100000 load=0
+54657,timer,ticks=546 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+54738,millis,loop_dt_us=100000 target_us=100000 load=0
+54757,timer,ticks=547 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+54838,millis,loop_dt_us=100000 target_us=100000 load=0
+54857,timer,ticks=548 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+54938,millis,loop_dt_us=100000 target_us=100000 load=0
+54957,timer,ticks=549 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+55038,millis,loop_dt_us=100000 target_us=100000 load=0
+55057,timer,ticks=550 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+55138,millis,loop_dt_us=100000 target_us=100000 load=0
+55157,timer,ticks=551 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+55238,millis,loop_dt_us=100000 target_us=100000 load=0
+55257,timer,ticks=552 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+55338,millis,loop_dt_us=100000 target_us=100000 load=0
+55357,timer,ticks=553 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+55438,millis,loop_dt_us=100000 target_us=100000 load=0
+55457,timer,ticks=554 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+55538,millis,loop_dt_us=100000 target_us=100000 load=0
+55557,timer,ticks=555 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+55638,millis,loop_dt_us=100000 target_us=100000 load=0
+55657,timer,ticks=556 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+55738,millis,loop_dt_us=100000 target_us=100000 load=0
+55757,timer,ticks=557 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+55838,millis,loop_dt_us=100000 target_us=100000 load=0
+55857,timer,ticks=558 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+55938,millis,loop_dt_us=100000 target_us=100000 load=0
+55957,timer,ticks=559 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+56038,millis,loop_dt_us=100000 target_us=100000 load=0
+56057,timer,ticks=560 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+56138,millis,loop_dt_us=100000 target_us=100000 load=0
+56157,timer,ticks=561 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+56238,millis,loop_dt_us=100000 target_us=100000 load=0
+56257,timer,ticks=562 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+56338,millis,loop_dt_us=100000 target_us=100000 load=0
+56357,timer,ticks=563 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+56438,millis,loop_dt_us=100000 target_us=100000 load=0
+56457,timer,ticks=564 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+56538,millis,loop_dt_us=100000 target_us=100000 load=0
+56557,timer,ticks=565 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+56638,millis,loop_dt_us=100000 target_us=100000 load=0
+56657,timer,ticks=566 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+56738,millis,loop_dt_us=100000 target_us=100000 load=0
+56757,timer,ticks=567 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+56838,millis,loop_dt_us=100000 target_us=100000 load=0
+56857,timer,ticks=568 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+56938,millis,loop_dt_us=100000 target_us=100000 load=0
+56957,timer,ticks=569 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+57038,millis,loop_dt_us=100000 target_us=100000 load=0
+57057,timer,ticks=570 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+57138,millis,loop_dt_us=100000 target_us=100000 load=0
+57157,timer,ticks=571 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+57238,millis,loop_dt_us=100000 target_us=100000 load=0
+57257,timer,ticks=572 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+57338,millis,loop_dt_us=100000 target_us=100000 load=0
+57357,timer,ticks=573 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+57438,millis,loop_dt_us=100000 target_us=100000 load=0
+57457,timer,ticks=574 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+57538,millis,loop_dt_us=100000 target_us=100000 load=0
+57557,timer,ticks=575 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+57638,millis,loop_dt_us=100000 target_us=100000 load=0
+57657,timer,ticks=576 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+57738,millis,loop_dt_us=100000 target_us=100000 load=0
+57757,timer,ticks=577 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+57838,millis,loop_dt_us=100000 target_us=100000 load=0
+57840,load,on bounded_busy_work_us=3000_per_loop
+57841,adc,gpio=39 adc_raw=3547 adc_percent=86.62
+57859,timer,ticks=578 pending=1 loop_dt_us=19466 nominal_tick_us=100000 load=1
+57941,millis,loop_dt_us=101469 target_us=100000 load=1
+57960,timer,ticks=579 pending=1 loop_dt_us=100293 nominal_tick_us=100000 load=1
+58041,millis,loop_dt_us=100269 target_us=100000 load=1
+58060,timer,ticks=580 pending=1 loop_dt_us=100268 nominal_tick_us=100000 load=1
+58142,millis,loop_dt_us=100261 target_us=100000 load=1
+58160,timer,ticks=581 pending=1 loop_dt_us=100270 nominal_tick_us=100000 load=1
+58242,millis,loop_dt_us=100270 target_us=100000 load=1
+58260,timer,ticks=582 pending=1 loop_dt_us=100262 nominal_tick_us=100000 load=1
+58342,millis,loop_dt_us=100263 target_us=100000 load=1
+58358,timer,ticks=583 pending=1 loop_dt_us=97235 nominal_tick_us=100000 load=1
+58443,millis,loop_dt_us=100266 target_us=100000 load=1
+58458,timer,ticks=584 pending=1 loop_dt_us=100265 nominal_tick_us=100000 load=1
+58543,millis,loop_dt_us=100261 target_us=100000 load=1
+58558,timer,ticks=585 pending=1 loop_dt_us=100270 nominal_tick_us=100000 load=1
+58643,millis,loop_dt_us=100270 target_us=100000 load=1
+58658,timer,ticks=586 pending=1 loop_dt_us=100263 nominal_tick_us=100000 load=1
+58743,millis,loop_dt_us=100270 target_us=100000 load=1
+58759,timer,ticks=587 pending=1 loop_dt_us=100268 nominal_tick_us=100000 load=1
+58844,millis,loop_dt_us=100258 target_us=100000 load=1
+58859,timer,ticks=588 pending=1 loop_dt_us=100266 nominal_tick_us=100000 load=1
+58944,millis,loop_dt_us=100270 target_us=100000 load=1
+58959,timer,ticks=589 pending=1 loop_dt_us=100263 nominal_tick_us=100000 load=1
+59044,millis,loop_dt_us=100264 target_us=100000 load=1
+59059,timer,ticks=590 pending=1 loop_dt_us=100265 nominal_tick_us=100000 load=1
+59144,millis,loop_dt_us=100267 target_us=100000 load=1
+59160,timer,ticks=591 pending=1 loop_dt_us=100266 nominal_tick_us=100000 load=1
+59245,millis,loop_dt_us=100264 target_us=100000 load=1
+59260,timer,ticks=592 pending=1 loop_dt_us=100269 nominal_tick_us=100000 load=1
+59345,millis,loop_dt_us=100273 target_us=100000 load=1
+59360,timer,ticks=593 pending=1 loop_dt_us=100273 nominal_tick_us=100000 load=1
+59445,millis,loop_dt_us=100267 target_us=100000 load=1
+59460,timer,ticks=594 pending=1 loop_dt_us=100262 nominal_tick_us=100000 load=1
+59545,millis,loop_dt_us=100259 target_us=100000 load=1
+59558,timer,ticks=595 pending=1 loop_dt_us=97231 nominal_tick_us=100000 load=1
+59646,millis,loop_dt_us=100264 target_us=100000 load=1
+59658,timer,ticks=596 pending=1 loop_dt_us=100272 nominal_tick_us=100000 load=1
+59746,millis,loop_dt_us=100272 target_us=100000 load=1
+59758,timer,ticks=597 pending=1 loop_dt_us=100264 nominal_tick_us=100000 load=1
+59841,adc,gpio=39 adc_raw=3479 adc_percent=84.96
+59848,millis,loop_dt_us=101518 target_us=100000 load=1
+59860,timer,ticks=598 pending=1 loop_dt_us=101561 nominal_tick_us=100000 load=1
+59948,millis,loop_dt_us=100310 target_us=100000 load=1
+59960,timer,ticks=599 pending=1 loop_dt_us=100274 nominal_tick_us=100000 load=1
+60048,millis,loop_dt_us=100268 target_us=100000 load=1
+60060,timer,ticks=600 pending=1 loop_dt_us=100265 nominal_tick_us=100000 load=1
+60148,millis,loop_dt_us=100273 target_us=100000 load=1
+60158,timer,ticks=601 pending=1 loop_dt_us=97240 nominal_tick_us=100000 load=1
+60249,millis,loop_dt_us=100259 target_us=100000 load=1
+60258,timer,ticks=602 pending=1 loop_dt_us=100259 nominal_tick_us=100000 load=1
+60349,millis,loop_dt_us=100268 target_us=100000 load=1
+60358,timer,ticks=603 pending=1 loop_dt_us=100269 nominal_tick_us=100000 load=1
+60449,millis,loop_dt_us=100265 target_us=100000 load=1
+60458,timer,ticks=604 pending=1 loop_dt_us=100266 nominal_tick_us=100000 load=1
+60549,millis,loop_dt_us=100268 target_us=100000 load=1
+60559,timer,ticks=605 pending=1 loop_dt_us=100266 nominal_tick_us=100000 load=1
+60650,millis,loop_dt_us=100263 target_us=100000 load=1
+60659,timer,ticks=606 pending=1 loop_dt_us=100270 nominal_tick_us=100000 load=1
+60750,millis,loop_dt_us=100274 target_us=100000 load=1
+60759,timer,ticks=607 pending=1 loop_dt_us=100267 nominal_tick_us=100000 load=1
+60850,millis,loop_dt_us=100267 target_us=100000 load=1
+60859,timer,ticks=608 pending=1 loop_dt_us=100267 nominal_tick_us=100000 load=1
+60950,millis,loop_dt_us=100259 target_us=100000 load=1
+60960,timer,ticks=609 pending=1 loop_dt_us=100259 nominal_tick_us=100000 load=1
+61051,millis,loop_dt_us=100264 target_us=100000 load=1
+61060,timer,ticks=610 pending=1 loop_dt_us=100272 nominal_tick_us=100000 load=1
+61151,millis,loop_dt_us=100266 target_us=100000 load=1
+61160,timer,ticks=611 pending=1 loop_dt_us=100264 nominal_tick_us=100000 load=1
+61251,millis,loop_dt_us=100268 target_us=100000 load=1
+61261,timer,ticks=612 pending=1 loop_dt_us=100263 nominal_tick_us=100000 load=1
+61352,millis,loop_dt_us=100263 target_us=100000 load=1
+61358,timer,ticks=613 pending=1 loop_dt_us=97234 nominal_tick_us=100000 load=1
+61452,millis,loop_dt_us=100264 target_us=100000 load=1
+61458,timer,ticks=614 pending=1 loop_dt_us=100272 nominal_tick_us=100000 load=1
+61552,millis,loop_dt_us=100271 target_us=100000 load=1
+61558,timer,ticks=615 pending=1 loop_dt_us=100264 nominal_tick_us=100000 load=1
+61652,millis,loop_dt_us=100260 target_us=100000 load=1
+61659,timer,ticks=616 pending=1 loop_dt_us=100259 nominal_tick_us=100000 load=1
+61753,millis,loop_dt_us=100263 target_us=100000 load=1
+61759,timer,ticks=617 pending=1 loop_dt_us=100264 nominal_tick_us=100000 load=1
+61842,adc,gpio=39 adc_raw=3497 adc_percent=85.40
+61854,millis,loop_dt_us=101408 target_us=100000 load=1
+61860,timer,ticks=618 pending=1 loop_dt_us=101453 nominal_tick_us=100000 load=1
+61954,millis,loop_dt_us=100312 target_us=100000 load=1
+61957,timer,ticks=619 pending=1 loop_dt_us=97238 nominal_tick_us=100000 load=1
+62055,millis,loop_dt_us=100266 target_us=100000 load=1
+62058,timer,ticks=620 pending=1 loop_dt_us=100266 nominal_tick_us=100000 load=1
+62155,millis,loop_dt_us=100266 target_us=100000 load=1
+62158,timer,ticks=621 pending=1 loop_dt_us=100267 nominal_tick_us=100000 load=1
+62255,millis,loop_dt_us=100261 target_us=100000 load=1
+62258,timer,ticks=622 pending=1 loop_dt_us=100261 nominal_tick_us=100000 load=1
+62355,millis,loop_dt_us=100263 target_us=100000 load=1
+62359,timer,ticks=623 pending=1 loop_dt_us=100262 nominal_tick_us=100000 load=1
+62456,millis,loop_dt_us=100266 target_us=100000 load=1
+62459,timer,ticks=624 pending=1 loop_dt_us=100267 nominal_tick_us=100000 load=1
+62556,millis,loop_dt_us=100272 target_us=100000 load=1
+62559,timer,ticks=625 pending=1 loop_dt_us=100271 nominal_tick_us=100000 load=1
+62656,millis,loop_dt_us=100259 target_us=100000 load=1
+62659,timer,ticks=626 pending=1 loop_dt_us=100260 nominal_tick_us=100000 load=1
+62756,millis,loop_dt_us=100269 target_us=100000 load=1
+62760,timer,ticks=627 pending=1 loop_dt_us=100268 nominal_tick_us=100000 load=1
+62857,millis,loop_dt_us=100259 target_us=100000 load=1
+62860,timer,ticks=628 pending=1 loop_dt_us=100267 nominal_tick_us=100000 load=1
+62957,millis,loop_dt_us=100270 target_us=100000 load=1
+62960,timer,ticks=629 pending=1 loop_dt_us=100262 nominal_tick_us=100000 load=1
+63057,millis,loop_dt_us=100265 target_us=100000 load=1
+63060,timer,ticks=630 pending=1 loop_dt_us=100265 nominal_tick_us=100000 load=1
+63158,timer,ticks=631 pending=1 loop_dt_us=97117 nominal_tick_us=100000 load=1
+63158,millis,loop_dt_us=100470 target_us=100000 load=1
+63259,timer,ticks=632 pending=1 loop_dt_us=101359 nominal_tick_us=100000 load=1
+63259,millis,loop_dt_us=101380 target_us=100000 load=1
+63360,timer,ticks=633 pending=1 loop_dt_us=101452 nominal_tick_us=100000 load=1
+63361,millis,loop_dt_us=101451 target_us=100000 load=1
+63459,timer,ticks=634 pending=1 loop_dt_us=98343 nominal_tick_us=100000 load=1
+63462,millis,loop_dt_us=101387 target_us=100000 load=1
+63559,timer,ticks=635 pending=1 loop_dt_us=100298 nominal_tick_us=100000 load=1
+63562,millis,loop_dt_us=100269 target_us=100000 load=1
+63659,timer,ticks=636 pending=1 loop_dt_us=100268 nominal_tick_us=100000 load=1
+63662,millis,loop_dt_us=100266 target_us=100000 load=1
+63760,timer,ticks=637 pending=1 loop_dt_us=100259 nominal_tick_us=100000 load=1
+63763,millis,loop_dt_us=100258 target_us=100000 load=1
+63843,adc,gpio=39 adc_raw=3479 adc_percent=84.96
+63858,timer,ticks=638 pending=1 loop_dt_us=98432 nominal_tick_us=100000 load=1
+63864,millis,loop_dt_us=101505 target_us=100000 load=1
+63958,timer,ticks=639 pending=1 loop_dt_us=100309 nominal_tick_us=100000 load=1
+63964,millis,loop_dt_us=100265 target_us=100000 load=1
+64059,timer,ticks=640 pending=1 loop_dt_us=100259 nominal_tick_us=100000 load=1
+64065,millis,loop_dt_us=100259 target_us=100000 load=1
+64159,timer,ticks=641 pending=1 loop_dt_us=100264 nominal_tick_us=100000 load=1
+64165,millis,loop_dt_us=100271 target_us=100000 load=1
+64259,timer,ticks=642 pending=1 loop_dt_us=100266 nominal_tick_us=100000 load=1
+64265,millis,loop_dt_us=100265 target_us=100000 load=1
+64359,timer,ticks=643 pending=1 loop_dt_us=100268 nominal_tick_us=100000 load=1
+64366,millis,loop_dt_us=100262 target_us=100000 load=1
+64460,timer,ticks=644 pending=1 loop_dt_us=100258 nominal_tick_us=100000 load=1
+64466,millis,loop_dt_us=100258 target_us=100000 load=1
+64560,timer,ticks=645 pending=1 loop_dt_us=100265 nominal_tick_us=100000 load=1
+64566,millis,loop_dt_us=100274 target_us=100000 load=1
+64660,timer,ticks=646 pending=1 loop_dt_us=100272 nominal_tick_us=100000 load=1
+64666,millis,loop_dt_us=100263 target_us=100000 load=1
+64760,timer,ticks=647 pending=1 loop_dt_us=100263 nominal_tick_us=100000 load=1
+64767,millis,loop_dt_us=100263 target_us=100000 load=1
+64858,timer,ticks=648 pending=1 loop_dt_us=97235 nominal_tick_us=100000 load=1
+64867,millis,loop_dt_us=100269 target_us=100000 load=1
+64958,timer,ticks=649 pending=1 loop_dt_us=100269 nominal_tick_us=100000 load=1
+64967,millis,loop_dt_us=100263 target_us=100000 load=1
+65058,timer,ticks=650 pending=1 loop_dt_us=100265 nominal_tick_us=100000 load=1
+65067,millis,loop_dt_us=100266 target_us=100000 load=1
+65158,timer,ticks=651 pending=1 loop_dt_us=100259 nominal_tick_us=100000 load=1
+65168,millis,loop_dt_us=100258 target_us=100000 load=1
+65259,timer,ticks=652 pending=1 loop_dt_us=100263 nominal_tick_us=100000 load=1
+65268,millis,loop_dt_us=100271 target_us=100000 load=1
+65359,timer,ticks=653 pending=1 loop_dt_us=100271 nominal_tick_us=100000 load=1
+65368,millis,loop_dt_us=100265 target_us=100000 load=1
+65459,timer,ticks=654 pending=1 loop_dt_us=100265 nominal_tick_us=100000 load=1
+65468,millis,loop_dt_us=100263 target_us=100000 load=1
+65559,timer,ticks=655 pending=1 loop_dt_us=100260 nominal_tick_us=100000 load=1
+65569,millis,loop_dt_us=100261 target_us=100000 load=1
+65660,timer,ticks=656 pending=1 loop_dt_us=100264 nominal_tick_us=100000 load=1
+65669,millis,loop_dt_us=100272 target_us=100000 load=1
+65760,timer,ticks=657 pending=1 loop_dt_us=100273 nominal_tick_us=100000 load=1
+65769,millis,loop_dt_us=100265 target_us=100000 load=1
+65843,adc,gpio=39 adc_raw=3502 adc_percent=85.52
+65858,timer,ticks=658 pending=1 loop_dt_us=98372 nominal_tick_us=100000 load=1
+65871,millis,loop_dt_us=101438 target_us=100000 load=1
+65959,timer,ticks=659 pending=1 loop_dt_us=100306 nominal_tick_us=100000 load=1
+65971,millis,loop_dt_us=100275 target_us=100000 load=1
+66059,timer,ticks=660 pending=1 loop_dt_us=100270 nominal_tick_us=100000 load=1
+66071,millis,loop_dt_us=100262 target_us=100000 load=1
+66159,timer,ticks=661 pending=1 loop_dt_us=100260 nominal_tick_us=100000 load=1
+66171,millis,loop_dt_us=100260 target_us=100000 load=1
+66259,timer,ticks=662 pending=1 loop_dt_us=100263 nominal_tick_us=100000 load=1
+66272,millis,loop_dt_us=100263 target_us=100000 load=1
+66360,timer,ticks=663 pending=1 loop_dt_us=100266 nominal_tick_us=100000 load=1
+66372,millis,loop_dt_us=100271 target_us=100000 load=1
+66460,timer,ticks=664 pending=1 loop_dt_us=100267 nominal_tick_us=100000 load=1
+66472,millis,loop_dt_us=100263 target_us=100000 load=1
+66560,timer,ticks=665 pending=1 loop_dt_us=100260 nominal_tick_us=100000 load=1
+66573,millis,loop_dt_us=100259 target_us=100000 load=1
+66661,timer,ticks=666 pending=1 loop_dt_us=100267 nominal_tick_us=100000 load=1
+66673,millis,loop_dt_us=100267 target_us=100000 load=1
+66758,timer,ticks=667 pending=1 loop_dt_us=97235 nominal_tick_us=100000 load=1
+66773,millis,loop_dt_us=100267 target_us=100000 load=1
+66858,timer,ticks=668 pending=1 loop_dt_us=100267 nominal_tick_us=100000 load=1
+66873,millis,loop_dt_us=100264 target_us=100000 load=1
+66958,timer,ticks=669 pending=1 loop_dt_us=100259 nominal_tick_us=100000 load=1
+66974,millis,loop_dt_us=100258 target_us=100000 load=1
+67059,timer,ticks=670 pending=1 loop_dt_us=100263 nominal_tick_us=100000 load=1
+67074,millis,loop_dt_us=100269 target_us=100000 load=1
+67159,timer,ticks=671 pending=1 loop_dt_us=100262 nominal_tick_us=100000 load=1
+67174,millis,loop_dt_us=100264 target_us=100000 load=1
+67259,timer,ticks=672 pending=1 loop_dt_us=100272 nominal_tick_us=100000 load=1
+67274,millis,loop_dt_us=100264 target_us=100000 load=1
+67359,timer,ticks=673 pending=1 loop_dt_us=100259 nominal_tick_us=100000 load=1
+67375,millis,loop_dt_us=100259 target_us=100000 load=1
+67460,timer,ticks=674 pending=1 loop_dt_us=100263 nominal_tick_us=100000 load=1
+67475,millis,loop_dt_us=100269 target_us=100000 load=1
+67560,timer,ticks=675 pending=1 loop_dt_us=100271 nominal_tick_us=100000 load=1
+67575,millis,loop_dt_us=100267 target_us=100000 load=1
+67660,timer,ticks=676 pending=1 loop_dt_us=100265 nominal_tick_us=100000 load=1
+67675,millis,loop_dt_us=100264 target_us=100000 load=1
+67760,timer,ticks=677 pending=1 loop_dt_us=100261 nominal_tick_us=100000 load=1
+67776,millis,loop_dt_us=100260 target_us=100000 load=1
+67843,adc,gpio=39 adc_raw=3477 adc_percent=84.91
+67859,timer,ticks=678 pending=1 loop_dt_us=98404 nominal_tick_us=100000 load=1
+67877,millis,loop_dt_us=101478 target_us=100000 load=1
+67959,timer,ticks=679 pending=1 loop_dt_us=100309 nominal_tick_us=100000 load=1
+67977,millis,loop_dt_us=100264 target_us=100000 load=1
+68059,timer,ticks=680 pending=1 loop_dt_us=100259 nominal_tick_us=100000 load=1
+68078,millis,loop_dt_us=100258 target_us=100000 load=1
+68160,timer,ticks=681 pending=1 loop_dt_us=100265 nominal_tick_us=100000 load=1
+68178,millis,loop_dt_us=100272 target_us=100000 load=1
+68260,timer,ticks=682 pending=1 loop_dt_us=100271 nominal_tick_us=100000 load=1
+68278,millis,loop_dt_us=100264 target_us=100000 load=1
+68360,timer,ticks=683 pending=1 loop_dt_us=100261 nominal_tick_us=100000 load=1
+68379,millis,loop_dt_us=100262 target_us=100000 load=1
+68460,timer,ticks=684 pending=1 loop_dt_us=100264 nominal_tick_us=100000 load=1
+68479,millis,loop_dt_us=100263 target_us=100000 load=1
+68558,timer,ticks=685 pending=1 loop_dt_us=97240 nominal_tick_us=100000 load=1
+68579,millis,loop_dt_us=100275 target_us=100000 load=1
+68658,timer,ticks=686 pending=1 loop_dt_us=100275 nominal_tick_us=100000 load=1
+68679,millis,loop_dt_us=100269 target_us=100000 load=1
+68758,timer,ticks=687 pending=1 loop_dt_us=100263 nominal_tick_us=100000 load=1
+68780,millis,loop_dt_us=100262 target_us=100000 load=1
+68858,timer,ticks=688 pending=1 loop_dt_us=100266 nominal_tick_us=100000 load=1
+68880,millis,loop_dt_us=100273 target_us=100000 load=1
+68959,timer,ticks=689 pending=1 loop_dt_us=100263 nominal_tick_us=100000 load=1
+68980,millis,loop_dt_us=100264 target_us=100000 load=1
+69059,timer,ticks=690 pending=1 loop_dt_us=100268 nominal_tick_us=100000 load=1
+69080,millis,loop_dt_us=100263 target_us=100000 load=1
+69159,timer,ticks=691 pending=1 loop_dt_us=100270 nominal_tick_us=100000 load=1
+69181,millis,loop_dt_us=100267 target_us=100000 load=1
+69260,timer,ticks=692 pending=1 loop_dt_us=100258 nominal_tick_us=100000 load=1
+69281,millis,loop_dt_us=100265 target_us=100000 load=1
+69360,timer,ticks=693 pending=1 loop_dt_us=100261 nominal_tick_us=100000 load=1
+69381,millis,loop_dt_us=100264 target_us=100000 load=1
+69460,timer,ticks=694 pending=1 loop_dt_us=100273 nominal_tick_us=100000 load=1
+69481,millis,loop_dt_us=100264 target_us=100000 load=1
+69560,timer,ticks=695 pending=1 loop_dt_us=100267 nominal_tick_us=100000 load=1
+69582,millis,loop_dt_us=100266 target_us=100000 load=1
+69658,timer,ticks=696 pending=1 loop_dt_us=97236 nominal_tick_us=100000 load=1
+69682,millis,loop_dt_us=100272 target_us=100000 load=1
+69758,timer,ticks=697 pending=1 loop_dt_us=100264 nominal_tick_us=100000 load=1
+69782,millis,loop_dt_us=100267 target_us=100000 load=1
+69844,adc,gpio=39 adc_raw=3491 adc_percent=85.25
+69859,timer,ticks=698 pending=1 loop_dt_us=101403 nominal_tick_us=100000 load=1
+69884,millis,loop_dt_us=101430 target_us=100000 load=1
+69960,timer,ticks=699 pending=1 loop_dt_us=100296 nominal_tick_us=100000 load=1
+69984,millis,loop_dt_us=100265 target_us=100000 load=1
+70060,timer,ticks=700 pending=1 loop_dt_us=100263 nominal_tick_us=100000 load=1
+70084,millis,loop_dt_us=100265 target_us=100000 load=1
+70160,timer,ticks=701 pending=1 loop_dt_us=100271 nominal_tick_us=100000 load=1
+70184,millis,loop_dt_us=100263 target_us=100000 load=1
+70260,timer,ticks=702 pending=1 loop_dt_us=100267 nominal_tick_us=100000 load=1
+70285,millis,loop_dt_us=100266 target_us=100000 load=1
+70358,timer,ticks=703 pending=1 loop_dt_us=97231 nominal_tick_us=100000 load=1
+70385,millis,loop_dt_us=100262 target_us=100000 load=1
+70458,timer,ticks=704 pending=1 loop_dt_us=100258 nominal_tick_us=100000 load=1
+70485,millis,loop_dt_us=100263 target_us=100000 load=1
+70558,timer,ticks=705 pending=1 loop_dt_us=100271 nominal_tick_us=100000 load=1
+70586,millis,loop_dt_us=100263 target_us=100000 load=1
+70658,timer,ticks=706 pending=1 loop_dt_us=100264 nominal_tick_us=100000 load=1
+70686,millis,loop_dt_us=100264 target_us=100000 load=1
+70759,timer,ticks=707 pending=1 loop_dt_us=100263 nominal_tick_us=100000 load=1
+70786,millis,loop_dt_us=100270 target_us=100000 load=1
+70859,timer,ticks=708 pending=1 loop_dt_us=100268 nominal_tick_us=100000 load=1
+70886,millis,loop_dt_us=100263 target_us=100000 load=1
+70959,timer,ticks=709 pending=1 loop_dt_us=100262 nominal_tick_us=100000 load=1
+70987,millis,loop_dt_us=100262 target_us=100000 load=1
+71059,timer,ticks=710 pending=1 loop_dt_us=100267 nominal_tick_us=100000 load=1
+71087,millis,loop_dt_us=100272 target_us=100000 load=1
+71160,timer,ticks=711 pending=1 loop_dt_us=100263 nominal_tick_us=100000 load=1
+71187,millis,loop_dt_us=100264 target_us=100000 load=1
+71260,timer,ticks=712 pending=1 loop_dt_us=100268 nominal_tick_us=100000 load=1
+71287,millis,loop_dt_us=100265 target_us=100000 load=1
+71360,timer,ticks=713 pending=1 loop_dt_us=100273 nominal_tick_us=100000 load=1
+71388,millis,loop_dt_us=100268 target_us=100000 load=1
+71460,timer,ticks=714 pending=1 loop_dt_us=100259 nominal_tick_us=100000 load=1
+71488,millis,loop_dt_us=100266 target_us=100000 load=1
+71558,timer,ticks=715 pending=1 loop_dt_us=97236 nominal_tick_us=100000 load=1
+71588,millis,loop_dt_us=100270 target_us=100000 load=1
+71658,timer,ticks=716 pending=1 loop_dt_us=100275 nominal_tick_us=100000 load=1
+71688,millis,loop_dt_us=100263 target_us=100000 load=1
+71758,timer,ticks=717 pending=1 loop_dt_us=100261 nominal_tick_us=100000 load=1
+71789,millis,loop_dt_us=100260 target_us=100000 load=1
+71844,adc,gpio=39 adc_raw=3501 adc_percent=85.49
+71860,timer,ticks=718 pending=1 loop_dt_us=101433 nominal_tick_us=100000 load=1
+71890,millis,loop_dt_us=101481 target_us=100000 load=1
+71960,timer,ticks=719 pending=1 loop_dt_us=100311 nominal_tick_us=100000 load=1
+71990,millis,loop_dt_us=100265 target_us=100000 load=1
+72060,timer,ticks=720 pending=1 loop_dt_us=100260 nominal_tick_us=100000 load=1
+72091,millis,loop_dt_us=100258 target_us=100000 load=1
+72157,timer,ticks=721 pending=1 loop_dt_us=97240 nominal_tick_us=100000 load=1
+72191,millis,loop_dt_us=100276 target_us=100000 load=1
+72258,timer,ticks=722 pending=1 loop_dt_us=100262 nominal_tick_us=100000 load=1
+72291,millis,loop_dt_us=100262 target_us=100000 load=1
+72358,timer,ticks=723 pending=1 loop_dt_us=100270 nominal_tick_us=100000 load=1
+72392,millis,loop_dt_us=100263 target_us=100000 load=1
+72458,timer,ticks=724 pending=1 loop_dt_us=100263 nominal_tick_us=100000 load=1
+72492,millis,loop_dt_us=100262 target_us=100000 load=1
+72559,timer,ticks=725 pending=1 loop_dt_us=100266 nominal_tick_us=100000 load=1
+72592,millis,loop_dt_us=100273 target_us=100000 load=1
+72659,timer,ticks=726 pending=1 loop_dt_us=100268 nominal_tick_us=100000 load=1
+72692,millis,loop_dt_us=100271 target_us=100000 load=1
+72759,timer,ticks=727 pending=1 loop_dt_us=100269 nominal_tick_us=100000 load=1
+72793,millis,loop_dt_us=100259 target_us=100000 load=1
+72859,timer,ticks=728 pending=1 loop_dt_us=100267 nominal_tick_us=100000 load=1
+72893,millis,loop_dt_us=100274 target_us=100000 load=1
+72960,timer,ticks=729 pending=1 loop_dt_us=100263 nominal_tick_us=100000 load=1
+72993,millis,loop_dt_us=100263 target_us=100000 load=1
+73054,timer_log,off
+73576,status,state=STOPPED reason=fault_reset pin=13 duty=0 selected=128 uno_detected=1 sensor_valid=1 boot_falling_edges=0 boot_debounced_presses=0 timer_ticks=735 load=0 timeout_ms=10000

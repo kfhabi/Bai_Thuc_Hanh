@@ -1,0 +1,30 @@
+t_ms,type,detail
+158302,status,state=STOPPED reason=boot valid=1 duty=0 selected=128 timer_ticks=1582 start_falling_edges=0 start_debounced_presses=0 stop_falling_edges=0 stop_debounced_presses=0 portal=0 connecting=0 wifi_failed=0 load=0
+158324,output,duty=128
+158324,state,STOPPED->RUNNING reason=start
+158353,timer,ticks=1583 pending=1 loop_dt_us=100004 nominal_tick_us=100000 load=0
+158356,millis,loop_dt_us=99998 target_us=100000 load=0
+158453,timer,ticks=1584 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+158456,millis,loop_dt_us=100000 target_us=100000 load=0
+158553,timer,ticks=1585 pending=1 loop_dt_us=99997 nominal_tick_us=100000 load=0
+158556,millis,loop_dt_us=100000 target_us=100000 load=0
+158653,timer,ticks=1586 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+158656,millis,loop_dt_us=100000 target_us=100000 load=0
+158753,timer,ticks=1587 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+158756,millis,loop_dt_us=100000 target_us=100000 load=0
+158853,timer,ticks=1588 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+158856,millis,loop_dt_us=100000 target_us=100000 load=0
+158953,timer,ticks=1589 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+158956,millis,loop_dt_us=100000 target_us=100000 load=0
+159053,timer,ticks=1590 pending=1 loop_dt_us=100000 nominal_tick_us=100000 load=0
+159056,millis,loop_dt_us=100000 target_us=100000 load=0
+159134,output,duty=0
+159134,input,invalid simulated_data_fault
+159134,state,RUNNING->FAULT reason=input_invalid
+159153,timer,ticks=1591 pending=1 loop_dt_us=99996 nominal_tick_us=100000 load=0
+159156,millis,loop_dt_us=99998 target_us=100000 load=0
+159158,start_rejected,input_invalid
+159171,status,state=FAULT reason=input_invalid valid=0 duty=0 selected=128 timer_ticks=1591 start_falling_edges=0 start_debounced_presses=0 stop_falling_edges=0 stop_debounced_presses=0 portal=0 connecting=0 wifi_failed=0 load=0
+159195,input,valid fault_reset_still_required
+159196,state,FAULT->STOPPED reason=fault_reset
+159196,status,state=STOPPED reason=fault_reset valid=1 duty=0 selected=128 timer_ticks=1591 start_falling_edges=0 start_debounced_presses=0 stop_falling_edges=0 stop_debounced_presses=0 portal=0 connecting=0 wifi_failed=0 load=0

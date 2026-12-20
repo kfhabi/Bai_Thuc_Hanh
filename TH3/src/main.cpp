@@ -1,475 +1,333 @@
+// TH03: Điều khiển cơ cấu an toàn trên mô hình nhà kính (FSM DỪNG/CHẠY/LỖI, PWM, ngắt ngoài, timer phần cứng).
+// - Cơ cấu chấp hành: GPIO13 (dải LED J11 qua MOSFET Q10 30N06) hoặc GPIO26 (LED đỏ D3 qua Q6 MMBT3904).
+// - Cảm biến đầu vào: DHT11 đọc từ Uno I2C 0x08 mỗi 2 giây + biến trở ADC GPIO39.
+// - Ngắt ngoài: Nút BOOT (GPIO0, INPUT_PULLUP), ISR chỉ tăng biến đếm volatile, chống dội 35 ms ở loop().
+// - Timer phần cứng: 100 ms (80 MHz / 80 = 1 MHz, 100000 tick) đối chiếu với mốc millis() 100 ms.
 #include <Arduino.h>
-#include <Preferences.h>
-#include <WiFi.h>
-#include <lwip/sockets.h>
-#include <errno.h>
-#include "th3_core.h"
+#include <Wire.h>
+#include <stdlib.h>
 
-// Arduino-ESP32 2.0.17; APIs here deliberately match the pinned PlatformIO platform.
+#include "../../common/uno_i2c.h"
+#include "../include/th3_core.h"
+
+#ifndef TH3_ACTUATOR_PIN
+#define TH3_ACTUATOR_PIN 13
+#endif
+#ifndef TH3_RUN_TIMEOUT_MS
+#define TH3_RUN_TIMEOUT_MS 10000
+#endif
+
 namespace {
-constexpr uint8_t LED_PIN = 26, START_PIN = 27, STOP_PIN = 25;
-constexpr uint8_t PWM_CHANNEL = 0, PWM_BITS = 8;
-constexpr uint32_t PWM_HZ = 1000, DEBOUNCE_MS = 35, HOLD_MS = 3000;
-constexpr uint32_t TIMER_TICKS = 100000, PERIOD_US = 100000;
-constexpr uint32_t CONNECT_MS = 15000, PORTAL_MS = 120000;
-const char *AP_NAME = "TH3-Setup";
-const char *AP_PASSWORD = "th3setup1"; // Public demonstration password, not a private credential.
 
-th3::Controller controller(5000);
-hw_timer_t *hardwareTimer = nullptr;
-portMUX_TYPE isrMux = portMUX_INITIALIZER_UNLOCKED;
-volatile uint32_t timerTicks = 0, startEdges = 0, stopEdges = 0;
-uint32_t seenTicks = 0, seenStartEdges = 0, seenStopEdges = 0;
-uint32_t timerHandledUs = 0, millisHandledUs = 0, lastMillisTick = 0;
-uint32_t acceptedStart = 0, acceptedStop = 0;
-bool inputValid = true, stressLoad = false, timerHealthy = true;
-bool requestStart = false, requestStop = false, requestReset = false;
-bool longHandled = false;
-uint8_t selectedDuty = 128;
+constexpr uint8_t kActuatorPin = TH3_ACTUATOR_PIN;
+constexpr uint8_t kStatusLedPin = 26;  // LED_R báo trạng thái đồng thời khi điều khiển GPIO13
+constexpr uint8_t kButtonPin = 0;      // Nút BOOT trên ESP32
+constexpr uint8_t kAdcPin = 39;        // Biến trở RV1 trên mô hình
+constexpr uint8_t kPwmChannel = 0;
+constexpr uint8_t kPwmBits = 8;
+constexpr uint32_t kPwmHz = 1000;
+constexpr uint32_t kDebounceMs = 35;
+constexpr uint32_t kSensorPollMs = 2000;
+constexpr uint32_t kSensorStaleMs = 6000;
+constexpr uint32_t kTimerPeriodUs = 100000;  // 100 ms
+
+th3::Controller controller(TH3_RUN_TIMEOUT_MS);
+hw_timer_t *hwTimer = nullptr;
+
+// ISR chỉ tăng biến đếm volatile (không in Serial, không delay trong ISR).
+volatile uint32_t timerTicks = 0;
+volatile uint32_t rawButtonEdges = 0;
+
+uint32_t seenTimerTicks = 0, timerHandledUs = 0, millisHandledUs = 0, lastMillisTick = 0;
+uint32_t debouncedPresses = 0, btnChangedAt = 0;
+bool btnRaw = false, btnStable = false;
+
+bool pwmReady = false, timerReady = false;
+bool unoDetected = false, sensorValid = true, simFault = false;
+uint32_t lastSensorPollMs = 0, lastValidSensorMs = 0, lastAdcMs = 0;
+bool reqStart = false, reqStop = false, reqReset = false;
+bool timingLogEnabled = false, stressLoad = false;
+
+uint8_t selectedDuty = 128;  // Mặc định 50%
 int appliedDuty = -1;
-String serialLine;
-Preferences preferences;
-bool preferencesReady = false;
-WiFiServer web(80);
-WiFiClient httpClient;
-String httpRequest, httpResponse;
-uint32_t httpSince = 0;
-int httpHeaderEnd = -1, httpBodyLength = 0;
-size_t httpSent = 0;
-bool connectAfterReply = false;
-bool portalActive = false, connecting = false, wifiFailed = false, credentialsConfigured = false;
-bool queueConnect = false, hasCandidate = false;
-uint32_t portalSince = 0, connectSince = 0;
-String candidateSsid, candidatePassword;
+String serialBuf;
 
-void serviceHttp(uint32_t now);
-void closeHttp(bool completed = false) {
-  httpClient.stop();
-  httpRequest = ""; httpResponse = "";
-  httpHeaderEnd = -1; httpBodyLength = 0; httpSent = 0;
-  if (connectAfterReply) {
-    if (completed) queueConnect = true;
-    else { hasCandidate = false; candidateSsid = ""; candidatePassword = ""; }
-  }
-  connectAfterReply = false;
-}
+void IRAM_ATTR onTimerIsr() { timerTicks = timerTicks + 1; }
+void IRAM_ATTR onButtonIsr() { rawButtonEdges = rawButtonEdges + 1; }
 
-struct Button {
-  bool raw = false, stable = false, pressed = false, released = false;
-  uint32_t changedAt = 0, pressedAt = 0;
-  void update(uint32_t now, bool down) {
-    pressed = released = false;
-    if (down != raw) { raw = down; changedAt = now; }
-    if (stable != raw && uint32_t(now - changedAt) >= DEBOUNCE_MS) {
-      stable = raw;
-      if (stable) { pressed = true; pressedAt = now; }
-      else released = true;
-    }
-  }
-} startButton, stopButton;
-
-void IRAM_ATTR onTimer() {
-  portENTER_CRITICAL_ISR(&isrMux);
-  ++timerTicks;
-  portEXIT_CRITICAL_ISR(&isrMux);
-}
-void IRAM_ATTR onStartEdge() {
-  portENTER_CRITICAL_ISR(&isrMux);
-  ++startEdges;
-  portEXIT_CRITICAL_ISR(&isrMux);
-}
-void IRAM_ATTR onStopEdge() {
-  portENTER_CRITICAL_ISR(&isrMux);
-  ++stopEdges;
-  portEXIT_CRITICAL_ISR(&isrMux);
-}
-
-void event(const char *type, String detail) {
+void logEvent(const char *type, String detail) {
   detail.replace("\"", "\"\"");
-  detail.replace("\r", " "); detail.replace("\n", " ");
-  Serial.printf("%lu,%s,\"%s\"\n", (unsigned long)millis(), type, detail.c_str());
+  Serial.printf("%lu,%s,\"%s\"\n", static_cast<unsigned long>(millis()), type, detail.c_str());
 }
 
-void outputOff() {
-  ledcWrite(PWM_CHANNEL, 0);
-  if (appliedDuty != 0) { appliedDuty = 0; event("output", "duty=0"); }
-}
-
-bool controlReady() { return timerHealthy && !connecting && !portalActive && !wifiFailed; }
-
-void serviceControl(uint32_t now) {
-  const th3::State before = controller.state();
-  controller.update(now, requestStart, requestStop || digitalRead(STOP_PIN) == LOW, inputValid && timerHealthy,
-                    requestReset, controlReady(), portalActive || connecting);
-  if (requestStart && !controller.running()) event("start_rejected", controller.reason());
-  requestStart = requestStop = requestReset = false;
-  const uint8_t duty = controller.running() ? selectedDuty : 0;
-  if (appliedDuty != duty) {
-    ledcWrite(PWM_CHANNEL, duty); appliedDuty = duty;
-    event("output", "duty=" + String(duty));
+void writeOutput(uint8_t duty) {
+  if (pwmReady) ledcWrite(kPwmChannel, duty);
+  else digitalWrite(kActuatorPin, LOW);
+  if (kActuatorPin != kStatusLedPin) {
+    digitalWrite(kStatusLedPin, duty > 0 ? HIGH : LOW);
   }
-  if (before != controller.state()) {
-    event("state", String(th3::stateName(before)) + "->" + th3::stateName(controller.state()) +
-          " reason=" + controller.reason());
+  if (appliedDuty != static_cast<int>(duty)) {
+    appliedDuty = duty;
+    logEvent("output", "duty=" + String(duty));
   }
 }
 
-void status() {
-  uint32_t ticks, startRaw, stopRaw;
-  portENTER_CRITICAL(&isrMux);
-  ticks = timerTicks; startRaw = startEdges; stopRaw = stopEdges;
-  portEXIT_CRITICAL(&isrMux);
-  event("status", String("state=") + th3::stateName(controller.state()) +
-    " reason=" + controller.reason() + " valid=" + String(inputValid) +
-    " duty=" + String(appliedDuty) + " selected=" + String(selectedDuty) +
-    " timer_ticks=" + String(ticks) + " start_falling_edges=" + String(startRaw) +
-    " start_debounced_presses=" + String(acceptedStart) +
-    " stop_falling_edges=" + String(stopRaw) +
-    " stop_debounced_presses=" + String(acceptedStop) +
-    " portal=" + String(portalActive) + " connecting=" + String(connecting) +
-    " wifi_failed=" + String(wifiFailed) + " load=" + String(stressLoad));
-}
-
-void cancelWifi(const char *reason) {
-  outputOff(); requestStop = true;
-  queueConnect = false;
-  if (connecting) {
-    WiFi.disconnect(false, false);
-    wifiFailed = true; // A cancelled/failed attempt never silently permits START.
+void pollSensor(uint32_t now) {
+  if (uint32_t(now - lastSensorPollMs) < kSensorPollMs) return;
+  lastSensorPollMs = now;
+  const uno_dht::Reading r = uno_dht::read();
+  if (r.status == uno_dht::Status::Ok) {
+    const bool wasInvalid = !unoDetected || !sensorValid;
+    unoDetected = true;
+    sensorValid = true;
+    lastValidSensorMs = now;
+    if (wasInvalid) {
+      logEvent("sensor", "status=ok temp_c=" + String(r.temperatureTenths / 10.0f, 1) +
+                             " rh_pct=" + String(r.humidityTenths / 10.0f, 1));
+    }
+  } else if (unoDetected) {
+    if (sensorValid) logEvent("sensor", String("status=") + uno_dht::statusName(r.status));
+    sensorValid = false;
   }
-  connecting = false; hasCandidate = false;
-  candidateSsid = ""; candidatePassword = "";
-  if (portalActive) { closeHttp(); web.stop(); WiFi.softAPdisconnect(true); }
-  portalActive = false;
-  WiFi.mode(WIFI_STA);
-  event("wifi", reason);
 }
 
-void beginPortal() {
-  outputOff(); requestStop = true;
-  serviceControl(millis());
-  if (connecting) { WiFi.disconnect(false, false); wifiFailed = true; }
-  connecting = false; queueConnect = false; hasCandidate = false;
-  candidateSsid = ""; candidatePassword = "";
-  if (portalActive) { closeHttp(); web.stop(); WiFi.softAPdisconnect(true); }
-  WiFi.mode(WIFI_AP_STA);
-  if (!WiFi.softAP(AP_NAME, AP_PASSWORD)) {
-    wifiFailed = true; portalActive = false; event("wifi", "ap_start_failed"); return;
+void serviceButton(uint32_t now) {
+  const bool down = (digitalRead(kButtonPin) == LOW);
+  if (down != btnRaw) {
+    btnRaw = down;
+    btnChangedAt = now;
   }
-  portalActive = true; portalSince = millis();
-  web.begin();
-  event("wifi", "portal_open ap=TH3-Setup address=http://192.168.4.1 timeout_ms=120000");
-}
-
-void beginConnection() {
-  queueConnect = false;
-  outputOff(); requestStop = true; serviceControl(millis());
-  WiFi.disconnect(false, false);
-  WiFi.mode(portalActive ? WIFI_AP_STA : WIFI_STA);
-  connectSince = millis(); connecting = true;
-  WiFi.begin(candidateSsid.c_str(), candidatePassword.c_str());
-  // Never print SSID/password, request bodies, or credential contents.
-  event("wifi", hasCandidate ? "candidate_connect_started timeout_ms=15000" :
-                              "saved_connect_started timeout_ms=15000");
-}
-
-void serviceWifi(uint32_t now) {
-  if (queueConnect) { beginConnection(); return; }
-  now = millis();
-  if (connecting) {
-    if (WiFi.status() == WL_CONNECTED) {
-      bool saved = true;
-      if (hasCandidate) {
-        saved = preferencesReady && preferences.putString("ssid", candidateSsid) > 0 &&
-                preferences.putString("password", candidatePassword) == candidatePassword.length();
-        if (saved) credentialsConfigured = true;
-      }
-      connecting = false; hasCandidate = false;
-      candidateSsid = ""; candidatePassword = "";
-      wifiFailed = !saved;
-      if (portalActive) { closeHttp(); web.stop(); WiFi.softAPdisconnect(true); portalActive = false; }
-      WiFi.mode(WIFI_STA);
-      requestStop = true;
-      event("wifi", saved ? "connected credentials_saved_or_loaded output_stays_off" :
-                            "connected_but_storage_failed output_stays_off");
-    } else if (uint32_t(now - connectSince) >= CONNECT_MS) {
-      WiFi.disconnect(false, false);
-      connecting = false; wifiFailed = true; hasCandidate = false;
-      candidateSsid = ""; candidatePassword = "";
-      event("wifi", "connect_timeout start_locked retry_config_or_forget");
+  if (btnStable != btnRaw && uint32_t(now - btnChangedAt) >= kDebounceMs) {
+    btnStable = btnRaw;
+    if (btnStable) {
+      ++debouncedPresses;
+      logEvent("button", "boot_gpio0_debounced_presses=" + String(debouncedPresses) +
+                             " raw_falling_edges=" + String(rawButtonEdges));
     }
   }
-  if (portalActive && uint32_t(now - portalSince) >= PORTAL_MS) {
-    cancelWifi("portal_timeout output_stays_off");
+}
+
+void updateFsm(uint32_t now) {
+  const th3::State prev = controller.state();
+  const bool freshSensor = !unoDetected || (sensorValid && uint32_t(now - lastValidSensorMs) <= kSensorStaleMs);
+  const bool valid = !simFault && freshSensor && pwmReady && timerReady;
+
+  controller.update(now, reqStart && valid, reqStop, valid, reqReset && valid);
+  if (reqStart && !controller.running()) {
+    logEvent("start_rejected", controller.reason());
   }
-  if (portalActive) serviceHttp(now);
-  // Detect loss only after a successful/configured connection; no credentials means offline lab mode.
-  if (!portalActive && !connecting && !wifiFailed && credentialsConfigured &&
-      WiFi.status() != WL_CONNECTED) {
-    outputOff(); requestStop = true; wifiFailed = true;
-    event("wifi", "connection_lost start_locked retry_config_or_forget");
+  reqStart = reqStop = reqReset = false;
+
+  writeOutput(controller.running() ? selectedDuty : 0);
+  if (prev != controller.state()) {
+    logEvent("state", String(th3::stateName(prev)) + "->" +
+                          th3::stateName(controller.state()) + " reason=" + controller.reason());
   }
 }
 
-void httpReply(int code, const String &body, const char *contentType = "text/plain; charset=utf-8") {
-  httpResponse = "HTTP/1.1 " + String(code) + " Response\r\nConnection: close\r\nCache-Control: no-store\r\nContent-Type: " +
-    String(contentType) + "\r\nContent-Length: " + String(body.length()) + "\r\n\r\n" + body;
-  httpSent = 0;
+void printStatus() {
+  logEvent("status", String("state=") + th3::stateName(controller.state()) +
+                         " reason=" + controller.reason() +
+                         " pin=" + String(kActuatorPin) +
+                         " duty=" + String(appliedDuty) +
+                         " selected=" + String(selectedDuty) +
+                         " uno_detected=" + String(unoDetected) +
+                         " sensor_valid=" + String(sensorValid && !simFault) +
+                         " boot_falling_edges=" + String(rawButtonEdges) +
+                         " boot_debounced_presses=" + String(debouncedPresses) +
+                         " timer_ticks=" + String(timerTicks) +
+                         " load=" + String(stressLoad) +
+                         " timeout_ms=" + String(TH3_RUN_TIMEOUT_MS));
 }
 
-int hexDigit(char c) {
-  if (c >= '0' && c <= '9') return c - '0';
-  if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-  if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-  return -1;
-}
-
-bool decodeForm(const String &encoded, String &decoded) {
-  decoded = "";
-  for (size_t i = 0; i < encoded.length(); ++i) {
-    char ch = encoded[i];
-    if (ch == '+') ch = ' ';
-    else if (ch == '%') {
-      if (i + 2 >= encoded.length()) return false;
-      const int hi = hexDigit(encoded[i + 1]), lo = hexDigit(encoded[i + 2]);
-      if (hi < 0 || lo < 0) return false;
-      ch = char(hi * 16 + lo); i += 2;
-    }
-    if (!ch || ch == '\r' || ch == '\n') return false;
-    decoded += ch;
-  }
-  return true;
-}
-
-void processHttp() {
-  if (httpRequest.startsWith("GET / HTTP/1.")) {
-    httpReply(200, F(
-      "<!doctype html><html lang='vi'><meta charset='utf-8'><meta name='viewport' content='width=device-width'>"
-      "<title>TH3 Wi-Fi</title><h1>Cau hinh Wi-Fi TH3</h1><p>LED dang o trang thai an toan.</p>"
-      "<p>Nhap thong tin router Wi-Fi 2.4 GHz. Mat khau AP TH3-Setup chi dung de ket noi ESP32, khong nhap lai o day.</p>"
-      "<form method='post' action='/save'><label>SSID router <input name='ssid' maxlength='32' required></label><br>"
-      "<label>Mat khau router <input name='password' type='password' maxlength='63'></label><br>"
-      "<button>Thu ket noi va luu</button></form><p>Thoat bang nut DUNG hoac lenh WIFI CANCEL.</p></html>"),
-      "text/html; charset=utf-8");
-  } else if (httpRequest.startsWith("POST /save HTTP/1.")) {
-    if (connecting || queueConnect) { httpReply(409, "Connection in progress"); return; }
-    const String body = httpRequest.substring(httpHeaderEnd + 4, httpHeaderEnd + 4 + httpBodyLength);
-    String ssid, password;
-    bool gotSsid = false, gotPassword = false;
-    int fieldStart = 0;
-    while (fieldStart <= int(body.length())) {
-      int end = body.indexOf('&', fieldStart);
-      if (end < 0) end = body.length();
-      const String field = body.substring(fieldStart, end);
-      const int equals = field.indexOf('=');
-      if (equals > 0) {
-        const String name = field.substring(0, equals), value = field.substring(equals + 1);
-        if (name == "ssid") {
-          if (gotSsid || !decodeForm(value, ssid)) { httpReply(400, "Invalid SSID field"); return; }
-          gotSsid = true;
-        } else if (name == "password") {
-          if (gotPassword || !decodeForm(value, password)) { httpReply(400, "Invalid password field"); return; }
-          gotPassword = true;
-        }
-      }
-      fieldStart = end + 1;
-    }
-    if (!gotSsid || !gotPassword || !ssid.length() || ssid.length() > 32 || password.length() > 63) {
-      httpReply(400, "SSID/password length invalid"); return;
-    }
-    candidateSsid = ssid; candidatePassword = password;
-    hasCandidate = true; connectAfterReply = true;
-    outputOff(); requestStop = true;
-    httpReply(200,
-      "Dang thu ket noi trong toi da 15 giay. Xem Serial de biet ket qua. LED van tat.");
-  } else httpReply(404, "Not found");
-}
-
-// Cooperative HTTP: bounded memory, <=256 bytes read/write per loop, 2s whole-request deadline.
-// Socket send/recv use MSG_DONTWAIT; there is no wait-for-client loop or readStringUntil.
-void serviceHttp(uint32_t now) {
-  if (httpClient.fd() < 0) {
-    httpClient = web.available();
-    if (httpClient.fd() < 0) return;
-    httpSince = now; httpClient.setNoDelay(true);
-  }
-  if (uint32_t(now - httpSince) >= 2000) { closeHttp(); event("http", "request_timeout"); return; }
-  if (httpResponse.length()) {
-    const size_t remaining = httpResponse.length() - httpSent;
-    const size_t chunk = remaining < 256 ? remaining : 256;
-    const int sent = send(httpClient.fd(), httpResponse.c_str() + httpSent, chunk, MSG_DONTWAIT);
-    if (sent > 0) httpSent += sent;
-    else if (sent < 0 && errno != EAGAIN && errno != EWOULDBLOCK) { closeHttp(); return; }
-    if (httpSent == httpResponse.length()) closeHttp(true);
+// Thí nghiệm CPU bận 5s đọc I2C liên tục khi tải đang DỪNG: kiểm chứng ISR ngắt ngoài vẫn đếm được nút nhấn.
+void runCpuBusyTest() {
+  if (controller.running()) {
+    logEvent("busy_test", "skipped_while_running");
     return;
   }
-  char buffer[256];
-  const int received = recv(httpClient.fd(), buffer, sizeof(buffer), MSG_DONTWAIT);
-  if (received == 0) { closeHttp(); return; }
-  if (received < 0) {
-    if (errno != EAGAIN && errno != EWOULDBLOCK) closeHttp();
-    return;
+  const uint32_t edgesBefore = rawButtonEdges;
+  const uint32_t t0 = millis();
+  uint32_t reads = 0;
+  while (uint32_t(millis() - t0) < 5000u) {
+    (void)uno_dht::read();
+    ++reads;
   }
-  for (int i = 0; i < received; ++i) httpRequest += buffer[i];
-  if (httpHeaderEnd < 0) {
-    httpHeaderEnd = httpRequest.indexOf("\r\n\r\n");
-    if ((httpHeaderEnd < 0 && httpRequest.length() > 2048) || httpHeaderEnd > 2048) {
-      httpReply(413, "Headers too large"); return;
-    }
-    if (httpHeaderEnd >= 0) {
-      String headers = httpRequest.substring(0, httpHeaderEnd);
-      headers.toLowerCase();
-      if (headers.indexOf("\r\ntransfer-encoding:") >= 0) { httpReply(400, "Unsupported transfer encoding"); return; }
-      const int marker = headers.indexOf("\r\ncontent-length:");
-      if (marker >= 0) {
-        const int valueStart = marker + 17;
-        int end = headers.indexOf("\r\n", valueStart);
-        if (end < 0) end = headers.length();
-        String value = headers.substring(valueStart, end); value.trim();
-        if (!value.length() || value.length() > 3) { httpReply(413, "Body too large"); return; }
-        for (size_t i = 0; i < value.length(); ++i) {
-          if (value[i] < '0' || value[i] > '9') { httpReply(400, "Invalid length"); return; }
-        }
-        httpBodyLength = value.toInt();
-      } else if (httpRequest.startsWith("POST ")) { httpReply(411, "Content-Length required"); return; }
-      if (httpBodyLength > 512) { httpReply(413, "Body too large"); return; }
-    }
-  }
-  if (httpHeaderEnd >= 0 && int(httpRequest.length()) >= httpHeaderEnd + 4 + httpBodyLength) processHttp();
+  logEvent("busy_test", "duration_ms=5000 i2c_reads=" + String(reads) +
+                            " raw_edges_captured=" + String(rawButtonEdges - edgesBefore));
 }
 
-void command(String line) {
-  line.trim(); line.toUpperCase();
+void handleCommand(String line) {
+  line.trim();
+  line.toUpperCase();
+  if (!line.length()) return;
+
   if (line == "HELP") {
-    event("help", "STATUS | START | STOP | RESET | FAULT ON | FAULT OFF | PWM 0|50|100 | LOAD ON|OFF | WIFI CONFIG|CANCEL|FORGET");
-  } else if (line == "STATUS") status();
-  else if (line == "START") requestStart = true;
-  else if (line == "STOP") {
-    outputOff(); requestStop = true;
-    if (portalActive || connecting || queueConnect) cancelWifi("cancelled_by_stop");
-  } else if (line == "RESET") requestReset = true;
-  else if (line == "FAULT ON") {
-    outputOff(); inputValid = false; event("input", "invalid simulated_data_fault");
+    logEvent("help", "STATUS | START | STOP | RESET | PWM 0..100 | FAULT ON|OFF | LOAD OFF|ON | TIMER OFF | BUSY");
+  } else if (line == "STATUS") {
+    printStatus();
+  } else if (line == "START") {
+    reqStart = true;
+  } else if (line == "STOP") {
+    writeOutput(0);
+    reqStop = true;
+  } else if (line == "RESET") {
+    reqReset = true;
+  } else if (line == "FAULT ON") {
+    writeOutput(0);
+    simFault = true;
+    logEvent("input", "invalid simulated_fault");
   } else if (line == "FAULT OFF") {
-    inputValid = true; event("input", "valid fault_reset_still_required");
-  } else if (line == "PWM 0" || line == "PWM 50" || line == "PWM 100") {
-    selectedDuty = line == "PWM 0" ? 0 : line == "PWM 50" ? 128 : 255;
-    event("pwm", "selected_duty=" + String(selectedDuty) + " start_required_when_stopped");
-  } else if (line == "LOAD ON" || line == "LOAD OFF") {
-    stressLoad = line == "LOAD ON";
-    event("load", stressLoad ? "on bounded_busy_work_us=3000_per_loop" : "off");
-  } else if (line == "WIFI CONFIG") beginPortal();
-  else if (line == "WIFI CANCEL") cancelWifi("cancelled_by_command");
-  else if (line == "WIFI FORGET") {
-    cancelWifi("forget_requested output_stays_off");
-    WiFi.disconnect(false, true);
-    if (preferencesReady && preferences.clear()) {
-      credentialsConfigured = false;
-      wifiFailed = false; event("wifi", "credentials_forgotten explicit_offline_lab_mode");
-    } else { wifiFailed = true; event("wifi", "forget_storage_failed start_locked"); }
-  } else event("command", "unknown use_HELP"); // Do not echo arbitrary input; it might contain secrets.
-  serviceControl(millis());
+    simFault = false;
+    logEvent("input", "valid reset_required");
+  } else if (line.startsWith("PWM ")) {
+    char *end = nullptr;
+    const char *num = line.c_str() + 4;
+    const unsigned long pct = strtoul(num, &end, 10);
+    if (*num < '0' || *num > '9' || *end != '\0' || pct > 100) {
+      if (controller.running()) { simFault = true; writeOutput(0); }
+      logEvent("command", "invalid_pwm_percent");
+    } else {
+      selectedDuty = static_cast<uint8_t>((pct * 255 + 50) / 100);
+      logEvent("pwm", "selected_duty=" + String(selectedDuty) + " selected_percent=" + String(pct));
+    }
+  } else if (line == "LOAD OFF" || line == "LOAD ON") {
+    stressLoad = (line == "LOAD ON");
+    timingLogEnabled = true;
+    seenTimerTicks = timerTicks;
+    timerHandledUs = millisHandledUs = micros();
+    lastMillisTick = millis();
+    logEvent("load", stressLoad ? "on bounded_busy_work_us=3000_per_loop" : "off");
+  } else if (line == "TIMER OFF") {
+    timingLogEnabled = false;
+    stressLoad = false;
+    logEvent("timer_log", "off");
+  } else if (line == "BUSY") {
+    runCpuBusyTest();
+  } else {
+    // Đề TH03 Ca 3: lệnh sai định dạng khi đang CHẠY phải đưa về LỖI và tắt tải ngay.
+    if (controller.running()) {
+      simFault = true;
+      writeOutput(0);
+      logEvent("input", "invalid malformed_command");
+    }
+    logEvent("command", "unknown_use_HELP");
+  }
+  updateFsm(millis());
 }
 
 void serviceSerial() {
-  for (uint8_t n = 0; n < 64 && Serial.available(); ++n) {
-    const char ch = char(Serial.read());
+  while (Serial.available() > 0) {
+    const char ch = static_cast<char>(Serial.read());
     if (ch == '\n' || ch == '\r') {
-      if (serialLine.length()) { command(serialLine); serialLine = ""; }
-    } else if (serialLine.length() < 80) serialLine += ch;
-    else serialLine = "";
+      if (serialBuf.length()) handleCommand(serialBuf);
+      serialBuf = "";
+    } else if (serialBuf.length() < 64) {
+      serialBuf += ch;
+    }
   }
 }
 
-void serviceButtons(uint32_t now) {
-  uint32_t startRaw, stopRaw;
-  portENTER_CRITICAL(&isrMux);
-  startRaw = startEdges; stopRaw = stopEdges;
-  portEXIT_CRITICAL(&isrMux);
-  startButton.update(now, digitalRead(START_PIN) == LOW);
-  stopButton.update(now, digitalRead(STOP_PIN) == LOW);
-  // Raw STOP has priority before debounce; filtering may suppress duplicate actions, never delay safe output.
-  if (stopRaw != seenStopEdges || digitalRead(STOP_PIN) == LOW) {
-    outputOff(); requestStop = true;
-    if (startButton.raw || startButton.stable) longHandled = true;
-    if (portalActive || connecting || queueConnect) cancelWifi("cancelled_by_stop_button");
+void serviceTimingAndLoad(uint32_t now) {
+  if (timingLogEnabled) {
+    const uint32_t ticks = timerTicks;
+    if (ticks != seenTimerTicks) {
+      const uint32_t nowUs = micros();
+      const uint32_t pending = ticks - seenTimerTicks;
+      logEvent("timer", "ticks=" + String(ticks) + " pending=" + String(pending) +
+                            " loop_dt_us=" + String(uint32_t(nowUs - timerHandledUs)) +
+                            " nominal_tick_us=" + String(kTimerPeriodUs) +
+                            " load=" + String(stressLoad));
+      seenTimerTicks = ticks;
+      timerHandledUs = nowUs;
+    }
+    if (uint32_t(now - lastMillisTick) >= 100u) {
+      const uint32_t nowUs = micros();
+      logEvent("millis", "loop_dt_us=" + String(uint32_t(nowUs - millisHandledUs)) +
+                             " target_us=100000 load=" + String(stressLoad));
+      lastMillisTick = now;
+      millisHandledUs = nowUs;
+    }
   }
-  seenStartEdges = startRaw; seenStopEdges = stopRaw;
-  if (startButton.pressed) { ++acceptedStart; longHandled = false; event("button", "start_debounced_press"); }
-  if (stopButton.pressed) {
-    ++acceptedStop; requestReset = true;
-    event("button", "stop_debounced_press reset_if_input_valid");
-  }
-  if (startButton.stable && !longHandled && uint32_t(now - startButton.pressedAt) >= HOLD_MS) {
-    longHandled = true; beginPortal();
-  }
-  if (startButton.released) {
-    if (!longHandled) requestStart = true;
-    longHandled = false;
+  if (stressLoad) {
+    if (uint32_t(now - lastAdcMs) >= 2000u) {
+      lastAdcMs = now;
+      const int raw = analogRead(kAdcPin);
+      logEvent("adc", "gpio=39 adc_raw=" + String(raw) +
+                          " adc_percent=" + String(raw * 100.0f / 4095.0f, 2));
+    }
+    const uint32_t t0 = micros();
+    while (uint32_t(micros() - t0) < 3000u) { asm volatile("nop"); }
   }
 }
 
-void serviceTimer(uint32_t now) {
-  uint32_t ticks;
-  portENTER_CRITICAL(&isrMux); ticks = timerTicks; portEXIT_CRITICAL(&isrMux);
-  if (ticks != seenTicks) {
-    const uint32_t observedUs = micros(), delta = ticks - seenTicks;
-    event("timer", "ticks=" + String(ticks) + " pending=" + String(delta) +
-      " loop_dt_us=" + String(uint32_t(observedUs - timerHandledUs)) +
-      " nominal_tick_us=" + String(PERIOD_US) + " load=" + String(stressLoad));
-    seenTicks = ticks; timerHandledUs = observedUs;
-  }
-  if (uint32_t(now - lastMillisTick) >= 100) {
-    const uint32_t observedUs = micros();
-    event("millis", "loop_dt_us=" + String(uint32_t(observedUs - millisHandledUs)) +
-      " target_us=100000 load=" + String(stressLoad));
-    lastMillisTick = now; millisHandledUs = observedUs;
-  }
-}
-} // namespace
+}  // namespace
 
 void setup() {
-  pinMode(LED_PIN, OUTPUT); digitalWrite(LED_PIN, LOW);
-  ledcSetup(PWM_CHANNEL, PWM_HZ, PWM_BITS); ledcAttachPin(LED_PIN, PWM_CHANNEL);
-  ledcWrite(PWM_CHANNEL, 0);
-  pinMode(START_PIN, INPUT_PULLUP); pinMode(STOP_PIN, INPUT_PULLUP);
+  // Đưa đầu ra và máy bơm nhà kính về trạng thái an toàn (tắt) ngay khi cấp nguồn.
+  uno_dht::safePumpOff();
+  pinMode(kActuatorPin, OUTPUT);
+  digitalWrite(kActuatorPin, LOW);
+  if (kActuatorPin == 13) {
+    pinMode(12, OUTPUT);
+    digitalWrite(12, LOW);
+  }
+  if (kActuatorPin != kStatusLedPin) {
+    pinMode(kStatusLedPin, OUTPUT);
+    digitalWrite(kStatusLedPin, LOW);
+  }
+  pwmReady = ledcSetup(kPwmChannel, kPwmHz, kPwmBits) > 0;
+  if (pwmReady) {
+    ledcWrite(kPwmChannel, 0);
+    ledcAttachPin(kActuatorPin, kPwmChannel);
+    if (kActuatorPin == 13) ledcAttachPin(12, kPwmChannel);
+  }
+
   Serial.begin(115200);
   Serial.println("t_ms,type,detail");
-  outputOff();
-  event("boot", "TH03 individual kit; synthetic input; STOPPED; use HELP; no hardware test claimed");
-  attachInterrupt(digitalPinToInterrupt(START_PIN), onStartEdge, FALLING);
-  attachInterrupt(digitalPinToInterrupt(STOP_PIN), onStopEdge, FALLING);
-  hardwareTimer = timerBegin(0, 80, true);
-  if (hardwareTimer) {
-    timerAttachInterrupt(hardwareTimer, &onTimer, true);
-    timerAlarmWrite(hardwareTimer, TIMER_TICKS, true);
-    timerAlarmEnable(hardwareTimer);
-    event("timer_config", "apb_hz=" + String(getApbFrequency()) +
-      " divider=80 alarm_ticks=100000 nominal_us=100000 timestamp_source=loop_not_ISR");
-  } else { timerHealthy = false; event("timer_config", "failed start_locked"); }
-  timerHandledUs = millisHandledUs = micros(); lastMillisTick = millis();
-  preferencesReady = preferences.begin("th3wifi", false);
-  WiFi.persistent(false); WiFi.setAutoReconnect(false); WiFi.mode(WIFI_STA);
-  if (preferencesReady) {
-    candidateSsid = preferences.getString("ssid", "");
-    candidatePassword = preferences.getString("password", "");
-    if (candidateSsid.length()) { credentialsConfigured = true; hasCandidate = false; queueConnect = true; }
-    else event("wifi", "no_saved_credentials offline_lab_mode");
-  } else { wifiFailed = true; event("wifi", "storage_unavailable start_locked"); }
-  // A scheduled boot connection also gates START before the first loop iteration.
-  if (queueConnect) beginConnection();
-  serviceControl(millis()); status();
+  writeOutput(0);
+
+  pinMode(kButtonPin, INPUT_PULLUP);
+  attachInterrupt(digitalPinToInterrupt(kButtonPin), onButtonIsr, FALLING);
+  pinMode(kAdcPin, INPUT);
+  analogReadResolution(12);
+  analogSetPinAttenuation(kAdcPin, ADC_11db);
+
+  if (uno_dht::begin()) {
+    Wire.beginTransmission(uno_dht::kAddress);
+    unoDetected = (Wire.endTransmission() == 0);
+    if (unoDetected) {
+      const uno_dht::Reading r = uno_dht::read();
+      sensorValid = (r.status == uno_dht::Status::Ok);
+      if (sensorValid) lastValidSensorMs = millis();
+    }
+  }
+
+  logEvent("boot", String("TH03 greenhouse; actuator_gpio=") + String(kActuatorPin) +
+                       " uno_0x08=" + (unoDetected ? "online" : "bench_mode") +
+                       " state=STOPPED");
+
+  hwTimer = timerBegin(0, 80, true);
+  if (hwTimer) {
+    timerAttachInterrupt(hwTimer, &onTimerIsr, true);
+    timerAlarmWrite(hwTimer, kTimerPeriodUs, true);
+    timerAlarmEnable(hwTimer);
+    timerReady = true;
+    logEvent("timer_config", "apb_hz=" + String(getApbFrequency()) +
+                                 " divider=80 alarm_ticks=100000 nominal_us=100000");
+  } else {
+    logEvent("timer_config", "failed start_locked");
+  }
+
+  updateFsm(millis());
+  printStatus();
 }
 
 void loop() {
-  serviceButtons(millis());
-  serviceControl(millis());
+  const uint32_t now = millis();
+  pollSensor(now);
+  serviceButton(now);
   serviceSerial();
-  serviceWifi(millis());
-  serviceControl(millis());
-  serviceTimer(millis());
-  if (stressLoad) {
-    const uint32_t started = micros();
-    while (uint32_t(micros() - started) < 3000) { asm volatile("nop"); }
-  }
+  updateFsm(millis());
+  serviceTimingAndLoad(millis());
 }
