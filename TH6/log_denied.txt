@@ -1,0 +1,3 @@
+1) POST /api/commands (no Authorization header) -> HTTP 403: {"status": "rejected", "reason": "invalid_token"}
+2) POST /api/commands (Bearer wrong-token-123)  -> HTTP 403: {"status": "rejected", "reason": "invalid_token"}
+3) MQTT packets forwarded during denied requests : 0 (expected 0)

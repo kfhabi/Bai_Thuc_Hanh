@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nhà kính IoT — Giám sát & Điều khiển có xác nhận (TH06–TH08)</title>
+  <style>
+    :root { --bg:#f4f7f6; --card:#fff; --ink:#17252a; --muted:#5c6f73; --ok:#0b8457; --warn:#d97706; --err:#c81e1e; --wait:#2563eb; --line:#dce4e3; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--ink); padding: 18px; }
+    .wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 16px; }
+    header, .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    h1 { margin: 0; font-size: 1.25rem; }
+    h2 { margin: 0 0 12px; font-size: 1rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .metric { border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+    .metric .label { font-size: .82rem; color: var(--muted); }
+    .metric .val { font-size: 1.7rem; font-weight: 700; margin: 4px 0; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: .78rem; font-weight: 600; }
+    .b-fresh, .b-confirmed { background: #def7ec; color: var(--ok); }
+    .b-stale, .b-expired { background: #fef3c7; color: var(--warn); }
+    .b-empty, .b-rejected { background: #fde8e8; color: var(--err); }
+    .b-pending { background: #dbeafe; color: var(--wait); }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input, select, button { padding: 7px 12px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: .9rem; }
+    button { cursor: pointer; font-weight: 600; background: #fff; }
+    button.primary { background: var(--ok); color: #fff; border-color: var(--ok); }
+    button.danger { background: var(--err); color: #fff; border-color: var(--err); }
+    canvas { width: 100%; height: 220px; border: 1px solid var(--line); border-radius: 6px; background: #fafcfc; }
+    table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); font-family: ui-monospace, monospace; }
+    .hint { font-size: .82rem; color: var(--muted); margin-top: 8px; }
+    #autoBox { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Nhà kính IoT — Giám sát & Vòng lệnh có xác nhận</h1>
+      <div class="hint" id="updatedAt">Đang tải dữ liệu từ SQLite...</div>
+    </div>
+    <div class="row">
+      <span id="brokerBadge" class="badge b-empty">Broker: --</span>
+      <span id="dataBadge" class="badge b-empty">Chưa nhận dữ liệu</span>
+      <input id="tokenInput" type="password" placeholder="Bearer Token điều khiển" style="min-width:210px">
+    </div>
+  </header>
+
+  <section class="grid-4">
+    <div class="metric"><div class="label">Nhiệt độ</div><div class="val" id="tempVal">--</div><div class="hint" id="tempFlag">--</div></div>
+    <div class="metric"><div class="label">Độ ẩm</div><div class="val" id="humVal">--</div><div class="hint" id="humFlag">--</div></div>
+    <div class="metric"><div class="label">Máy trạng thái (Node)</div><div class="val" id="fsmVal">--</div><div class="hint" id="seqInfo">seq: --</div></div>
+    <div class="metric"><div class="label">Trạng thái lệnh gần nhất</div><div class="val" style="font-size:1.15rem" id="lastCmdState">Chưa gửi lệnh</div><div class="hint" id="lastCmdDetail">Không báo thành công trước khi có ACK</div></div>
+  </section>
+
+  <div class="grid-2">
+    <section class="card">
+      <h2>Điều khiển cơ cấu có `cmd_id` & ACK</h2>
+      <div class="row">
+        <button class="primary" id="btnStart">Bật tải (START)</button>
+        <button class="danger" id="btnStop">Dừng tải (STOP)</button>
+        <button id="btnReset">Xóa lỗi (RESET)</button>
+      </div>
+      <div class="hint">
+        4 trạng thái lệnh: <span class="badge b-pending">Đang chờ</span>
+        <span class="badge b-confirmed">Đã xác nhận</span>
+        <span class="badge b-expired">Quá hạn (chưa xác nhận)</span>
+        <span class="badge b-rejected">Bị từ chối</span>
+      </div>
+      <div id="autoBox">
+        <h2>Luật tự động Hysteresis (TH07)</h2>
+        <div class="row">
+          <label>Chế độ:
+            <select id="modeSelect">
+              <option value="manual">Thủ công (manual)</option>
+              <option value="auto">Tự động (auto)</option>
+            </select>
+          </label>
+          <label>Bật ≥ <input id="thStart" type="number" step="0.5" style="width:72px"> °C</label>
+          <label>Tắt ≤ <input id="thStop" type="number" step="0.5" style="width:72px"> °C</label>
+          <button id="btnSaveTh">Lưu ngưỡng</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row" style="justify-content:space-between; margin-bottom:8px">
+        <h2 style="margin:0">Xu hướng lịch sử (SQLite TH05)</h2>
+        <div class="row">
+          <select id="winSelect"><option value="15">15 phút</option><option value="30" selected>30 phút</option><option value="60">60 phút</option></select>
+          <button id="btnCsv">Tải CSV</button>
+        </div>
+      </div>
+      <canvas id="chart" width="600" height="220"></canvas>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Nhật ký đối chiếu `cmd_id` ↔ `ACK`</h2>
+    <table>
+      <thead><tr><th>Thời gian</th><th>cmd_id</th><th>Nguồn</th><th>Lệnh</th><th>Trạng thái</th><th>Lý do / ACK muộn</th></tr></thead>
+      <tbody id="cmdBody"><tr><td colspan="6">Chưa có lệnh nào trong phiên này.</td></tr></tbody>
+    </table>
+  </section>
+</div>
+<script src="/dashboard.js"></script>
+</body>
+</html>
