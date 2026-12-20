@@ -1,0 +1,21 @@
+[Unit]
+Description=Docker Engine for TH10 offline deployment
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=notify
+Environment=PATH=/opt/th10-docker-29.10.2:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+RuntimeDirectory=th10-docker
+StateDirectory=th10-docker
+ExecStart=/opt/th10-docker-29.10.2/dockerd --config-file=/opt/th10-docker-29.10.2/daemon.json --host=unix:///var/run/docker.sock --group=docker --data-root=/var/lib/th10-docker --exec-root=/run/th10-docker --pidfile=/run/th10-docker/dockerd.pid
+Restart=on-failure
+RestartSec=3
+Delegate=yes
+KillMode=process
+TasksMax=infinity
+LimitNOFILE=infinity
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target

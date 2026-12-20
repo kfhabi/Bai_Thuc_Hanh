@@ -23,9 +23,9 @@ Xem [hồ sơ thiết kế, kiểm thử và giới hạn](EDGE_SCHEDULING.md) v
 
 Phần bên dưới mô tả phiên bản thử nghiệm trước khi tích hợp. Dải 0–60 °C dùng để so sánh trong AIoT. Bộ thu TH5 hiện kiểm tra nhiệt độ từ −40 đến 100 °C.
 
-### 1. Hướng lựa chọn và vấn đề cần giải quyết
+### 1. Hướng thử nghiệm trước và vấn đề cần giải quyết
 
-- **Hướng chọn:** **AIoT — Dự báo vi khí hậu ngắn hạn kết hợp Cổng lọc bất thường phần dư (EWMA Residual Gate) trước bộ luật điều khiển tự động.**
+- **Hướng thử nghiệm trước đây:** **AIoT — Dự báo vi khí hậu ngắn hạn kết hợp Cổng lọc bất thường phần dư (EWMA Residual Gate).**
 - **Vấn đề thực tế trên mô hình nhà kính:**
   1. Ở `TH5`, tầng kiểm định `validate_payload()` chỉ loại bỏ giá trị nằm ngoài dải vật lý cứng (`temp ∈ [0, 60] °C`, `hum ∈ [0, 100] %`). Nếu trên đường dây DHT11 / I²C xuất hiện một xung nhiễu đơn mẫu làm nhiệt độ nhảy vọt giả tạo từ `27,0 °C` lên `33,5 °C` (vẫn nằm trong `[0, 60] °C`), bản tin vẫn được gắn `temp_valid = 1` và kích hoạt nhầm lệnh `START` của luật tự động `TH7` (`≥ 32,0 °C`).
   2. Câu hỏi nghiên cứu: *(a)* Trên chuỗi thời gian thực thu từ nhà kính, bộ dự báo làm mượt mũ `EWMA` (chọn tham số trên tập huấn luyện theo thời gian) so với phương án cơ sở `Persistence` ($\hat{y}_{t+1} = y_t$) đạt sai số `MAE / RMSE` như thế nào? *(b)* Cổng kiểm tra phần dư $|\,y_t - \hat{y}_{t|t-1}\,| > \tau$ học từ tập huấn luyện có chặn được xung nhiễu nằm trong dải `[0, 60] °C` mà không gây báo động giả trên dữ liệu thật hay không?

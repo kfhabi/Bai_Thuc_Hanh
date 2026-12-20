@@ -1,46 +1,56 @@
 @startuml
 skinparam shadowing false
 
-actor "Người dùng\n(operator / admin)" as USER
-participant "Dashboard / curl" as UI
-participant "hub_server.py\n(HTTPS + RBAC + TH7)" as HUB
+actor "Người dùng\n(Operator / Admin)" as USER
+participant "Dashboard" as UI
+participant "Hub / API HTTPS\n(hub_server.py)" as HUB
 participant "Mosquitto TLS\n(ACL)" as BROKER
-participant "ESP32 node01\n(safetyTask + TH3)" as NODE
+participant "ESP32 node01\n(MqttTask + SafetyTask)" as NODE
 
-USER -> UI : Bấm Bật LED / Dừng (hoặc đổi chế độ)
-UI -> HUB : POST /api/commands {"cmd":"START"}\nAuthorization: Bearer <token>
-HUB -> HUB : Kiểm token (SHA-256 + compare_digest)\nvà kiểm quyền RBAC
+USER -> UI : Chọn START / STOP / RESET
+UI -> HUB : POST /api/commands (Bearer token)
+HUB -> HUB : Kiểm token và quyền command.send
 
 alt Thiếu / sai token
-  HUB -> HUB : Ghi audit status=401
   HUB --> UI : 401 authentication_required
-else Đổi chế độ / ngưỡng / backup bằng vai operator
-  HUB -> HUB : Ghi audit status=403
-  HUB --> UI : 403 forbidden
-else Hợp lệ quyền
-  HUB -> HUB : Tạo cmd_id (UUID), TTL=3s, deadline ACK=5s\nKiểm xung đột chế độ TH7
-  alt Xung đột chế độ tự động (mode_conflict)
-    HUB --> UI : 409 rejected (mode_conflict)
-  else Được phép chuyển tiếp
-    HUB -> BROKER : Publish sv23110186/node01/cmd (QoS 0, retain=false)
-    HUB --> UI : 202 pending (cmd_id)
-    UI -> UI : Hiển thị "Chờ ACK" (CHƯA báo thành công)
+else Lệnh hoặc dữ liệu không hợp lệ
+  HUB --> UI : 400 invalid_request
+else Hợp lệ
+  HUB -> HUB : Tạo cmd_id (UUID), hạn chờ ACK = 5 s\nKiểm chế độ và trạng thái kết nối MQTT
+  alt Xung đột chế độ hoặc Broker chưa sẵn sàng
+    HUB --> UI : 409 rejected
+  else Phát lệnh
+    HUB -> BROKER : Publish node01/cmd (QoS 0, retain=false)\ncmd_id, cmd, tham số điều khiển
+    alt Không phát được lệnh
+      HUB --> UI : 409 rejected (publish_failed)
+    else Đã phát lệnh
+      HUB --> UI : 202 pending (cmd_id)
+      UI -> UI : Hiển thị chờ ACK
 
-    BROKER -> NODE : Kiểm ACL read/write & chuyển lệnh
-    NODE -> NODE : Kiểm UUID, đồng hồ NTP, TTL, restart_fence,\nchống trùng cmd_id, ưu tiên STOP & trạng thái FAULT
+      BROKER -> NODE : Chuyển lệnh theo ACL
+      NODE -> NODE : Kiểm định cmd_id, nhớ 16 lệnh gần nhất\nKiểm an toàn FSM và nút STOP
+      alt cmd_id trùng
+        NODE -> BROKER : Gửi lại ACK cũ (duplicate=true)
+      else Thực thi hoặc từ chối lệnh
+        NODE -> BROKER : ACK (cmd_id, result, reason, state)
+      end
 
-    alt Thực thi thành công / bị node từ chối
-      NODE -> BROKER : Publish sv23110186/node01/ack (cmd_id, result, reason, state)
-      BROKER -> HUB : Chuyển tiếp ACK
-      HUB -> HUB : Khớp cmd_id -> confirmed hoặc rejected
+      alt Nhận ACK khớp trong 5 s
+        BROKER -> HUB : Chuyển ACK
+        HUB -> HUB : confirmed hoặc rejected
+      else Không nhận ACK khớp đúng hạn
+        HUB -> HUB : expired (ack_timeout)
+        note over NODE, HUB: ACK muộn chỉ ghi late_ack,\nkhông tự phát lại lệnh START.
+      end
       UI -> HUB : GET /api/commands/{cmd_id}
-      HUB --> UI : Trạng thái confirmed / rejected
-    else Không nhận được ACK sau 5 giây
-      HUB -> HUB : Chuyển trạng thái expired (ack_timeout)
-      UI -> HUB : GET /api/commands/{cmd_id}
-      HUB --> UI : expired ("Hết thời gian chờ")
-      note over NODE, HUB: Nếu ACK đến muộn sau 5s,\nHUB ghi nhận late_ack, không tự phát lệnh bật mới.
+      HUB --> UI : Trạng thái lệnh và ACK nếu có
     end
   end
 end
+
+note right of HUB
+  RuleEngine và IrrigationPolicy dùng cùng luồng gửi lệnh
+  với source=auto hoặc schedule. START theo lịch mang
+  thời lượng 3–300 s; chọn mode và quản lý lịch cần Admin.
+end note
 @enduml

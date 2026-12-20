@@ -1,6 +1,6 @@
 # Hướng dẫn triển khai lại từ đầu hệ thống tích hợp TH10
 
-Chạy các lệnh dưới đây từ thư mục gốc `E:\PTUDIOT\Code_thuc_hanh` bằng **Windows PowerShell 5.1** hoặc **PowerShell 7**.
+Chạy các lệnh dưới đây từ thư mục gốc repo `Code_thuc_hanh` bằng **Windows PowerShell 5.1** hoặc **PowerShell 7**. Nếu firmware đã được nạp đúng và đang dùng bộ chứng chỉ hiện hành, tiếp tục từ mục 4. Để chuyển hệ thống sang Raspberry Pi mà giữ firmware, xem [SETUP_PI.md](SETUP_PI.md).
 
 ## 1. Chuẩn bị môi trường
 
@@ -16,7 +16,8 @@ python -m pip install -r TH10/requirements.txt
 Xem địa chỉ IPv4 Wi-Fi hiện tại của máy chạy Broker (`ipconfig`), sau đó sinh bộ chứng chỉ `SAN` cho cả IP LAN lẫn `127.0.0.1` / `localhost`:
 
 ```powershell
-python TH10/broker/provision.py 172.16.51.0 127.0.0.1 localhost
+$BrokerHost = Read-Host "Dia chi IP hoac DNS cua Broker"
+python TH10/broker/provision.py $BrokerHost 127.0.0.1 localhost
 ```
 
 Lệnh trên tạo thư mục `TH10/broker/private/` *(đã nằm trong `.gitignore`, tuyệt đối không commit lên Git)* gồm `ca.crt`, `server.crt` (chứa cả `IP:` và `DNS:` trong SAN), `server.key` và `passwords` băm cho 4 tài khoản: `node01`, `node02`, `ingest-service`, `control-service`.
@@ -30,25 +31,26 @@ $env:WIFI_SSID = "Ten_WiFi_2.4GHz"
 $env:WIFI_PASSWORD = "Mat_khau_WiFi"
 $env:TH8_PW_NODE01 = "Mat_khau_node01"
 $env:TH8_PW_NODE02 = "Mat_khau_node02"
-python TH10/scripts/make_secrets.py 172.16.51.0
+python TH10/scripts/make_secrets.py $BrokerHost
 ```
 
-2. Nạp cấu hình điều khiển chính **`node01_tls`** (đọc DHT11 qua Arduino Uno I²C `0x08`, điều khiển dải LED công suất `GPIO 13/12`, khóa bơm an toàn `GPIO 17/15`, FSM Bài 3, MQTT TLS cổng `8883` — giữ nút **BOOT** ~2 giây khi hiện `Connecting....`):
+2. Khi cần nạp mới, dùng cấu hình điều khiển chính **`node01_tls`** (đọc DHT11 và tín hiệu mưa qua Arduino Uno I²C `0x08`, bơm `GPIO17/15`, đèn chiếu sáng `GPIO12`, FSM an toàn, MQTT TLS cổng `8883`). Thay `COM3` bằng cổng USB thực tế; giữ nút **BOOT** nếu PlatformIO yêu cầu:
 
 ```powershell
-C:\Users\Dell\.platformio\penv\Scripts\platformio.exe run -d TH10/firmware -e node01_tls -t upload --upload-port COM3
+pio run -d TH10/firmware -e node01_tls -t upload --upload-port COM3
 ```
 
 3. *(Tùy chọn khi kiểm chứng vai `node02` chịu lỗi / ngủ sâu trên mô hình)* Nạp `node02_buffer_tls` (đệm RAM 64 mẫu + LWT) hoặc `node02_deepsleep_tls` (Deep Sleep 20s + RTC):
 
 ```powershell
-C:\Users\Dell\.platformio\penv\Scripts\platformio.exe run -d TH10/firmware -e node02_buffer_tls -t upload --upload-port COM3
+pio run -d TH10/firmware -e node02_buffer_tls -t upload --upload-port COM3
 ```
 
 ## 4. Khởi chạy trọn bộ hệ thống bằng một lệnh
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\TH10\scripts\start_system.ps1 -BrokerHost 172.16.51.0
+$BrokerHost = Read-Host "Dia chi IP hoac DNS Broker ma firmware dang su dung"
+powershell -ExecutionPolicy Bypass -File .\TH10\scripts\start_system.ps1 -BrokerHost $BrokerHost
 ```
 
 Script tự động:

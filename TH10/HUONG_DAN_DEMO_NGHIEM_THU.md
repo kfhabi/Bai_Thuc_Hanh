@@ -19,10 +19,10 @@ Tài liệu này hướng dẫn từng bước để bạn tự mở hệ thốn
 
 ## Bước 1 — Nạp firmware `node01_tls` của TH10 lên nhà kính (`COM3`)
 
-*(Hiện tại ESP32 đang giữ firmware `deep_sleep_node` ở cuối bài TH9, nên trước khi demo bạn nạp lại `node01_tls` của TH10 nhé)*:
+Nếu ESP32 đã chạy `node01_tls` đúng cấu hình, bỏ qua bước nạp lại. Chỉ thực hiện lệnh sau khi cần chuyển từ firmware node02 hoặc phiên bản khác sang node điều khiển chính:
 
 ```powershell
-C:\Users\Dell\.platformio\penv\Scripts\platformio.exe run -d E:\PTUDIOT\Code_thuc_hanh\TH10\firmware -e node01_tls -t upload --upload-port COM3
+pio run -d TH10/firmware -e node01_tls -t upload --upload-port COM3
 ```
 > Giữ nút **BOOT** khoảng 2 giây khi thấy `Connecting....` rồi thả ra.
 
@@ -30,17 +30,17 @@ C:\Users\Dell\.platformio\penv\Scripts\platformio.exe run -d E:\PTUDIOT\Code_thu
 
 ## Bước 2 — Khởi chạy trọn bộ Broker TLS + Bộ thu SQLite + Dashboard 3D bằng 1 lệnh
 
-Mở PowerShell tại `E:\PTUDIOT\Code_thuc_hanh` và chạy script cục bộ đã cấu hình sẵn trên máy của bạn:
+Mở PowerShell tại thư mục gốc repo `Code_thuc_hanh`, dừng broker bài cũ nếu đang chiếm cổng 8883, rồi chạy:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File E:\PTUDIOT\Code_thuc_hanh\TH10\scripts\run_demo_local.ps1
+powershell -ExecutionPolicy Bypass -File .\TH10\scripts\start_system.ps1 -BrokerHost 172.16.51.0
 ```
 
-*(Script này đã nằm trong `.gitignore` nên không lộ mật khẩu lên Git; nó tự tắt broker bài cũ nếu đang chiếm cổng `8883`, bật `th10-broker-1`, bật `TH5/ingest_service.py` thu đa node và mở `hub_server.py`)*.
+Script yêu cầu nhập mật khẩu MQTT của hai dịch vụ và hai token khác nhau nếu chưa được cung cấp qua môi trường. Script khởi chạy broker TH10, bộ thu và Hub.
 
 Mở trình duyệt vào địa chỉ:
-- **HTTPS chuẩn (khuyên dùng để chứng minh đủ TLS):** `https://127.0.0.1:8443/` *(bấm **Advanced → Proceed to 127.0.0.1** vì dùng CA nội bộ tự ký)*.
-- Hai mã Bearer Token để dán vào ô đăng nhập trên góc phải Dashboard sẽ được in sẵn trên cửa sổ PowerShell lúc chạy lệnh:
+- **HTTPS chuẩn (khuyên dùng để chứng minh đủ TLS):** `https://127.0.0.1:8443/` (trình duyệt cần tin cậy CA nội bộ từ `TH10/broker/private/ca.crt`).
+- Dùng hai Bearer token đã nhập khi khởi chạy hệ thống để đăng nhập Dashboard. Giữ token riêng tư khi quay video:
   - **Token Vận hành (`operator`):** dùng để xem số đo & bật/tắt cơ cấu, đồng thời chứng minh bị chặn `403`.
   - **Token Quản trị (`admin`):** dùng để đổi chế độ Tự động, chỉnh ngưỡng nhiệt độ và bấm Sao lưu SQLite.
 
@@ -64,7 +64,7 @@ Mở trình duyệt vào địa chỉ:
      - Có thể nhập **Công suất bơm** trực tiếp từ `10–100%`; mặc định **`75%`**.
      - Có thể nhập **Thời gian nghỉ theo FSM** từ `0–300 giây`; mặc định **`6 giây`**. Sau khi bơm dừng hoặc hết hạn, ESP32 chuyển sang trạng thái nghỉ và chặn bật lại cho đến khi hết thời gian nghỉ.
        - **Bật/Tắt chủ động tùy ý:** Để mốc `30s`–`120s`, bấm **`💧 Bật bơm`** → bảng lệnh chuyển `Chờ xác nhận` → **`Đã xác nhận` (`confirmed`)**; máy bơm chạy êm (mồi 100% 300ms + PWM 75%), **LED Xanh (`GPIO 27`)** sáng và LCD báo **`BOM:CHAY  TLS:OK`**. Muốn tắt lúc nào chỉ cần bấm **`■ Tắt bơm`** là ngắt ngay.
-       - **Demo tự ngắt bảo vệ khi quá giờ (Ca 2 Bài 3):** Bấm chọn mốc **`5s`** → bấm **`💧 Bật bơm`** và không bấm tắt → đúng `5 giây` sau ESP32 tự ngắt bơm về `STOPPED` (`BOM:DUNG`).
+       - **Demo tự ngắt bảo vệ khi quá giờ (Ca 2 Bài 3):** Bấm chọn mốc **`5s`** → bấm **`💧 Bật bơm`** và không bấm tắt → sau khoảng `5 giây`, ESP32 tự ngắt bơm, chuyển `RESTING` nếu có thời gian nghỉ rồi về `STOPPED`.
      - *(Khi giả lập lỗi cảm biến `FAULT ON`)*: Máy bơm & LED Xanh **ngắt tắt ngay lập tức**, **LED Đỏ (`GPIO 26`) bật sáng**, Còi kêu cảnh báo và LCD hiện **`BOM:LOI!`**; sau khi hết lỗi (`FAULT OFF`), bấm **`↺ Mở khóa lỗi`** để về `STOPPED`.
    - **Đèn chiếu sáng nhà kính độc lập (`GPIO 12` — không bị tắt theo bơm):**
      - Bấm **`💡 Bật sáng`** (sáng liên tục), **`✦ Nhấp nháy`** (nháy chu kỳ `500ms`) và **`○ Tắt đèn`** — mỗi lệnh đều có `cmd_id` và `ACK confirmed`.
@@ -82,7 +82,7 @@ Chọn 1 trong 2 tình huống cực nhanh và an toàn tuyệt đối cho thi�
   2. Trên Dashboard bấm **Bật (`START`)** → lệnh hiện `Chờ ACK`, không bao giờ báo thành công giả; đúng **5 giây** sau tự chuyển sang **`expired` (`ack_timeout`)** và sau `30 giây` Dashboard cảnh báo **`Dữ liệu đã cũ` (`stale`)**.
   3. Cắm lại nguồn cho ESP32 → node kết nối lại TLS trong `~2 giây`, đèn LED **vẫn tắt an toàn (`STOPPED`)**, không thực thi lại lệnh cũ!
 - **Cách B — Đệm mất mạng 120s gửi bù `node02` (nếu giảng viên yêu cầu xem trực tiếp `node02`):**
-  1. Nạp `node02_buffer_tls`: `C:\Users\Dell\.platformio\penv\Scripts\platformio.exe run -d E:\PTUDIOT\Code_thuc_hanh\TH10\firmware -e node02_buffer_tls -t upload --upload-port COM3`
+  1. Nạp `node02_buffer_tls`: `pio run -d TH10/firmware -e node02_buffer_tls -t upload --upload-port COM3`
   2. Trên Dashboard chọn dropdown thiết bị sang **`node02`** → thấy số đo `node02` và trạng thái `online: true`.
   3. Mở Serial Monitor `115200` gõ chữ `o` → sau `~22s` Dashboard nhận `LWT` `online: false (lwt)`, sau `120s` node tự nối lại và đổ bù toàn bộ `40` mẫu không mất mẫu nào.
 
@@ -93,9 +93,9 @@ Chọn 1 trong 2 tình huống cực nhanh và an toàn tuyệt đối cho thi�
 Sau khi nhấn `Ctrl + C` dừng `run_demo_local.ps1`, chạy lệnh sau để chép bộ log mới nhất vào `TH10/demo_log/` (không chứa bất kỳ mật khẩu hay token nào):
 
 ```powershell
-Copy-Item (Get-ChildItem E:\PTUDIOT\Code_thuc_hanh\TH10\logs\ingest_*.jsonl | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName E:\PTUDIOT\Code_thuc_hanh\TH10\demo_log\ingest_demo.jsonl -Force
-Copy-Item (Get-ChildItem E:\PTUDIOT\Code_thuc_hanh\TH10\logs\access_*.jsonl | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName E:\PTUDIOT\Code_thuc_hanh\TH10\demo_log\access_demo.jsonl -Force
-Copy-Item (Get-ChildItem E:\PTUDIOT\Code_thuc_hanh\TH10\logs\decisions_*.jsonl | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName E:\PTUDIOT\Code_thuc_hanh\TH10\demo_log\decisions_demo.jsonl -Force
+Copy-Item (Get-ChildItem .\TH10\logs\ingest_*.jsonl | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName .\TH10\demo_log\ingest_demo.jsonl -Force
+Copy-Item (Get-ChildItem .\TH10\logs\access_*.jsonl | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName .\TH10\demo_log\access_demo.jsonl -Force
+Copy-Item (Get-ChildItem .\TH10\logs\decisions_*.jsonl | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName .\TH10\demo_log\decisions_demo.jsonl -Force
 ```
 
 ---
@@ -103,20 +103,26 @@ Copy-Item (Get-ChildItem E:\PTUDIOT\Code_thuc_hanh\TH10\logs\decisions_*.jsonl |
 ## Phụ lục A — Nếu lên phòng thi Wi-Fi đổi sang tên khác hoặc IP laptop thay đổi
 
 Giả sử trên lớp `ipconfig` cho địa chỉ IP mới của laptop là `192.168.1.50` và Wi-Fi tên `"Lab_IoT"`:
-1. Xóa chứng chỉ cũ và tạo chứng chỉ SAN mới cho IP mới:
+Chỉ áp dụng nếu thực sự cần thay cấu hình mạng và được phép nạp lại firmware. Để demo Pi giữ nguyên firmware, xem [SETUP_PI.md](SETUP_PI.md).
+
+1. Dừng broker, sao lưu bộ chứng chỉ cũ ra ngoài Git và tạo bộ SAN mới cho IP mới:
    ```powershell
-   docker compose -f E:\PTUDIOT\Code_thuc_hanh\TH10\docker-compose.yml down
-   Remove-Item -Recurse -Force E:\PTUDIOT\Code_thuc_hanh\TH10\broker\private
-   $env:TH8_PW_NODE01="th8_node01_23110186_sec!"; $env:TH8_PW_NODE02="th8_node02_23110186_sec!"; $env:TH8_PW_INGEST_SERVICE="th8_ingest_23110186_sec!"; $env:TH8_PW_CONTROL_SERVICE="th8_control_23110186_sec!"
-   E:\PTUDIOT\Code_thuc_hanh\TH5\.venv\Scripts\python.exe E:\PTUDIOT\Code_thuc_hanh\TH10\broker\provision.py 192.168.1.50 127.0.0.1 localhost
+   docker compose -f .\TH10\docker-compose.yml down
+   $backup = Join-Path $env:USERPROFILE ("th10-broker-private-" + (Get-Date -Format yyyyMMddHHmmss))
+   Move-Item -LiteralPath .\TH10\broker\private -Destination $backup
+   # Khi chưa khai báo các biến TH8_PW_*, provision.py sẽ yêu cầu nhập mật khẩu MQTT hiện hành cho từng tài khoản (node01, node02, ingest-service, control-service).
+   .\TH5\.venv\Scripts\python.exe .\TH10\broker\provision.py 192.168.1.50 127.0.0.1 localhost
    ```
 2. Cập nhật `secrets.h` mới và nạp lại `node01_tls`:
    ```powershell
-   $env:WIFI_SSID="Lab_IoT"; $env:WIFI_PASSWORD="MatKhauWiFiPhongThi"
-   E:\PTUDIOT\Code_thuc_hanh\TH5\.venv\Scripts\python.exe E:\PTUDIOT\Code_thuc_hanh\TH10\scripts\make_secrets.py 192.168.1.50
-   C:\Users\Dell\.platformio\penv\Scripts\platformio.exe run -d E:\PTUDIOT\Code_thuc_hanh\TH10\firmware -e node01_tls -t upload --upload-port COM3
+   $env:WIFI_SSID = Read-Host "Ten Wi-Fi"
+   $env:WIFI_PASSWORD = [System.Net.NetworkCredential]::new("", (Read-Host "Mat khau Wi-Fi" -AsSecureString)).Password
+   $env:TH8_PW_NODE01 = [System.Net.NetworkCredential]::new("", (Read-Host "Mat khau node01 da tao" -AsSecureString)).Password
+   $env:TH8_PW_NODE02 = [System.Net.NetworkCredential]::new("", (Read-Host "Mat khau node02 da tao" -AsSecureString)).Password
+   .\TH5\.venv\Scripts\python.exe .\TH10\scripts\make_secrets.py 192.168.1.50
+   pio run -d TH10/firmware -e node01_tls -t upload --upload-port COM3
    ```
 3. Chạy hệ thống với IP mới:
    ```powershell
-   powershell -ExecutionPolicy Bypass -File E:\PTUDIOT\Code_thuc_hanh\TH10\scripts\run_demo_local.ps1 -BrokerHost 192.168.1.50
+   powershell -ExecutionPolicy Bypass -File .\TH10\scripts\start_system.ps1 -BrokerHost 192.168.1.50
    ```

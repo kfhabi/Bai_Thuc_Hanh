@@ -24,4 +24,4 @@ Các kết quả trên là kiểm thử phần mềm, không phải kiểm chứ
 
 - Chạy lại nghiệm thu trên mô hình và lưu ảnh/screenshot có thể đối chiếu với timestamp log.
 - Khi mượn được Pi, lưu log, CSV và ảnh riêng, ghi rõ thiết bị, ngày giờ, cấu hình mạng và phiên bản commit.
-- Xuất dự án Visual Paradigm (`.vpp`) và ảnh các sơ đồ UML; hiện repo có nguồn PlantUML tại [../diagrams/](../diagrams/).
+- Nguồn PlantUML và bản xuất của năm góc nhìn hệ thống tại [../diagrams/](../diagrams/). Các hình đã dùng trong báo cáo được lưu ở [TH1/diagrams](../../TH1/diagrams/).

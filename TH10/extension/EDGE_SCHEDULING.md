@@ -4,6 +4,8 @@
 
 TH10 ban đầu chạy bộ luật và các dịch vụ trên máy tính. Phần mở rộng cho phép chuyển bộ dịch vụ này sang Raspberry Pi ở nhà kính, đồng thời thêm lịch tưới hằng ngày, lưu cấu hình và lịch sử vào `greenhouse.db`.
 
+**Phương án cơ sở để so sánh:** giữ TH10 trên máy tính với chế độ Thủ công và Tự động theo nhiệt độ. Phương án mở rộng chạy cùng broker, bộ thu và Hub trên Pi, thêm lịch hằng ngày với dữ liệu lưu bền qua restart. Hai phương án sử dụng cùng firmware ESP32, giao thức MQTT/ACK và cơ chế an toàn để có thể đối chiếu. Lịch tưới giúp thực hiện tại giờ đã định trong khi laptop tắt, miễn Pi và mạng nội bộ vẫn hoạt động.
+
 ```mermaid
 flowchart LR
     ESP[ESP32 giữ nguyên firmware] <-->|MQTT TLS| PI[Raspberry Pi: Mosquitto và Hub]
@@ -47,3 +49,5 @@ Kịch bản kiểm tra API, phân quyền, lập lịch, điều kiện chặn 
 Làm theo [SETUP_PI.md](../SETUP_PI.md). Trên dashboard tạo lịch lần tới, đặt thời gian chạy ngắn phù hợp với mô hình, bật chế độ Theo lịch và đối chiếu thời gian dự kiến, bắt đầu, kết thúc. Lặp lại khi tắt laptop, sau khi restart Hub/Pi và khi tín hiệu mưa hoặc dữ liệu bị lỗi. Lưu bản sao SQLite, log quyết định, video và kết quả từng ca. Chỉ đánh giá việc bơm nước thực tế bằng quan sát trực tiếp; ACK và telemetry xác nhận hành vi điều khiển trên ESP32.
 
 Phạm vi mới là điều khiển và lưu dữ liệu tại Pi, lịch tưới hằng ngày và phục hồi lịch sau gián đoạn. Khi Pi hoặc mạng MQTT ngừng hoạt động, lịch không thể gửi lệnh mới; FSM ESP32 vẫn giữ giới hạn chạy. Việc khởi động đúng lịch cần đồng hồ đã đồng bộ, nguồn và Wi-Fi độc lập với laptop. Không thay đổi firmware.
+
+Trong phép so sánh tiếp theo, sử dụng cùng nhà kính, thời lượng và điều kiện mạng. Ghi thời điểm đến hạn, thời điểm gửi START/ACK, số lượt tưới thành công hoặc bị bỏ qua, lý do bỏ qua, và kết quả phục hồi khi khởi động lại. Kết quả Pi thực tế sẽ bổ sung sau buổi kiểm chứng; về lâu dài có thể bổ sung đo lưu lượng để xác nhận lượng nước và đánh giá chiến lược tưới trên nhiều ngày.

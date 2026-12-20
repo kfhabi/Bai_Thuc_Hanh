@@ -31,6 +31,32 @@ Thay `IP_HOAC_DNS_DA_NAP` bằng địa chỉ mà firmware đang sử dụng. Sc
 
 Mở `https://IP_HOAC_DNS_DA_NAP:8443/` từ laptop hoặc điện thoại trong LAN. Trình duyệt phải tin cậy CA nội bộ hiện dùng. Khi kết thúc thử nghiệm, Ctrl+C đóng Hub và bộ thu, Broker Docker vẫn có thể thu nhận kết nối. Có thể dừng riêng Broker khi không cần nữa bằng `docker compose -f TH10/docker-compose.yml stop`.
 
+### Triển khai khi không có Internet
+
+Bộ cài cá nhân được chuẩn bị ở ngoài repo vì có chứng chỉ riêng và thông tin xác thực. Các tệp tải sẵn gồm wheel Python (`paho-mqtt` và `pip`), image `eclipse-mosquitto:2` cho `linux/arm64` ở dạng Docker tar, và bộ Docker Engine/Compose ARM64 nếu Pi chưa cài. Mã nguồn script cài Docker ngoại tuyến được lưu tại [scripts/install_docker_offline.sh](scripts/install_docker_offline.sh) và [scripts/docker-offline.service](scripts/docker-offline.service).
+
+Khi cần cài Engine, chạy từ gốc repo, trỏ đối số vào thư mục chứa các binary đã xác minh checksum:
+
+```bash
+bash TH10/scripts/install_docker_offline.sh /duong/dan/Bo_cai_Pi_TH10/docker-offline
+```
+
+Script dùng Docker Engine static 29.10.2, Compose 5.8.1, `SHA256SUMS` và các gói `deps/bookworm/` hoặc `deps/trixie/` nếu thiếu iptables. Nguồn chính thức: [Docker Engine ARM64](https://download.docker.com/linux/static/stable/aarch64/), [Docker Compose 5.8.1](https://github.com/docker/compose/releases/tag/v5.8.1), [Debian Bookworm/Trixie](https://packages.debian.org/). Cần Linux ARM64 64-bit, systemd, cgroups, quyền sudo và các công cụ mạng phù hợp. Nếu script bổ sung quyền nhóm Docker, đăng nhập lại theo thông báo trước khi tiếp tục.
+
+Ví dụ khi đã chép wheel và image tar sang thư mục ngoài repo; thay các đường dẫn, host cho đúng môi trường:
+
+```bash
+WHEELS=/duong/dan/wheels
+python3 -m venv --without-pip TH10/.venv
+PYTHONPATH="$WHEELS/pip-25.3-py3-none-any.whl" TH10/.venv/bin/python -m pip install --no-index --find-links "$WHEELS" pip==25.3 -r TH10/requirements.txt
+docker image load -i /duong/dan/images/mosquitto-arm64.tar
+docker image inspect --format '{{.Os}}/{{.Architecture}}' eclipse-mosquitto:2
+docker compose -f TH10/docker-compose.yml up -d --pull never
+TH10/.venv/bin/python TH10/scripts/start_edge.py --skip-broker --broker-host IP_HOAC_DNS_DA_NAP --bind 0.0.0.0
+```
+
+Kiểm tra SHA-256 các tệp tải sẵn trước khi cài/nạp; image phải là `linux/arm64`. Nếu dùng systemd ở mục 3, thêm `ExecStartPre=/usr/bin/docker compose -f /home/pi/Code_thuc_hanh/TH10/docker-compose.yml up -d --pull never` (đường dẫn Docker có thể là `/usr/local/bin/docker` với bản static) và thêm `--skip-broker` vào `ExecStart` để giữ chế độ ngoại tuyến sau khi khởi động lại. Sử dụng socket Docker cục bộ của Pi. Script kiểm thử được xác minh trên Windows/Docker giả lập ARM64; cần nghiệm thu trên Pi thật.
+
 ## 3. Tự khởi chạy sau khi Pi khởi động lại (systemd)
 
 Để chứng minh lịch được phục hồi khi Pi khởi động lại, có thể chạy cùng script dưới systemd. Ví dụ dưới đây giả định repo tại `/home/pi/Code_thuc_hanh` và tài khoản `pi` đã có quyền chạy Docker. Thay đường dẫn và tài khoản theo Pi thực tế.

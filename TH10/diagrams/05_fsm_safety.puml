@@ -1,29 +1,42 @@
 @startuml
 skinparam shadowing false
 
-[*] --> STOPPED : Khởi động (LED = LOW)
+[*] --> STOPPED : Khởi động
 
-state STOPPED {
-  STOPPED : Đầu ra tắt (an toàn)
-  STOPPED : Luật TH7 chỉ tái nạp (armed=true)\nkhi nhiệt độ <= 30°C & mẫu mới <= 7s
-}
+state STOPPED
+STOPPED : Bơm tắt (GPIO17=HIGH, GPIO15=LOW)
+STOPPED : LED xanh và đỏ tắt
+STOPPED : Chờ lệnh START
 
-state RUNNING {
-  RUNNING : Đầu ra bật (LED = HIGH)
-  RUNNING : Giới hạn thời gian chạy tối đa = 5s
-  RUNNING : Đang theo dõi hợp lệ cảm biến & mạng
-}
+state RUNNING
+RUNNING : Bơm PWM (mồi 100% trong 300 ms)
+RUNNING : Bật LED xanh
+RUNNING : Theo dõi thời lượng, mẫu và kết nối MQTT
 
-state FAULT {
-  FAULT : Khóa an toàn (LED = LOW)
-  FAULT : Chặn mọi lệnh START\n(thủ công và tự động)
-}
+state RESTING
+RESTING : Bơm tắt; mặc định nghỉ 6 s
+RESTING : Từ chối START trong thời gian nghỉ
 
-STOPPED --> RUNNING : Lệnh START hợp lệ (nút cứng / API / TH7 >= 32°C)\n&& mẫu cảm biến hợp lệ && online && !STOP
-RUNNING --> STOPPED : Lệnh STOP (ưu tiên cao nhất)\nhoặc hết 5s timeout\nhoặc mất mạng / mẫu cũ > 7s (TH7)\nhoặc nhiệt độ <= 30°C (TH7)
+state FAULT
+FAULT : Bơm tắt; bật LED đỏ
+FAULT : Bíp ngắn khi vừa vào trạng thái lỗi
+FAULT : Khóa START, chờ RESET qua API
 
-STOPPED --> FAULT : Dữ liệu cảm biến lỗi / quá hạn > 7s\n(!inputValid)
-RUNNING --> FAULT : Dữ liệu cảm biến lỗi / quá hạn > 7s\n(tắt đầu ra ngay lập tức)
+STOPPED --> RUNNING : START [mẫu hợp lệ <= 7 s, MQTT online,\nkhông giữ STOP]
+RUNNING --> RESTING : STOP hoặc hết giờ [thời gian nghỉ > 0]
+RUNNING --> STOPPED : STOP hoặc hết giờ [thời gian nghỉ = 0]
+RUNNING --> STOPPED : Mất MQTT
+RESTING --> STOPPED : Hết thời gian nghỉ hoặc STOP
 
-FAULT --> STOPPED : Cảm biến hợp lệ trở lại\n&& nhấn nút RESET/STOP vật lý\n(không tự bật tải ngay)
+STOPPED --> FAULT : Lỗi / quá hạn dữ liệu cảm biến
+RUNNING --> FAULT : Lỗi / quá hạn dữ liệu cảm biến
+RESTING --> FAULT : Lỗi / quá hạn dữ liệu cảm biến
+FAULT --> STOPPED : RESET [mẫu hợp lệ, không giữ STOP]
+
+note bottom of FAULT
+SafetyTask chạy mỗi 20 ms; lỗi mẫu luôn được ưu tiên.
+Có grace 7 s trước mẫu hợp lệ đầu tiên khi khởi động.
+Thời lượng firmware ban đầu 15 s, cấu hình 3–300 s.
+RESET đưa về STOPPED, không tự bật bơm.
+end note
 @enduml

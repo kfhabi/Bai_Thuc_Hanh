@@ -2,37 +2,36 @@
 left to right direction
 skinparam shadowing false
 
-actor "Vận hành\n(operator)" as OP
-actor "Quản trị\n(admin)" as AD
-actor "ESP32 node01\n(Đo + Điều khiển)" as N1
-actor "ESP32 node02\n(Đo chịu lỗi TH9)" as N2
+actor "Người vận hành\n(Operator)" as OP
+actor "Quản trị viên\n(Admin)" as AD
+actor "ESP32 node01\n(Đo và điều khiển)" as N1
+actor "ESP32 node02\n(Node đo tùy chọn)" as N2
 
 rectangle "Hệ thống Nhà kính IoT tích hợp (TH10)" {
-  usecase "UC1: Xem số đo trực tiếp & lịch sử\n(node01 / node02, biểu đồ, 3D)" as UC1
-  usecase "UC2: Gửi lệnh START/STOP có cmd_id\nvà theo dõi ACK / timeout" as UC2
-  usecase "UC3: Xuất CSV cảm biến & sự kiện" as UC3
-  usecase "UC4: Chuyển chế độ Thủ công / Tự động\nvà cấu hình ngưỡng TH7" as UC4
-  usecase "UC5: Sao lưu & kiểm toàn vẹn SQLite WAL" as UC5
-  usecase "UC6: Gửi telemetry DHT11 qua MQTT TLS" as UC6
-  usecase "UC7: Nhận lệnh, thực thi FSM an toàn\nvà phản hồi ACK" as UC7
-  usecase "UC8: Đệm RAM 64 mẫu khi mất mạng,\ngửi bù QoS 1 & phát LWT" as UC8
-  usecase "UC9: Ghi audit log kiểm quyền RBAC" as UC9
+  usecase "Xem số đo, lịch sử và\ncảnh báo dữ liệu cũ" as UC1
+  usecase "Điều khiển thủ công, RESET\nvà theo dõi ACK / timeout" as UC2
+  usecase "Xuất CSV số đo, nhật ký\nvà xem lịch sử tưới" as UC3
+  usecase "Chọn chế độ Thủ công / Tự động / Theo lịch\nvà cấu hình ngưỡng nhiệt" as UC4
+  usecase "Quản lý lịch tưới hằng ngày" as UC5
+  usecase "Sao lưu và kiểm toàn vẹn SQLite" as UC6
+  usecase "Thu nhận, kiểm định\nvà lưu chống trùng số đo" as UC7
+  usecase "Thực thi FSM an toàn\nvà phản hồi ACK" as UC8
+  usecase "Đệm và gửi bù khi mất mạng;\nLWT hoặc Deep Sleep" as UC9
+  usecase "Đăng nhập bằng token\n(API kiểm quyền RBAC và ghi audit)" as UC10
 }
 
 AD -|> OP
-
 OP --> UC1
 OP --> UC2
 OP --> UC3
+OP --> UC10
 AD --> UC4
 AD --> UC5
+AD --> UC6
 
-N1 --> UC6
-N1 --> UC7
-N2 --> UC6
-N2 --> UC8
+UC7 --> N1
+UC8 --> N1
+UC7 --> N2
+UC9 --> N2
 
-UC2 ..> UC9 : <<include>>
-UC4 ..> UC9 : <<include>>
-UC5 ..> UC9 : <<include>>
 @enduml
