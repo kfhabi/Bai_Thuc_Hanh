@@ -1,0 +1,68 @@
+=== CA 2 (CHƯA ĐỦ ĐIỀU KIỆN: temp ~27.7°C < start_temp 32.0°C) ===
+{"state": {"broker_ready": true, "automation": true, "mode": "auto", "manual_start_allowed": false, "safety": {"ack_timeout_sec": 5, "stale_ms": 30000}, "thresholds": {"start_temp": 32.0, "stop_temp": 30.0, "run_limit_sec": 5.0, "max_age_ms": 7000}}, "auto_commands_issued": []}
+=== CA 1 & DẢI TRỄ HYSTERESIS (start=27.0°C, stop=25.0°C, temp ~27.7°C) ===
+[
+  {
+    "cmd_id": "4f73f9fd-6844-458d-bb69-82644d39a2e0",
+    "device_id": "node01",
+    "cmd": "STOP",
+    "issued_at_ms": 1795848044259,
+    "source": "auto",
+    "status": "confirmed",
+    "reason": "stop",
+    "late_ack": null,
+    "ack": {
+      "result": "executed",
+      "duplicate": false,
+      "reason": "stop",
+      "state": "STOPPED",
+      "received_at_ms": 1795848045477
+    }
+  },
+  {
+    "cmd_id": "0e45a6bb-2d5b-4112-afc0-e349e64bac2a",
+    "device_id": "node01",
+    "cmd": "START",
+    "issued_at_ms": 1795848039105,
+    "source": "auto",
+    "status": "confirmed",
+    "reason": "start",
+    "late_ack": null,
+    "ack": {
+      "result": "executed",
+      "duplicate": false,
+      "reason": "start",
+      "state": "RUNNING",
+      "received_at_ms": 1795848039530
+    }
+  }
+]
+=== CA 3 (NODE ĐANG KHÓA AN TOÀN FAULT — LUẬT TỰ ĐỘNG & LỆNH BẬT ĐỀU BỊ CHẶN) ===
+Node telemetry in latched FAULT: {"ts": 1795848063717, "seq": 3, "boot_id": "c910469957999024", "temp": 27.6, "hum": 45.0, "temp_unit": "C", "hum_unit": "%", "temp_valid": true, "hum_valid": true, "quality_reason": "", "device_id": "node01", "availability": "fresh", "age_ms": 2170, "freshness_known": true, "state": "FAULT", "mqtt_payload": {"device_id": "node01", "boot_id": "c910469957999024", "seq": 3, "uptime": 6, "uptime_unit": "s", "sample_age_ms": 4, "sensor_status": "ok", "temp_unit": "C", "hum_unit": "%", "temp": 27.6, "hum": 45, "temp_valid": true, "hum_valid": true, "state": "FAULT", "ledR": 0, "rssi": -56}}
+START while FAULT -> {"cmd_id": "f245f858-8abc-4209-9de6-aa7aa893645a", "device_id": "node01", "cmd": "START", "issued_at_ms": 1795848061357, "source": "manual", "status": "rejected", "reason": "fault_locked", "late_ack": null, "ack": {"result": "rejected", "duplicate": false, "reason": "fault_locked", "state": "FAULT", "received_at_ms": 1795848061513}}
+RESET after FAULT OFF -> {"cmd_id": "c3fb72ad-1566-4dcf-9d80-db43b29c4bfa", "device_id": "node01", "cmd": "RESET", "issued_at_ms": 1795848069682, "source": "manual", "status": "confirmed", "reason": "fault_reset", "late_ack": null, "ack": {"result": "executed", "duplicate": false, "reason": "fault_reset", "state": "STOPPED", "received_at_ms": 1795848069790}}
+
+=== AUDIT EVENTS ===
+{"time": "2026-11-28T13:40:36.145+07:00", "event": "auto_thresholds_changed", "start_temp": 32.0, "stop_temp": 30.0}
+{"time": "2026-11-28T13:40:36.167+07:00", "event": "auto_mode_changed", "previous": "manual", "mode": "auto"}
+{"time": "2026-11-28T13:40:36.551+07:00", "event": "auto_condition", "condition": "below_start_threshold", "temp": 27.6, "hum": 45.0, "sample_age_ms": 37, "seq": 4, "state": "STOPPED", "armed": true, "start_temp_c": 32.0, "stop_temp_c": 30.0}
+{"time": "2026-11-28T13:40:38.703+07:00", "event": "auto_thresholds_changed", "start_temp": 27.0, "stop_temp": 25.0}
+{"time": "2026-11-28T13:40:39.109+07:00", "event": "auto_start", "temp": 27.6, "hum": 45.0, "sample_age_ms": 2591, "seq": 4, "cmd_id": "0e45a6bb-2d5b-4112-afc0-e349e64bac2a", "status": "pending"}
+{"time": "2026-11-28T13:40:39.116+07:00", "event": "auto_condition", "condition": "start_requested", "temp": 27.6, "hum": 45.0, "sample_age_ms": 2591, "seq": 4, "state": "STOPPED", "armed": false, "start_temp_c": 27.0, "stop_temp_c": 25.0}
+{"time": "2026-11-28T13:40:44.267+07:00", "event": "auto_stop", "reason": "run_time_limit", "temp": 27.6, "cmd_id": "4f73f9fd-6844-458d-bb69-82644d39a2e0", "start_id": "0e45a6bb-2d5b-4112-afc0-e349e64bac2a"}
+{"time": "2026-11-28T13:40:44.780+07:00", "event": "auto_condition", "condition": "not_stopped", "temp": 27.6, "hum": 45.0, "sample_age_ms": 2259, "seq": 6, "state": "RUNNING", "armed": false, "start_temp_c": 27.0, "stop_temp_c": 25.0}
+{"time": "2026-11-28T13:40:45.935+07:00", "event": "cmd_rejected", "cmd_id": "824235c8-4ac6-4d05-a97a-c9ec731d9c9c", "device_id": "node01", "cmd": "START", "issued_at_ms": 1795848045935, "source": "manual", "status": "rejected", "reason": "mode_conflict", "late_ack": null}
+{"time": "2026-11-28T13:40:47.567+07:00", "event": "auto_thresholds_changed", "start_temp": 30.0, "stop_temp": 29.0}
+{"time": "2026-11-28T13:40:47.889+07:00", "event": "auto_condition", "condition": "below_start_threshold", "temp": 27.6, "hum": 45.0, "sample_age_ms": 419, "seq": 7, "state": "STOPPED", "armed": true, "start_temp_c": 30.0, "stop_temp_c": 29.0}
+{"time": "2026-11-28T13:40:54.083+07:00", "event": "auto_thresholds_changed", "start_temp": 27.0, "stop_temp": 25.0}
+{"time": "2026-11-28T13:40:54.534+07:00", "event": "auto_start", "temp": 27.6, "hum": 45.0, "sample_age_ms": 3021, "seq": 9, "cmd_id": "944072f8-378a-4c42-a893-a5c9d6a4d3ef", "status": "pending"}
+{"time": "2026-11-28T13:40:54.536+07:00", "event": "auto_condition", "condition": "start_requested", "temp": 27.6, "hum": 45.0, "sample_age_ms": 3021, "seq": 9, "state": "STOPPED", "armed": false, "start_temp_c": 27.0, "stop_temp_c": 25.0}
+{"time": "2026-11-28T13:40:55.604+07:00", "event": "auto_mode_changed", "previous": "auto", "mode": "manual"}
+{"time": "2026-11-28T13:40:55.611+07:00", "event": "auto_handoff_stop", "cmd_id": "78b7a739-b12a-41d2-9702-64add5978ce6", "status": "pending"}
+{"time": "2026-11-28T13:41:01.513+07:00", "event": "ack_matched", "cmd_id": "f245f858-8abc-4209-9de6-aa7aa893645a", "device_id": "node01", "cmd": "START", "issued_at_ms": 1795848061357, "source": "manual", "status": "rejected", "reason": "fault_locked", "late_ack": null, "ack": {"result": "rejected", "duplicate": false, "reason": "fault_locked", "state": "FAULT", "received_at_ms": 1795848061513}}
+{"time": "2026-11-28T13:41:05.904+07:00", "event": "auto_thresholds_changed", "start_temp": 30.0, "stop_temp": 29.0}
+{"time": "2026-11-28T13:41:07.108+07:00", "event": "auto_mode_changed", "previous": "manual", "mode": "auto"}
+{"time": "2026-11-28T13:41:07.122+07:00", "event": "auto_thresholds_changed", "start_temp": 27.0, "stop_temp": 25.0}
+{"time": "2026-11-28T13:41:07.434+07:00", "event": "auto_condition", "condition": "fault_locked", "temp": 27.6, "hum": 45.0, "sample_age_ms": 724, "seq": 4, "state": "FAULT", "armed": true, "start_temp_c": 27.0, "stop_temp_c": 25.0}
+{"time": "2026-11-28T13:41:09.640+07:00", "event": "auto_mode_changed", "previous": "auto", "mode": "manual"}
+{"time": "2026-11-28T13:41:09.672+07:00", "event": "auto_thresholds_changed", "start_temp": 32.0, "stop_temp": 30.0}
