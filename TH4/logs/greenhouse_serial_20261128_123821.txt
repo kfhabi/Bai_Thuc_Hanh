@@ -1,0 +1,187 @@
+2026-11-28T12:38:22.320+07:00 > SAFETY t_ms=410057 state=STOPPED checks=20501 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:23.319+07:00 > SAFETY t_ms=411057 state=STOPPED checks=20551 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:23.319+07:00 > SENSOR seq=137 queue=1 dropped=0
+2026-11-28T12:38:24.320+07:00 > SAFETY t_ms=412057 state=STOPPED checks=20601 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:25.322+07:00 > SAFETY t_ms=413057 state=RUNNING checks=20651 max_gap_ms=21 late=2 reason=start
+2026-11-28T12:38:26.323+07:00 > SAFETY t_ms=414057 state=RUNNING checks=20701 max_gap_ms=21 late=2 reason=start
+2026-11-28T12:38:26.324+07:00 > SENSOR seq=138 queue=1 dropped=0
+2026-11-28T12:38:27.318+07:00 > SAFETY t_ms=415057 state=RUNNING checks=20751 max_gap_ms=21 late=2 reason=start
+2026-11-28T12:38:28.322+07:00 > SAFETY t_ms=416057 state=RUNNING checks=20801 max_gap_ms=21 late=2 reason=start
+2026-11-28T12:38:29.322+07:00 > SAFETY t_ms=417057 state=RUNNING checks=20851 max_gap_ms=21 late=2 reason=start
+2026-11-28T12:38:29.322+07:00 > SENSOR seq=139 queue=1 dropped=0
+2026-11-28T12:38:30.321+07:00 > SAFETY t_ms=418057 state=STOPPED checks=20901 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:31.322+07:00 > SAFETY t_ms=419057 state=STOPPED checks=20951 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:32.322+07:00 > SAFETY t_ms=420057 state=STOPPED checks=21001 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:32.322+07:00 > SENSOR seq=140 queue=1 dropped=0
+2026-11-28T12:38:33.322+07:00 > SAFETY t_ms=421057 state=STOPPED checks=21051 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:34.314+07:00 > SAFETY t_ms=422057 state=STOPPED checks=21101 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:35.315+07:00 > SAFETY t_ms=423057 state=STOPPED checks=21151 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:35.315+07:00 > SENSOR seq=141 queue=1 dropped=0
+2026-11-28T12:38:36.320+07:00 > SAFETY t_ms=424057 state=STOPPED checks=21201 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:37.318+07:00 > SAFETY t_ms=425057 state=STOPPED checks=21251 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:38.318+07:00 > SAFETY t_ms=426057 state=STOPPED checks=21301 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:38.318+07:00 > SENSOR seq=142 queue=1 dropped=0
+2026-11-28T12:38:39.318+07:00 > SAFETY t_ms=427057 state=STOPPED checks=21351 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:40.323+07:00 > SAFETY t_ms=428057 state=STOPPED checks=21401 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:41.320+07:00 > SAFETY t_ms=429057 state=STOPPED checks=21451 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:41.320+07:00 > SENSOR seq=143 queue=1 dropped=0
+2026-11-28T12:38:42.320+07:00 > SAFETY t_ms=430057 state=STOPPED checks=21501 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:43.323+07:00 > SAFETY t_ms=431057 state=STOPPED checks=21551 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:44.320+07:00 > SAFETY t_ms=432057 state=STOPPED checks=21601 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:44.324+07:00 > SENSOR seq=144 queue=1 dropped=0
+2026-11-28T12:38:45.323+07:00 > SAFETY t_ms=433057 state=STOPPED checks=21651 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:46.322+07:00 > SAFETY t_ms=434057 state=STOPPED checks=21701 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:47.323+07:00 > SAFETY t_ms=435057 state=STOPPED checks=21751 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:47.324+07:00 > SENSOR seq=145 queue=1 dropped=0
+2026-11-28T12:38:48.322+07:00 > SAFETY t_ms=436057 state=STOPPED checks=21801 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:49.314+07:00 > SAFETY t_ms=437057 state=STOPPED checks=21851 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:50.322+07:00 > SAFETY t_ms=438057 state=STOPPED checks=21901 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:50.322+07:00 > SENSOR seq=146 queue=1 dropped=0
+2026-11-28T12:38:51.316+07:00 > SAFETY t_ms=439057 state=STOPPED checks=21951 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:52.322+07:00 > SAFETY t_ms=440057 state=STOPPED checks=22001 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:53.316+07:00 > SAFETY t_ms=441057 state=STOPPED checks=22051 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:53.316+07:00 > SENSOR seq=147 queue=1 dropped=0
+2026-11-28T12:38:54.320+07:00 > SAFETY t_ms=442057 state=STOPPED checks=22101 max_gap_ms=21 late=2 reason=timeout
+2026-11-28T12:38:55.322+07:00 > SAFETY t_ms=443057 state=RUNNING checks=22151 max_gap_ms=21 late=2 reason=start
+2026-11-28T12:38:56.317+07:00 > SAFETY t_ms=444057 state=RUNNING checks=22201 max_gap_ms=21 late=2 reason=start
+2026-11-28T12:38:56.325+07:00 > SENSOR seq=148 queue=1 dropped=0
+2026-11-28T12:38:57.320+07:00 > SAFETY t_ms=445057 state=RUNNING checks=22251 max_gap_ms=21 late=2 reason=start
+2026-11-28T12:38:58.312+07:00 > SAFETY t_ms=446057 state=RUNNING checks=22301 max_gap_ms=21 late=2 reason=start
+2026-11-28T12:38:59.316+07:00 > SAFETY t_ms=447057 state=STOPPED checks=22351 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:38:59.316+07:00 > SENSOR seq=149 queue=1 dropped=0
+2026-11-28T12:39:00.315+07:00 > SAFETY t_ms=448057 state=STOPPED checks=22401 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:01.322+07:00 > SAFETY t_ms=449057 state=STOPPED checks=22451 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:02.322+07:00 > SAFETY t_ms=450057 state=STOPPED checks=22501 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:02.322+07:00 > SENSOR seq=150 queue=1 dropped=0
+2026-11-28T12:39:03.315+07:00 > SAFETY t_ms=451057 state=STOPPED checks=22551 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:04.315+07:00 > SAFETY t_ms=452057 state=STOPPED checks=22601 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:05.315+07:00 > SAFETY t_ms=453057 state=STOPPED checks=22651 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:05.315+07:00 > SENSOR seq=151 queue=1 dropped=0
+2026-11-28T12:39:06.314+07:00 > SAFETY t_ms=454057 state=STOPPED checks=22701 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:07.320+07:00 > SAFETY t_ms=455057 state=STOPPED checks=22751 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:08.316+07:00 > SAFETY t_ms=456057 state=STOPPED checks=22801 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:08.324+07:00 > SENSOR seq=152 queue=1 dropped=0
+2026-11-28T12:39:09.322+07:00 > SAFETY t_ms=457057 state=STOPPED checks=22851 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:10.312+07:00 > SAFETY t_ms=458057 state=STOPPED checks=22901 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:11.315+07:00 > SAFETY t_ms=459057 state=STOPPED checks=22951 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:11.315+07:00 > SENSOR seq=153 queue=1 dropped=0
+2026-11-28T12:39:12.321+07:00 > SAFETY t_ms=460057 state=STOPPED checks=23001 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:13.321+07:00 > SAFETY t_ms=461057 state=STOPPED checks=23051 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:14.316+07:00 > SAFETY t_ms=462057 state=STOPPED checks=23101 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:14.316+07:00 > SENSOR seq=154 queue=1 dropped=0
+2026-11-28T12:39:15.314+07:00 > SAFETY t_ms=463057 state=STOPPED checks=23151 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:16.316+07:00 > SAFETY t_ms=464057 state=STOPPED checks=23201 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:17.315+07:00 > SAFETY t_ms=465057 state=STOPPED checks=23251 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:17.315+07:00 > SENSOR seq=155 queue=1 dropped=0
+2026-11-28T12:39:18.316+07:00 > SAFETY t_ms=466057 state=STOPPED checks=23301 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:19.315+07:00 > SAFETY t_ms=467057 state=STOPPED checks=23351 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:20.323+07:00 > SAFETY t_ms=468057 state=STOPPED checks=23401 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:20.326+07:00 > SENSOR seq=156 queue=1 dropped=0
+2026-11-28T12:39:21.321+07:00 > SAFETY t_ms=469057 state=STOPPED checks=23451 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:22.315+07:00 > SAFETY t_ms=470057 state=STOPPED checks=23501 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:23.322+07:00 > SAFETY t_ms=471057 state=STOPPED checks=23551 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:23.322+07:00 > SENSOR seq=157 queue=1 dropped=0
+2026-11-28T12:39:24.320+07:00 > SAFETY t_ms=472057 state=STOPPED checks=23601 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:25.316+07:00 > SAFETY t_ms=473057 state=STOPPED checks=23651 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:26.310+07:00 > SAFETY t_ms=474057 state=STOPPED checks=23701 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:26.310+07:00 > SENSOR seq=158 queue=1 dropped=0
+2026-11-28T12:39:27.315+07:00 > SAFETY t_ms=475057 state=STOPPED checks=23751 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:28.315+07:00 > SAFETY t_ms=476057 state=STOPPED checks=23801 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:29.323+07:00 > SAFETY t_ms=477057 state=STOPPED checks=23851 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:29.326+07:00 > SENSOR seq=159 queue=1 dropped=0
+2026-11-28T12:39:30.317+07:00 > SAFETY t_ms=478057 state=STOPPED checks=23901 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:31.317+07:00 > SAFETY t_ms=479057 state=STOPPED checks=23951 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:32.309+07:00 > SAFETY t_ms=480057 state=STOPPED checks=24001 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:32.324+07:00 > SENSOR seq=160 queue=1 dropped=0
+2026-11-28T12:39:33.323+07:00 > SAFETY t_ms=481057 state=STOPPED checks=24051 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:34.314+07:00 > SAFETY t_ms=482057 state=STOPPED checks=24101 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:35.321+07:00 > SAFETY t_ms=483057 state=STOPPED checks=24151 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:35.321+07:00 > SENSOR seq=161 queue=1 dropped=0
+2026-11-28T12:39:36.323+07:00 > SAFETY t_ms=484057 state=STOPPED checks=24201 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:36.340+07:00 > MQTT connect failed: -4
+2026-11-28T12:39:37.319+07:00 > SAFETY t_ms=485057 state=STOPPED checks=24251 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:38.322+07:00 > SAFETY t_ms=486057 state=STOPPED checks=24301 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:38.326+07:00 > SENSOR seq=162 queue=2 dropped=0
+2026-11-28T12:39:38.447+07:00 > MQTT connect failed: -2
+2026-11-28T12:39:39.319+07:00 > SAFETY t_ms=487057 state=STOPPED checks=24351 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:40.319+07:00 > SAFETY t_ms=488057 state=STOPPED checks=24401 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:40.554+07:00 > MQTT connect failed: -2
+2026-11-28T12:39:41.317+07:00 > SAFETY t_ms=489057 state=STOPPED checks=24451 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:41.317+07:00 > SENSOR seq=163 queue=3 dropped=0
+2026-11-28T12:39:42.323+07:00 > SAFETY t_ms=490057 state=STOPPED checks=24501 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:42.659+07:00 > MQTT connect failed: -2
+2026-11-28T12:39:43.323+07:00 > SAFETY t_ms=491057 state=STOPPED checks=24551 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:44.323+07:00 > SAFETY t_ms=492057 state=STOPPED checks=24601 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:44.326+07:00 > SENSOR seq=164 queue=4 dropped=0
+2026-11-28T12:39:44.766+07:00 > MQTT connect failed: -2
+2026-11-28T12:39:45.319+07:00 > SAFETY t_ms=493057 state=STOPPED checks=24651 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:46.319+07:00 > SAFETY t_ms=494057 state=STOPPED checks=24701 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:46.873+07:00 > MQTT connect failed: -2
+2026-11-28T12:39:47.320+07:00 > SAFETY t_ms=495057 state=STOPPED checks=24751 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:47.320+07:00 > SENSOR seq=165 queue=5 dropped=0
+2026-11-28T12:39:48.323+07:00 > SAFETY t_ms=496057 state=STOPPED checks=24801 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:48.979+07:00 > MQTT connect failed: -2
+2026-11-28T12:39:49.323+07:00 > SAFETY t_ms=497057 state=STOPPED checks=24851 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:50.319+07:00 > SAFETY t_ms=498057 state=STOPPED checks=24901 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:50.319+07:00 > SENSOR seq=166 queue=6 dropped=0
+2026-11-28T12:39:51.085+07:00 > MQTT connect failed: -2
+2026-11-28T12:39:51.318+07:00 > SAFETY t_ms=499057 state=STOPPED checks=24951 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:52.322+07:00 > SAFETY t_ms=500057 state=STOPPED checks=25001 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:53.185+07:00 > MQTT connect failed: -2
+2026-11-28T12:39:53.322+07:00 > SAFETY t_ms=501057 state=STOPPED checks=25051 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:53.326+07:00 > SENSOR seq=167 queue=7 dropped=0
+2026-11-28T12:39:54.319+07:00 > SAFETY t_ms=502057 state=STOPPED checks=25101 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:55.298+07:00 > MQTT connect failed: -2
+2026-11-28T12:39:55.319+07:00 > SAFETY t_ms=503057 state=STOPPED checks=25151 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:56.322+07:00 > SAFETY t_ms=504057 state=STOPPED checks=25201 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:56.325+07:00 > SENSOR seq=168 queue=8 dropped=0
+2026-11-28T12:39:57.320+07:00 > SAFETY t_ms=505057 state=STOPPED checks=25251 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:57.398+07:00 > MQTT connect failed: -2
+2026-11-28T12:39:58.319+07:00 > SAFETY t_ms=506057 state=STOPPED checks=25301 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:59.319+07:00 > SAFETY t_ms=507057 state=STOPPED checks=25351 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:39:59.319+07:00 > SENSOR seq=169 queue=9 dropped=0
+2026-11-28T12:39:59.510+07:00 > MQTT connect failed: -2
+2026-11-28T12:40:00.323+07:00 > SAFETY t_ms=508057 state=STOPPED checks=25401 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:01.323+07:00 > SAFETY t_ms=509057 state=STOPPED checks=25451 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:01.616+07:00 > MQTT connect failed: -2
+2026-11-28T12:40:02.319+07:00 > SAFETY t_ms=510057 state=STOPPED checks=25501 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:02.326+07:00 > SENSOR seq=170 queue=10 dropped=0
+2026-11-28T12:40:03.322+07:00 > SAFETY t_ms=511057 state=STOPPED checks=25551 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:03.723+07:00 > MQTT connect failed: -2
+2026-11-28T12:40:04.322+07:00 > SAFETY t_ms=512057 state=STOPPED checks=25601 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:05.322+07:00 > SAFETY t_ms=513057 state=STOPPED checks=25651 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:05.326+07:00 > SENSOR seq=171 queue=10 dropped=1
+2026-11-28T12:40:05.829+07:00 > MQTT connect failed: -2
+2026-11-28T12:40:06.323+07:00 > SAFETY t_ms=514057 state=STOPPED checks=25701 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:07.323+07:00 > SAFETY t_ms=515057 state=STOPPED checks=25751 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:07.935+07:00 > MQTT connect failed: -2
+2026-11-28T12:40:08.323+07:00 > SAFETY t_ms=516057 state=STOPPED checks=25801 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:08.325+07:00 > SENSOR seq=172 queue=10 dropped=2
+2026-11-28T12:40:09.323+07:00 > SAFETY t_ms=517057 state=STOPPED checks=25851 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:10.040+07:00 > MQTT connect failed: -2
+2026-11-28T12:40:10.316+07:00 > SAFETY t_ms=518057 state=STOPPED checks=25901 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:11.321+07:00 > SAFETY t_ms=519057 state=STOPPED checks=25951 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:11.321+07:00 > SENSOR seq=173 queue=10 dropped=3
+2026-11-28T12:40:12.147+07:00 > MQTT connect failed: -2
+2026-11-28T12:40:12.323+07:00 > SAFETY t_ms=520057 state=STOPPED checks=26001 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:13.323+07:00 > SAFETY t_ms=521057 state=STOPPED checks=26051 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:14.252+07:00 > MQTT connect failed: -2
+2026-11-28T12:40:14.323+07:00 > SAFETY t_ms=522057 state=STOPPED checks=26101 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:14.325+07:00 > SENSOR seq=174 queue=10 dropped=4
+2026-11-28T12:40:14.465+07:00 > MQTT connected
+2026-11-28T12:40:15.322+07:00 > SAFETY t_ms=523057 state=STOPPED checks=26151 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:16.323+07:00 > SAFETY t_ms=524057 state=STOPPED checks=26201 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:17.318+07:00 > SAFETY t_ms=525057 state=STOPPED checks=26251 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:17.318+07:00 > SENSOR seq=175 queue=1 dropped=4
+2026-11-28T12:40:18.323+07:00 > SAFETY t_ms=526057 state=STOPPED checks=26301 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:19.321+07:00 > SAFETY t_ms=527057 state=STOPPED checks=26351 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:20.324+07:00 > SAFETY t_ms=528057 state=STOPPED checks=26401 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:20.324+07:00 > SENSOR seq=176 queue=1 dropped=4
+2026-11-28T12:40:21.318+07:00 > SAFETY t_ms=529057 state=STOPPED checks=26451 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:22.315+07:00 > SAFETY t_ms=530057 state=STOPPED checks=26501 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:23.317+07:00 > SAFETY t_ms=531057 state=STOPPED checks=26551 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:23.317+07:00 > SENSOR seq=177 queue=1 dropped=4
+2026-11-28T12:40:24.319+07:00 > SAFETY t_ms=532057 state=STOPPED checks=26601 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:25.323+07:00 > SAFETY t_ms=533057 state=STOPPED checks=26651 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:26.316+07:00 > SAFETY t_ms=534057 state=STOPPED checks=26701 max_gap_ms=21 late=2 reason=stop
+2026-11-28T12:40:26.316+07:00 > SENSOR seq=178 queue=1 dropped=4
