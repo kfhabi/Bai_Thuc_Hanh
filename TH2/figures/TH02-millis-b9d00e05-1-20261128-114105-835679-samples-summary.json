@@ -1,0 +1,15 @@
+{
+  "boot_id": "b9d00e05",
+  "session_id": "b9d00e05-1",
+  "mode": "millis",
+  "samples": 35,
+  "valid": 35,
+  "errors": 0,
+  "error_reasons": {},
+  "configured_period_ms": 2000,
+  "mean_interval_ms": 2000,
+  "min_interval_ms": 2000,
+  "max_interval_ms": 2000,
+  "max_absolute_period_error_ms": 0,
+  "ma5_mismatches": []
+}

@@ -1,0 +1,9 @@
+boot_id,session_id,mode,seq,t_ms,dt_ms,temp_c,rh_pct,valid,error,adc_raw,adc_percent,adc_mv,temp_ma5,rh_ma5,read_ms
+9bace046,9bace046-1,millis,1,2074,0,,,0,dht_read_failed,3439,83.98,2918,,,60
+9bace046,9bace046-1,millis,2,4074,2000,,,0,dht_read_failed,3503,85.54,2920,,,60
+9bace046,9bace046-1,millis,3,6074,2000,,,0,dht_read_failed,3503,85.54,2924,,,60
+9bace046,9bace046-1,millis,4,8074,2000,,,0,dht_read_failed,3503,85.54,2923,,,60
+9bace046,9bace046-1,millis,5,10074,2000,,,0,dht_read_failed,3501,85.49,2924,,,60
+9bace046,9bace046-1,millis,6,12074,2000,,,0,dht_read_failed,3498,85.42,2924,,,60
+9bace046,9bace046-1,millis,7,14074,2000,,,0,dht_read_failed,3492,85.27,2917,,,60
+9bace046,9bace046-1,millis,8,16074,2000,,,0,dht_read_failed,3504,85.57,2920,,,60

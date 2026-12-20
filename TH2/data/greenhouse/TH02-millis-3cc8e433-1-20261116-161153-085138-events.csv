@@ -1,0 +1,83 @@
+boot_id,session_id,mode,id,t_ms,type,detail
+3cc8e433,3cc8e433-1,millis,1,52,session,TH02 greenhouse DHT + TH03 BOOT; input=serial; i2c=off; mode=millis
+3cc8e433,3cc8e433-1,millis,2,63,boot_status,seq=0 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,3,2134,sensor_error,seq=1 dht_read_failed
+3cc8e433,3cc8e433-1,millis,4,2135,boot_status,seq=1 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,5,4134,sensor_error,seq=2 dht_read_failed
+3cc8e433,3cc8e433-1,millis,6,4135,boot_status,seq=2 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,7,6134,sensor_error,seq=3 dht_read_failed
+3cc8e433,3cc8e433-1,millis,8,6135,boot_status,seq=3 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,9,8134,sensor_error,seq=4 dht_read_failed
+3cc8e433,3cc8e433-1,millis,10,8135,boot_status,seq=4 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,11,10134,sensor_error,seq=5 dht_read_failed
+3cc8e433,3cc8e433-1,millis,12,10135,boot_status,seq=5 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,13,12134,sensor_error,seq=6 dht_read_failed
+3cc8e433,3cc8e433-1,millis,14,12135,boot_status,seq=6 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,15,14134,sensor_error,seq=7 dht_read_failed
+3cc8e433,3cc8e433-1,millis,16,14135,boot_status,seq=7 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,17,16134,sensor_error,seq=8 dht_read_failed
+3cc8e433,3cc8e433-1,millis,18,16135,boot_status,seq=8 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,19,18134,sensor_error,seq=9 dht_read_failed
+3cc8e433,3cc8e433-1,millis,20,18135,boot_status,seq=9 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,21,20134,sensor_error,seq=10 dht_read_failed
+3cc8e433,3cc8e433-1,millis,22,20135,boot_status,seq=10 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,23,22134,sensor_error,seq=11 dht_read_failed
+3cc8e433,3cc8e433-1,millis,24,22135,boot_status,seq=11 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,25,24134,sensor_error,seq=12 dht_read_failed
+3cc8e433,3cc8e433-1,millis,26,24135,boot_status,seq=12 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,27,26134,sensor_error,seq=13 dht_read_failed
+3cc8e433,3cc8e433-1,millis,28,26135,boot_status,seq=13 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,29,28134,sensor_error,seq=14 dht_read_failed
+3cc8e433,3cc8e433-1,millis,30,28135,boot_status,seq=14 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,31,30134,sensor_error,seq=15 dht_read_failed
+3cc8e433,3cc8e433-1,millis,32,30135,boot_status,seq=15 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,33,32134,sensor_error,seq=16 dht_read_failed
+3cc8e433,3cc8e433-1,millis,34,32135,boot_status,seq=16 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,35,34134,sensor_error,seq=17 dht_read_failed
+3cc8e433,3cc8e433-1,millis,36,34135,boot_status,seq=17 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,37,36134,sensor_error,seq=18 dht_read_failed
+3cc8e433,3cc8e433-1,millis,38,36135,boot_status,seq=18 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,39,38134,sensor_error,seq=19 dht_read_failed
+3cc8e433,3cc8e433-1,millis,40,38135,boot_status,seq=19 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,41,40134,sensor_error,seq=20 dht_read_failed
+3cc8e433,3cc8e433-1,millis,42,40135,boot_status,seq=20 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,43,42134,sensor_error,seq=21 dht_read_failed
+3cc8e433,3cc8e433-1,millis,44,42135,boot_status,seq=21 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,45,44134,sensor_error,seq=22 dht_read_failed
+3cc8e433,3cc8e433-1,millis,46,44135,boot_status,seq=22 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,47,46134,sensor_error,seq=23 dht_read_failed
+3cc8e433,3cc8e433-1,millis,48,46135,boot_status,seq=23 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,49,48134,sensor_error,seq=24 dht_read_failed
+3cc8e433,3cc8e433-1,millis,50,48135,boot_status,seq=24 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,51,50134,sensor_error,seq=25 dht_read_failed
+3cc8e433,3cc8e433-1,millis,52,50135,boot_status,seq=25 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,53,52134,sensor_error,seq=26 dht_read_failed
+3cc8e433,3cc8e433-1,millis,54,52135,boot_status,seq=26 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,55,54134,sensor_error,seq=27 dht_read_failed
+3cc8e433,3cc8e433-1,millis,56,54135,boot_status,seq=27 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,57,56134,sensor_error,seq=28 dht_read_failed
+3cc8e433,3cc8e433-1,millis,58,56135,boot_status,seq=28 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,59,58134,sensor_error,seq=29 dht_read_failed
+3cc8e433,3cc8e433-1,millis,60,58135,boot_status,seq=29 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,61,60134,sensor_error,seq=30 dht_read_failed
+3cc8e433,3cc8e433-1,millis,62,60135,boot_status,seq=30 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,63,62134,sensor_error,seq=31 dht_read_failed
+3cc8e433,3cc8e433-1,millis,64,62135,boot_status,seq=31 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,65,64134,sensor_error,seq=32 dht_read_failed
+3cc8e433,3cc8e433-1,millis,66,64135,boot_status,seq=32 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,67,66134,sensor_error,seq=33 dht_read_failed
+3cc8e433,3cc8e433-1,millis,68,66135,boot_status,seq=33 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,69,68134,sensor_error,seq=34 dht_read_failed
+3cc8e433,3cc8e433-1,millis,70,68135,boot_status,seq=34 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,71,70134,sensor_error,seq=35 dht_read_failed
+3cc8e433,3cc8e433-1,millis,72,70135,boot_status,seq=35 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,73,72134,sensor_error,seq=36 dht_read_failed
+3cc8e433,3cc8e433-1,millis,74,72135,boot_status,seq=36 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,75,74134,sensor_error,seq=37 dht_read_failed
+3cc8e433,3cc8e433-1,millis,76,74135,boot_status,seq=37 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,77,76134,sensor_error,seq=38 dht_read_failed
+3cc8e433,3cc8e433-1,millis,78,76135,boot_status,seq=38 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,79,78134,sensor_error,seq=39 dht_read_failed
+3cc8e433,3cc8e433-1,millis,80,78135,boot_status,seq=39 valid=0 boot_falling_edges=0 boot_debounced_presses=0
+3cc8e433,3cc8e433-1,millis,81,80134,sensor_error,seq=40 dht_read_failed
+3cc8e433,3cc8e433-1,millis,82,80135,boot_status,seq=40 valid=0 boot_falling_edges=0 boot_debounced_presses=0

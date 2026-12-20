@@ -1,0 +1,15 @@
+{
+  "boot_id": "1d5e3c90",
+  "session_id": "1d5e3c90-1",
+  "mode": "delay",
+  "samples": 35,
+  "valid": 35,
+  "errors": 0,
+  "error_reasons": {},
+  "configured_period_ms": 2000,
+  "mean_interval_ms": 2020.9411764705883,
+  "min_interval_ms": 2020,
+  "max_interval_ms": 2021,
+  "max_absolute_period_error_ms": 21,
+  "ma5_mismatches": []
+}
