@@ -50,6 +50,7 @@ Payload dưới đây lấy từ bản tin cuối trong `log_10min.txt`, đượ
 | Trường | Kiểu JSON | Ý nghĩa |
 | --- | --- | --- |
 | `device_id` | string | Mã thiết bị, hiện là `node01`. |
+| `boot_id` | string | Định danh ngẫu nhiên 16 ký tự hex của phiên khởi động hiện tại (dùng kết hợp với `seq` để chống trùng ở Bài 5–10). |
 | `temp_unit` | string | Đơn vị nhiệt độ: `C`, tương ứng độ C. |
 | `hum_unit` | string | Đơn vị độ ẩm tương đối: `%`. |
 | `uptime_unit` | string | Đơn vị của `uptime`: `s`, tương ứng giây. |
