@@ -1,4 +1,4 @@
-"""Máy chủ trung tâm TH10: tích hợp Dashboard 3D, điều khiển có ACK (TH6), luật (TH7), RBAC/HTTPS (TH8) và sao lưu SQLite (TH9)."""
+"""Máy chủ trung tâm TH10: tích hợp Dashboard web, điều khiển có ACK (TH6), luật (TH7), RBAC/HTTPS (TH8) và sao lưu SQLite (TH9)."""
 
 import argparse
 from contextlib import closing
@@ -31,7 +31,6 @@ STATIC_FILES = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/login.html": ("login.html", "text/html; charset=utf-8"),
     "/dashboard.js": ("dashboard.js", "text/javascript; charset=utf-8"),
-    "/twin3d.js": ("twin3d.js", "text/javascript; charset=utf-8"),
 }
 ALLOWED_DEVICES = ("node01", "node02")
 

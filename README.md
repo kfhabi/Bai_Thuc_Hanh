@@ -16,7 +16,7 @@ Danh sách các bài thực hành hiện có:
 | [TH7](TH7/) | Tự động hóa theo luật Hysteresis, phối hợp lệnh tự động và thủ công | [README TH7](TH7/README.md) |
 | [TH8](TH8/) | Phân quyền RBAC, MQTT ACL, TLS và nhật ký kiểm toán | [README TH8](TH8/README.md) |
 | [TH9](TH9/) | Đệm và gửi bù khi mất mạng, LWT, Deep Sleep, sao lưu và khôi phục SQLite | [README TH9](TH9/README.md) |
-| [TH10](TH10/) | Tích hợp hệ thống Nhà kính IoT end-to-end, Dashboard 3D và kiểm thử tích hợp | [README TH10](TH10/README.md) |
+| [TH10](TH10/) | Tích hợp hệ thống Nhà kính IoT end-to-end, Dashboard web và kiểm thử tích hợp | [README TH10](TH10/README.md) |
 
 ## Hồ sơ cuối kỳ
 

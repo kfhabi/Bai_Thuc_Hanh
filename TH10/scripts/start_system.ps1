@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Khoi chay tron bo he thong tich hop TH10 (Mosquitto TLS/ACL + Ingest da node + Hub HTTPS/RBAC + Dashboard 3D).
+    Khoi chay tron bo he thong tich hop TH10 (Mosquitto TLS/ACL + Ingest da node + Hub HTTPS/RBAC + Dashboard web).
 .EXAMPLE
     .\TH10\scripts\start_system.ps1 -BrokerHost greenhouse.local
 .EXAMPLE
@@ -89,7 +89,7 @@ $ingestProc = Start-Process -FilePath $PythonExe -ArgumentList @(
 
 Start-Sleep -Seconds 1
 
-Write-Host "[3/3] Khoi dong May chu tich hop TH10 + Dashboard 3D..." -ForegroundColor Green
+Write-Host "[3/3] Khoi dong May chu tich hop TH10 + Dashboard web..." -ForegroundColor Green
 $hubArgs = @(
     (Join-Path $Th10Dir "services\hub_server.py"),
     "--bind", $Bind,

@@ -28,7 +28,7 @@ pio run -d TH10/firmware -e node01_tls -t upload --upload-port COM3
 
 ---
 
-## Bước 2 — Khởi chạy trọn bộ Broker TLS + Bộ thu SQLite + Dashboard 3D bằng 1 lệnh
+## Bước 2 — Khởi chạy trọn bộ Broker TLS + Bộ thu SQLite + Dashboard web bằng 1 lệnh
 
 Mở PowerShell tại thư mục gốc repo `Code_thuc_hanh`, dừng broker bài cũ nếu đang chiếm cổng 8883, rồi chạy:
 

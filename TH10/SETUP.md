@@ -57,7 +57,7 @@ Script tự động:
 1. Yêu cầu nhập ẩn mật khẩu `ingest-service`, `control-service` và 2 Bearer token (`operator`, `admin` tối thiểu 24 ký tự) nếu chưa đặt trong biến môi trường.
 2. Khởi chạy container Mosquitto TLS + ACL ở cổng `8883` (`TZ=Asia/Ho_Chi_Minh`).
 3. Khởi chạy bộ thu đa node `TH5/ingest_service.py` (`--topic "sv23110186/+/telemetry"`) ghi vào SQLite WAL `TH10/data/greenhouse.db`.
-4. Khởi chạy máy chủ trung tâm `TH10/services/hub_server.py` phục vụ Dashboard 3D tại `https://127.0.0.1:8443/` (hoặc thêm `-InsecureHttp -HubPort 8060` nếu muốn mở nhanh `http://127.0.0.1:8060/` trên trình duyệt cục bộ không cảnh báo chứng chỉ tự ký, trong khi MQTT vẫn mã hóa TLS `8883`).
+4. Khởi chạy máy chủ trung tâm `TH10/services/hub_server.py` phục vụ Dashboard web tại `https://127.0.0.1:8443/` (hoặc thêm `-InsecureHttp -HubPort 8060` nếu muốn mở nhanh `http://127.0.0.1:8060/` trên trình duyệt cục bộ không cảnh báo chứng chỉ tự ký, trong khi MQTT vẫn mã hóa TLS `8883`).
 
 ## 5. Kiểm tra tự động tầng phần mềm
 

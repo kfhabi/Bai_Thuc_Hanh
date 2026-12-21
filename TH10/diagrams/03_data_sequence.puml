@@ -41,6 +41,6 @@ loop Mỗi 2 giây (Bearer token hợp lệ)
   HUB --> UI : JSON telemetry (fresh <= 30 s, stale > 30 s)
   UI -> HUB : GET /api/state
   HUB --> UI : Trạng thái node và mode
-  UI -> UI : Cập nhật số đo, 3D Twin và cảnh báo
+  UI -> UI : Cập nhật số đo, biểu đồ và cảnh báo
 end
 @enduml

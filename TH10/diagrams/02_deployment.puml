@@ -42,7 +42,7 @@ node "Máy chủ TH10 — PC / Raspberry Pi" as HOST {
 }
 
 node "Thiết bị người dùng" as CLIENT {
-  component "Trình duyệt: Dashboard TH10\nBiểu đồ, bản sao 3D, điều khiển, lịch tưới" as UI
+  component "Trình duyệt: Dashboard TH10\nBiểu đồ, trạng thái, điều khiển, lịch tưới" as UI
 }
 
 N1 --> HOST : MQTT TLS 8883

@@ -17,7 +17,7 @@
 
 ## 2. Giới hạn đã biết & Mối đe dọa còn tồn tại
 
-1. **Chưa có cảm biến phản hồi cơ học / dòng tải vật lý:** Bản tin `ACK` từ `node01` xác nhận kết quả xử lý điều khiển tại vi điều khiển, chưa đo trực tiếp cường độ sáng hay lưu lượng dòng chảy vật lý ở bơm (`GPIO17/15`). Thanh mực nước trên Bản sao số 3D được gắn nhãn `MÔ PHỎNG` và không tham gia luật điều khiển.
+1. **Chưa có cảm biến phản hồi cơ học / dòng tải vật lý:** Bản tin `ACK` từ `node01` xác nhận kết quả xử lý điều khiển tại vi điều khiển, chưa đo trực tiếp cường độ sáng hay lưu lượng dòng chảy vật lý ở bơm (`GPIO17/15`).
 2. **Phụ thuộc đồng bộ NTP khi dùng chứng chỉ TLS nội bộ:** ESP32 cần truy cập máy chủ NTP (`time.google.com` / `time.cloudflare.com`) lúc khởi động để có giờ thực kiểm hạn chứng chỉ `ca.crt`/`server.crt`; nếu mạng nội bộ chặn hoàn toàn UDP `123` ra Internet và chưa dựng NTP nội bộ, node sẽ dừng chờ giờ an toàn thay vì bỏ kiểm chứng chỉ.
 3. **Bộ đệm RAM của `node02` hữu hạn (`64` mẫu $\approx 192\,\text{giây}$) và khả biến:** Khi đứt mạng vượt quá `192 giây`, các mẫu mới sẽ bị bỏ theo chính sách giữ FIFO đầu sự cố; nếu mất nguồn cứng trong lúc đang offline, dữ liệu nằm trên RAM sẽ mất.
 4. **Quy mô ghi đồng thời của SQLite WAL:** Bộ thu `TH5/ingest_service.py` ghi telemetry, Hub đọc số đo và ghi các bảng lịch tưới/trạng thái điều khiển. Độ trễ ghi trung bình `~5.8 ms` là kết quả phép thử TH5 trước đó; chưa có số đo tải tương ứng trên Pi. Nếu mở rộng nhiều node cần kiểm thử lại khả năng ghi đồng thời và xem xét hệ quản trị CSDL phù hợp.

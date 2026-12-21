@@ -109,7 +109,7 @@ def run_verification():
 
         try:
             # 3. Kiểm static Dashboard UI
-            for asset in ("/", "/login.html", "/dashboard.js", "/twin3d.js"):
+            for asset in ("/", "/login.html", "/dashboard.js"):
                 with urlopen(base + asset, timeout=5) as resp:
                     assert resp.status == 200, f"Asset {asset} failed"
 
