@@ -1,0 +1,68 @@
+{
+  "extension": "cross_platform_greenhouse_applications",
+  "passed": true,
+  "tested_at": "2026-12-21T17:44:33+07:00",
+  "environments_verified": [
+    "desktop-tkinter (Python Native Tkinter GUI on Windows/Linux with TLS 1.2 ca.crt pinning)",
+    "mobile-pwa (Installable Mobile Field PWA with Service Worker & responsive touch controls)",
+    "web-dashboard (Desktop Browser Control Center)"
+  ],
+  "checks_passed": [
+    "tls12_ca_verification_and_untrusted_rejection",
+    "pwa_manifest_service_worker_and_mobile_assets_200",
+    "rbac_401_403_200_parity_across_desktop_and_mobile",
+    "fresh_stale_and_null_sensor_consistency_across_platforms",
+    "cross_platform_cmd_id_pending_to_confirmed_sync",
+    "cross_platform_auto_mode_conflict_409_and_emergency_stop",
+    "ack_timeout_expired_state_parity",
+    "desktop_tkinter_widget_canvas_and_csv_smoke_test",
+    "online_sqlite_backup_sha256_from_desktop",
+    "audit_log_platform_attribution"
+  ],
+  "metrics": {
+    "desktop_admin_rtt_ms": {
+      "count": 8,
+      "avg_ms": 40.41,
+      "min_ms": 11.25,
+      "max_ms": 87.85,
+      "p95_ms": 87.85
+    },
+    "desktop_operator_rtt_ms": {
+      "count": 9,
+      "avg_ms": 26.61,
+      "min_ms": 12.41,
+      "max_ms": 54.4,
+      "p95_ms": 54.4
+    },
+    "mobile_pwa_rtt_ms": {
+      "count": 15,
+      "avg_ms": 25.19,
+      "min_ms": 10.63,
+      "max_ms": 39.09,
+      "p95_ms": 38.23
+    },
+    "cross_platform_cmd_ack_sync_ms": 83.37,
+    "audit_entries_by_platform": {
+      "desktop-tkinter": 25,
+      "mobile-pwa": 16,
+      "web-dashboard": 1
+    }
+  },
+  "tkinter_smoke_test": {
+    "gui_initialized": true,
+    "role_badge": "QUẢN TRỊ (ADMIN)",
+    "temp_display": "29.1 °C",
+    "hum_display": "61.8 %",
+    "pump_display": "ĐÃ DỪNG",
+    "chart_items_drawn": 12,
+    "command_rows": 4,
+    "csv_rows_exported": 4,
+    "latency": {
+      "count": 8,
+      "avg_ms": 28.38,
+      "min_ms": 11.8,
+      "max_ms": 40.79,
+      "p95_ms": 40.79
+    }
+  }
+}

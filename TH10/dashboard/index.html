@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#13261e">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <title>Trung tâm Giám sát &amp; Điều khiển Nhà kính</title>
   <style>
     :root {
@@ -61,12 +63,9 @@
     [hidden] { display: none !important; }
 
     body {
-      margin: 0 auto;
+      margin: 0;
       min-height: 100vh;
-      max-width: 1540px;
-      padding: .85rem 1.15rem 1.25rem;
-      background-color: var(--bg-canvas);
-      background-image: linear-gradient(180deg, rgba(22, 101, 74, .06) 0%, rgba(22, 101, 74, 0) 240px);
+      background: var(--bg-canvas);
       color: var(--ink);
       -webkit-font-smoothing: antialiased;
     }
@@ -88,169 +87,57 @@
       white-space: nowrap;
     }
 
-    /* Unified Top Header + Auth Bar */
-    .topbar {
-      margin-bottom: .9rem;
-      padding: .88rem 1.15rem;
-      background:
-        radial-gradient(circle at 94% 0%, rgba(64, 188, 138, .18), transparent 40%),
-        linear-gradient(135deg, #11241c 0%, #173126 100%);
-      border: 1px solid var(--border-masthead);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-masthead);
-      color: var(--ink-on-dark);
+    /* Website navigation and workspace */
+    .app-shell { display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: 100vh; }
+    .app-nav {
+      position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column;
+      padding: 1.4rem .9rem 1rem; background: #15372b; color: #d9eae2;
+      border-right: 1px solid #183f31;
     }
-    .topbar-upper {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: .75rem 1rem;
-      padding-bottom: .75rem;
-      border-bottom: 1px solid rgba(171, 194, 184, .16);
-    }
-    .brand { display: flex; align-items: center; gap: .8rem; min-width: 0; }
-    .brand-icon {
-      display: grid;
-      place-items: center;
-      flex: none;
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
-      background: linear-gradient(145deg, #27916c, #145941);
-      border: 1px solid rgba(154, 240, 206, .32);
-      color: #f4fbf8;
-      font-size: 1.15rem;
-    }
-    .brand h1 {
-      margin: 0;
-      font-family: var(--font-display);
-      font-size: 1.08rem;
-      font-weight: 750;
-      letter-spacing: -.01em;
-      color: var(--ink-on-dark);
-    }
-    .brand p {
-      margin: .18rem 0 0;
-      font-size: .76rem;
-      color: var(--ink-on-dark-sub);
-    }
-    .brand p strong, .brand p time {
-      color: #e6f2ec;
-      font-family: var(--font-mono);
-      font-weight: 600;
-    }
-
-    .conn-bar, .inline-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
-
-    /* Top Auth & Station Row */
-    .auth-bar {
-      display: grid;
-      grid-template-columns: minmax(280px, 1.15fr) minmax(0, 1fr);
-      gap: .75rem 1.1rem;
-      align-items: center;
-      padding-top: .75rem;
-    }
-    .auth-form {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: .5rem;
-    }
-    .auth-label {
-      margin: 0;
-      font-size: .75rem;
-      font-weight: 700;
-      color: #cde3d9;
-      white-space: nowrap;
-    }
-    .auth-input-wrap {
-      display: flex;
-      flex: 1 1 230px;
-      gap: .45rem;
-      min-width: 0;
-    }
-    .auth-input-wrap input {
-      flex: 1 1 auto;
-      min-width: 0;
-      min-height: 35px;
-      padding: .36rem .68rem;
-      background: rgba(255, 255, 255, .95);
-      border: 1px solid rgba(195, 211, 204, .4);
-      border-radius: var(--radius-sm);
-      color: var(--ink);
-      font-family: var(--font-mono);
-      font-size: .79rem;
-    }
-    .auth-input-wrap .btn-auth {
-      min-height: 35px;
-      padding: .36rem .88rem;
-      background: linear-gradient(180deg, #27966f 0%, #1b7757 100%);
-      border: 1px solid rgba(154, 240, 206, .38);
-      color: #ffffff;
-      font-size: .79rem;
-      font-weight: 700;
-      border-radius: var(--radius-sm);
-      white-space: nowrap;
-    }
-    .auth-input-wrap .btn-auth:hover:not(:disabled) {
-      background: linear-gradient(180deg, #2ca67b 0%, #1f8562 100%);
-    }
-    .auth-station {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      align-items: center;
-      gap: .45rem;
-    }
-    .device-picker {
-      display: inline-flex;
-      align-items: center;
-      gap: .4rem;
-      font-size: .75rem;
-      font-weight: 650;
-      color: #cde3d9;
-    }
-    .device-picker select {
-      min-height: 33px;
-      padding: .24rem .55rem;
-      background: rgba(255, 255, 255, .1);
-      border: 1px solid rgba(195, 211, 204, .28);
-      border-radius: var(--radius-sm);
-      color: #f3f8f5;
-      font-size: .76rem;
-      font-weight: 600;
-    }
-    .device-picker select option { color: var(--ink); background: #ffffff; }
-    .top-chip {
-      display: inline-flex;
-      align-items: center;
-      padding: .24rem .56rem;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, .08);
-      border: 1px solid rgba(195, 211, 204, .2);
-      color: #d6e7df;
-      font-family: var(--font-mono);
-      font-size: .71rem;
-      white-space: nowrap;
-    }
-    .auth-banner {
-      margin-top: .58rem;
-      padding: .42rem .7rem;
-      border-radius: var(--radius-sm);
-      background: rgba(255, 255, 255, .06);
-      border: 1px solid rgba(195, 211, 204, .16);
-      font-size: .76rem;
-      color: #d4e6de;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: .4rem .8rem;
-    }
-    .auth-banner[data-tone="ok"] { background: rgba(34, 152, 107, .18); border-color: rgba(130, 235, 185, .32); color: #bdf5da; }
-    .auth-banner[data-tone="warn"] { background: rgba(217, 146, 31, .2); border-color: rgba(248, 207, 125, .34); color: #fbe0a6; }
-    .auth-banner[data-tone="bad"] { background: rgba(214, 56, 86, .24); border-color: rgba(253, 164, 180, .38); color: #fec2cd; }
+    .nav-brand { display: flex; gap: .65rem; align-items: center; margin: 0 .45rem 2.3rem; color: #f5fbf8; text-decoration: none; }
+    .nav-brand img { flex: none; border-radius: 11px; }
+    .nav-brand strong { display: block; font-size: 1.05rem; font-weight: 750; white-space: nowrap; }
+    .nav-brand span { display: block; margin-top: .25rem; font-size: .72rem; color: #b3d0c0; white-space: nowrap; }
+    .nav-menu { display: grid; gap: .22rem; }
+    .nav-link { display: flex; align-items: center; gap: .72rem; padding: .73rem .8rem; border-radius: 8px; color: #cfe2d8; text-decoration: none; font-size: .89rem; font-weight: 600; white-space: nowrap; }
+    .nav-link span { font-size: 1.08rem; width: 1.25rem; text-align: center; color: #a3c7b5; }
+    .nav-link:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .nav-link[aria-current="page"] { background: #eaf4ed; color: #174a35; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+    .nav-link[aria-current="page"] span { color: #16744e; }
+    .nav-divider { margin: 1.15rem .8rem .25rem; font-size: .66rem; font-weight: 750; letter-spacing: .09em; color: #a8c9b8; }
+    .app-main { width: 100%; min-width: 0; background: #f3f6f3; }
+    .topbar { padding: 1.5rem 2rem 0; background: #fff; border-bottom: 1px solid var(--border); }
+    .topbar-upper { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
+    .heading-group h1 { margin: 0; font-family: var(--font-display); font-size: clamp(1.35rem, 2vw, 1.8rem); line-height: 1.25; font-weight: 750; letter-spacing: -.025em; }
+    .heading-group p { margin: .35rem 0 0; color: var(--ink-muted); font-size: .82rem; }
+    .heading-group strong { color: var(--ink); }
+    .profile { display: flex; align-items: center; gap: .65rem; padding-left: .75rem; }
+    .profile-avatar { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #e2eee6; color: #1b573c; font-size: .9rem; font-weight: 750; }
+    .profile-detail { display: grid; gap: .08rem; min-width: 0; }
+    .profile-detail strong { font-size: .87rem; overflow-wrap: anywhere; }
+    .profile-role { color: var(--ink-muted); font-size: .72rem; white-space: nowrap; }
+    .profile-role[data-tone="ok"] { color: var(--brand); }
+    .logout-btn { margin-left: .22rem; white-space: nowrap; }
+    .workspace-bar { display: flex; align-items: center; justify-content: space-between; gap: .7rem 1rem; flex-wrap: wrap; padding: 1.1rem 0 .75rem; }
+    .device-picker { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .8rem; font-weight: 650; color: var(--ink-sub); }
+    .device-picker select { min-height: 34px; padding: .35rem .65rem; border: 1px solid var(--border-strong); border-radius: 7px; background: #fff; color: var(--ink); font-size: .82rem; }
+    .conn-bar, .inline-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+    .auth-banner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .45rem 1rem; padding: .72rem .9rem; margin-bottom: 1rem; background: var(--bg-well); border: 1px solid var(--border); border-radius: 9px; color: var(--ink-sub); font-size: .76rem; }
+    .auth-banner strong { display: block; font-size: .8rem; }
+    .auth-banner #live-sub { display: block; margin-top: .12rem; }
+    .auth-banner[data-tone="ok"] { background: #eef8f1; border-color: #c6e3ce; color: #275b3c; }
+    .auth-banner[data-tone="warn"] { background: #fff7e5; border-color: #e8d4aa; color: #805117; }
+    .auth-banner[data-tone="bad"] { background: #fff0f0; border-color: #edc5c9; color: #9c2637; }
+    .sample-details { display: flex; align-items: center; flex-wrap: wrap; gap: .36rem; }
+    .top-chip { padding: .22rem .45rem; background: rgba(255,255,255,.65); border-radius: 5px; color: inherit; font-size: .68rem; font-weight: 600; white-space: nowrap; }
+    #session-retry { color: inherit; font-weight: 700; }
+    #workspace { max-width: 1720px; margin: 0 auto; padding: 1.4rem 2rem 2rem; }
+    #workspace > [data-view] + [data-view] { margin-top: 1rem; }
+    #workspace > [data-view]:first-of-type { margin-top: 0; }
+    #workspace > [data-view][hidden] + [data-view] { margin-top: 0; }
+    .overview-system { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin: 1rem 0; }
+    .overview-mode { display: block; margin-top: .35rem; font-size: 1.05rem; color: var(--brand); }
+    .overview-system .inline-actions a { text-decoration: none; }
 
     /* Badges */
     .badge {
@@ -277,11 +164,6 @@
     .badge[data-tone="ok"] { color: #11543d; background: #e1f3eb; border-color: #a1d6bf; }
     .badge[data-tone="warn"] { color: #834f06; background: #fcf1d8; border-color: #e7c985; }
     .badge[data-tone="bad"] { color: #9c1b33; background: #fbe8ec; border-color: #e7b0bc; }
-
-    .topbar .badge { color: #c7d8d0; background: rgba(255, 255, 255, .08); border-color: rgba(195, 211, 204, .22); }
-    .topbar .badge[data-tone="ok"] { color: #86edb9; background: rgba(34, 152, 107, .22); border-color: rgba(130, 235, 185, .38); }
-    .topbar .badge[data-tone="warn"] { color: #f8cf7d; background: rgba(217, 146, 31, .22); border-color: rgba(248, 207, 125, .38); }
-    .topbar .badge[data-tone="bad"] { color: #fda4b4; background: rgba(214, 56, 86, .26); border-color: rgba(253, 164, 180, .4); }
 
     .tag-pill {
       display: inline-flex;
@@ -365,22 +247,20 @@
     .node-value[data-state="RUNNING"] { color: var(--accent-ok); }
     .node-value[data-state="FAULT"] { color: var(--accent-bad); }
 
-    /* Full-width Trend + Balanced 2-Column Operations/Journal Grid */
-    .trend-full {
-      margin-bottom: .9rem;
-    }
-    .bottom-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
-      gap: .9rem;
-      align-items: stretch;
-    }
-    .left-col, .right-col {
-      display: flex;
-      flex-direction: column;
-      gap: .9rem;
-      min-width: 0;
-    }
+    /* Content layout */
+    .page-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: 1rem; align-items: start; }
+    .card-title { font-size: 1.02rem; font-weight: 720; color: var(--ink); text-transform: none; letter-spacing: -.012em; }
+    .card-header p { color: var(--ink-muted); font-size: .84rem; margin-top: .3rem; }
+    .kpi-grid .card-title { font-size: .76rem; letter-spacing: .015em; font-weight: 650; color: var(--ink-sub); }
+    .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: .8rem; margin-bottom: 0; }
+    .kpi-grid .card { min-height: 132px; padding: 1rem; border-top-width: 1px; border-left: 3px solid var(--kpi-accent); }
+    .kpi-grid .card.temperature { --kpi-accent: var(--accent-temp); }
+    .kpi-grid .card.humidity { --kpi-accent: var(--accent-hum); }
+    .kpi-grid .card.rain { --kpi-accent: #1d9a72; }
+    .kpi-grid .card.node { --kpi-accent: #6d7f76; }
+    .kpi-grid .card.node:has(.node-value[data-state="RUNNING"]) { --kpi-accent: var(--accent-ok); }
+    .kpi-grid .card.node:has(.node-value[data-state="FAULT"]) { --kpi-accent: var(--accent-bad); }
+    .kpi-grid .card.signal { --kpi-accent: var(--accent-warn); }
 
     /* Buttons & Segmented */
     .btn, .segmented button {
@@ -433,11 +313,18 @@
       box-shadow: 0 1px 2px rgba(18, 38, 30, .08);
     }
 
-    /* Trend Chart — Wide & Tall */
+    /* Environmental trends */
     figure { margin: 0; }
+    .trend-charts {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: .9rem;
+    }
+    .trend-chart { min-width: 0; }
+    .trend-chart figcaption { margin-bottom: .5rem; font-size: .82rem; color: var(--ink-sub); }
     .chart {
       position: relative;
-      height: 320px;
+      height: 220px;
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       background: var(--chart-surface);
@@ -471,36 +358,10 @@
       font-size: .75rem;
       color: var(--ink-sub);
     }
-    .legend-group { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem; }
     .series { display: inline-flex; align-items: center; gap: .38rem; font-weight: 600; }
     .series::before { content: ""; width: .85rem; height: 3px; border-radius: 99px; background: var(--series); }
     .temperature-key { --series: var(--accent-temp); }
     .humidity-key { --series: var(--accent-hum); }
-    .alert-key { --series: var(--accent-bad); color: var(--accent-bad); }
-    .alert-key::before { width: 8px; height: 8px; }
-    .aiot {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: .55rem 1rem;
-      margin-bottom: .7rem;
-      padding: .65rem .8rem;
-      background: var(--bg-well);
-      border-radius: var(--radius-md);
-      color: var(--ink-sub);
-      font-size: .8rem;
-      font-variant-numeric: tabular-nums;
-    }
-    .aiot strong { color: var(--ink); }
-    #aiot-detail { flex: 1 1 18rem; }
-    #aiot-demo-result {
-      flex-basis: 100%;
-      padding: .6rem .75rem;
-      background: #fff5df;
-      color: #754700;
-      border-left: 3px solid var(--accent-warn);
-      line-height: 1.65;
-    }
     .chart-meta { font-family: var(--font-mono); font-size: .71rem; color: var(--ink-muted); }
 
     /* Dedicated Device Control Card */
@@ -700,6 +561,8 @@
     #apply-thresholds { margin-left: .25rem; }
     .mode-feedback { margin: .42rem 0 0; color: var(--accent-bad); font-size: .74rem; font-weight: 600; }
 
+    #schedule-card { border-top: 3px solid var(--brand); }
+    #schedule-card .setting-sub a { color: var(--brand); }
     .schedule-form { margin-bottom: .6rem; }
     .schedule-table { min-height: 0; max-height: 185px; }
     .schedule-history { max-height: 245px; }
@@ -896,70 +759,158 @@
     }
     .copy-status { margin: .35rem 0 0; color: var(--brand); font-size: .73rem; font-weight: 600; }
 
-    @media (max-width: 1180px) {
-      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    /* Account management */
+    .accounts-page { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 1rem; align-items: start; }
+    .accounts-page:has(.account-editor[hidden]) { grid-template-columns: minmax(0, 1fr); }
+    .account-table { min-height: 0; max-height: 450px; }
+    .account-table td { vertical-align: middle; }
+    .account-actions { display: flex; gap: .35rem; justify-content: flex-end; }
+    .account-editor form { display: grid; gap: .45rem; }
+    .account-editor label, .account-form-label { font-size: .82rem; font-weight: 650; color: var(--ink); margin-top: .35rem; }
+    .account-editor input:not([type="checkbox"]) { min-height: 40px; width: 100%; color: var(--ink); padding: .5rem .65rem; border: 1px solid var(--border-strong); border-radius: 7px; background: #fff; }
+    .account-editor small { color: var(--ink-muted); font-size: .75rem; }
+    .account-role { margin: 0; color: var(--ink-sub); font-size: .87rem; }
+    .account-check { display: flex; align-items: center; gap: .35rem; }
+    .account-check input { accent-color: var(--brand); }
+    .account-form-actions { margin-top: .6rem; }
+    .account-feedback { margin: .2rem 0 .65rem; padding: .5rem .65rem; background: #f4f6f4; border-radius: 7px; font-size: .82rem; color: var(--ink-sub); }
+    .account-feedback[data-tone="ok"] { color: #11543d; background: #e6f5ee; }
+    .account-feedback[data-tone="bad"] { color: #991b32; background: #fcebef; }
+    .account-table td:first-child { font-weight: 650; }
+    .account-table td:last-child, .account-table th:last-child { text-align: right; }
+    .trend-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .chart { height: 258px; }
+    .schedule-table { max-height: 300px; }
+    .schedule-history { max-height: 340px; }
+    .setting-head .setting-title, .group-label { font-size: .85rem; }
+    .setting-sub { font-size: .79rem; }
+    .automation-card { max-width: 860px; }
+    .automation-card .setting-block { padding: 1rem 0; }
+    .automation-card .mode-seg { max-width: 440px; }
+    .automation-card .threshold-inline { max-width: 540px; }
+    .app-toast {
+      position: fixed;
+      z-index: 1000;
+      top: 1rem;
+      right: 1rem;
+      width: min(32rem, calc(100vw - 2rem));
+      padding: .8rem 1rem;
+      border: 1px solid #b9dfcd;
+      border-radius: 12px;
+      background: #e6f6ee;
+      color: #10523b;
+      box-shadow: 0 12px 32px rgb(15 34 25 / 18%);
+      font-size: .9rem;
+      line-height: 1.4;
     }
-    @media (max-width: 1080px) {
-      .bottom-grid { grid-template-columns: minmax(0, 1fr); }
-      .auth-bar { grid-template-columns: minmax(0, 1fr); }
-      .auth-station { justify-content: flex-start; }
+    .app-toast[data-tone="error"] { border-color: #f0c4cb; background: #fde9ed; color: #961a30; }
+    .app-toast[data-tone="info"] { border-color: #bfdaef; background: #e8f3fc; color: #174b70; }
+    .app-toast[hidden] { display: none; }
+
+    @media (max-width: 1090px) {
+      .app-shell { grid-template-columns: 194px minmax(0, 1fr); }
+      .app-nav { padding-inline: .65rem; }
+      .nav-brand { margin-inline: .2rem; }
+      .nav-brand img { width: 35px; height: 35px; }
+      .nav-brand span { font-size: .66rem; }
+      .nav-link { gap: .5rem; padding-inline: .58rem; font-size: .84rem; }
+      #workspace { padding-inline: 1.2rem; }
+      .topbar { padding-inline: 1.2rem; }
+      .page-grid, .accounts-page { grid-template-columns: minmax(0, 1fr); }
+      .trend-charts { grid-template-columns: minmax(0, 1fr); }
     }
-    @media (max-width: 860px) {
+    @media (max-width: 760px) {
+      .app-shell { display: block; }
+      .app-nav { position: relative; height: auto; padding: .7rem .8rem; }
+      .nav-brand { margin: 0 0 .7rem .25rem; }
+      .nav-menu { display: flex; flex-wrap: wrap; gap: .3rem; }
+      .nav-link { flex: none; padding: .45rem .6rem; font-size: .78rem; }
+      .nav-link span { width: .95rem; font-size: .9rem; }
+      .nav-divider { display: none; }
+      .nav-bottom { margin-top: .45rem; padding-top: .35rem; }
+      .topbar { padding: 1rem .9rem 0; }
+      #workspace { padding: 1rem .9rem 1.5rem; }
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .topbar-upper { flex-wrap: wrap; align-items: center; }
+      .profile { padding-left: 0; }
     }
-    @media (max-width: 540px) {
-      body { padding: .65rem; }
-      .btn-grid-3 { grid-template-columns: 1fr; }
-      .topic-mini { grid-template-columns: 1fr; }
+    @media (max-width: 420px) {
+      .btn-grid-3, .topic-mini, .threshold-inline { grid-template-columns: minmax(0, 1fr); }
       .schedule-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .schedule-form button { grid-column: 1 / -1; }
+      .kpi-grid .card { padding: .65rem; min-height: 112px; }
+      .kpi-value { font-size: 1.45rem; }
+      .kpi-grid .card-title { font-size: .7rem; }
     }
   </style>
+  <script>
+    const mobileDevice = window.matchMedia('(max-width: 760px)').matches ||
+      (window.innerWidth < 1200 &&
+        ((navigator.userAgentData && navigator.userAgentData.mobile === true) ||
+          /Android|iPhone|iPod|Mobile/i.test(navigator.userAgent)));
+    if (mobileDevice) {
+      window.location.replace('/mobile.html');
+    }
+  </script>
   <script src="./dashboard.js" defer></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-upper">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">🌱</div>
-        <div>
-          <h1>Trung tâm Giám sát &amp; Điều khiển Nhà kính</h1>
-          <p>Trạm đang xem: <strong id="device">node01</strong> · Cập nhật lúc <time id="updated">—</time></p>
+  <div class="app-shell">
+    <aside class="app-nav">
+      <a class="nav-brand" href="#overview" aria-label="Nhà kính IoT, tổng quan">
+        <img src="/icon.svg" alt="" width="42" height="42">
+        <div><strong>Nhà kính IoT</strong><span>Trung tâm điều khiển</span></div>
+      </a>
+      <nav class="nav-menu" aria-label="Điều hướng chính">
+        <a class="nav-link" href="#overview" data-tab="overview" aria-current="page"><span aria-hidden="true">▦</span>Tổng quan</a>
+        <a class="nav-link" href="#history" data-tab="history"><span aria-hidden="true">⌁</span>Lịch sử số đo</a>
+        <a class="nav-link" href="#control" data-tab="control"><span aria-hidden="true">⊞</span>Điều khiển</a>
+        <a class="nav-link" href="#schedule" data-tab="schedule"><span aria-hidden="true">◷</span>Lịch tưới</a>
+        <a class="nav-link" href="#journal" data-tab="journal"><span aria-hidden="true">☰</span>Nhật ký</a>
+        <div class="nav-divider" data-admin-only hidden>QUẢN TRỊ</div>
+        <a class="nav-link" href="#admin" data-tab="admin" data-admin-only hidden><span aria-hidden="true">⚙</span>Cài đặt hệ thống</a>
+        <a class="nav-link" href="#accounts" data-tab="accounts" data-admin-only hidden><span aria-hidden="true">◎</span>Tài khoản</a>
+      </nav>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-upper">
+          <div class="heading-group">
+            <h1 id="section-title">Tổng quan</h1>
+            <p>Trạm <strong id="device">node01</strong> · <time id="updated">—</time></p>
+          </div>
+          <div class="profile" aria-label="Tài khoản đang sử dụng">
+            <span class="profile-avatar" id="profile-avatar" aria-hidden="true">—</span>
+            <div class="profile-detail"><strong id="profile-name">Đang xác thực</strong><span id="role-badge" class="profile-role" role="status">Chưa đăng nhập</span></div>
+            <button type="button" class="btn logout-btn" id="logout" disabled>Đăng xuất</button>
+          </div>
         </div>
-      </div>
-      <div class="conn-bar">
-        <span class="badge" id="role-badge" data-tone="quiet" role="status">Chưa đăng nhập</span>
-        <span class="badge" id="availability" data-tone="quiet" role="status">Chờ xác thực</span>
-        <span class="badge" id="broker" data-tone="quiet" role="status">Chưa kết nối MQTT</span>
-      </div>
-    </div>
-
-    <div class="auth-bar" aria-label="Xác thực phiên và chọn trạm">
-      <div class="auth-form">
-        <span class="auth-label">Phiên làm việc</span>
-        <button type="button" class="btn-auth" id="logout" disabled>Đăng xuất</button>
-      </div>
-
-      <div class="auth-station">
-        <label class="device-picker" for="device-select">
-          <span>Trạm cảm biến</span>
-          <select id="device-select">
-            <option value="node01">Trạm điều khiển chính (node01)</option>
-            <option value="node02">Trạm đo dự phòng (node02)</option>
-          </select>
-        </label>
-        <span class="top-chip" id="node02-status">Trạm phụ: chờ tín hiệu</span>
-        <span class="top-chip" id="sample-age">Chưa xác thực</span>
-        <span class="top-chip" id="sample-meta">seq —</span>
-      </div>
-    </div>
-
-    <div class="auth-banner" id="live-strip" data-tone="quiet" role="status">
-      <strong id="live-headline">Đang xác thực phiên làm việc</strong>
-      <span id="live-sub">Dashboard sẽ chuyển sang trang đăng nhập nếu phiên chưa được xác thực.</span>
-    </div>
-  </header>
-
+        <div class="workspace-bar">
+          <label class="device-picker" for="device-select">
+            <span>Trạm cảm biến</span>
+            <select id="device-select">
+              <option value="node01">Trạm chính (node01)</option>
+              <option value="node02">Trạm phụ (node02)</option>
+            </select>
+          </label>
+          <div class="conn-bar">
+            <span class="badge" id="availability" data-tone="quiet" role="status">Chờ xác thực</span>
+            <span class="badge" id="broker" data-tone="quiet" role="status">Chưa kết nối MQTT</span>
+          </div>
+        </div>
+        <div class="auth-banner" id="live-strip" data-tone="quiet" role="status">
+          <div><strong id="live-headline">Đang xác thực phiên làm việc</strong><span id="live-sub">Đang kiểm tra kết nối tới máy chủ.</span></div>
+          <div class="sample-details">
+            <span class="top-chip" id="node02-status">Trạm phụ: chờ tín hiệu</span>
+            <span class="top-chip" id="sample-age">Chưa xác thực</span>
+            <span class="top-chip" id="sample-meta">seq —</span>
+            <a id="session-retry" href="/login.html" hidden>Đăng nhập lại</a>
+          </div>
+        </div>
+      </header>
+      <main id="workspace" hidden>
+        <section data-view="overview" hidden>
   <section class="kpi-grid" aria-label="Chỉ số môi trường và thiết bị">
     <article class="card temperature">
       <h2 class="card-title">Nhiệt độ môi trường</h2>
@@ -987,56 +938,52 @@
       <p class="kpi-sub">Thời gian chạy: <span id="uptime">—</span></p>
     </article>
   </section>
-
-  <!-- Hàng 1: Biểu đồ diễn biến nhiệt độ & độ ẩm rộng toàn chiều ngang và cao rõ -->
-  <section class="card trend trend-full" aria-labelledby="trend-title">
-    <div class="card-header">
-      <div>
-        <h2 class="card-title" id="trend-title">Diễn biến nhiệt độ &amp; độ ẩm</h2>
-        <p>AIoT chỉ cảnh báo nhiệt độ. Các lệnh điều khiển vẫn theo cấu hình của trạm.</p>
-      </div>
-      <div class="inline-actions">
-        <div class="segmented" role="group" aria-label="Khoảng thời gian biểu đồ">
-          <button type="button" data-minutes="15" aria-pressed="false" disabled>15 phút</button>
-          <button type="button" data-minutes="30" aria-pressed="true" disabled>30 phút</button>
-          <button type="button" data-minutes="60" aria-pressed="false" disabled>60 phút</button>
+          <div class="overview-system card">
+            <div><p class="card-title">Chế độ vận hành</p><strong class="overview-mode" id="overview-mode">Chờ trạng thái</strong></div>
+            <div class="inline-actions"><a class="btn btn-primary" href="#control">Điều khiển thiết bị</a><a class="btn" href="#schedule">Xem lịch tưới</a></div>
+          </div>
+        </section>
+        <div data-view="overview history" hidden>
+    <section class="card trend" aria-labelledby="trend-title">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="trend-title">Diễn biến môi trường</h2>
         </div>
-        <button type="button" class="btn btn-sm" id="export-csv" disabled>Xuất CSV</button>
-      </div>
-    </div>
-
-    <div class="aiot">
-      <div class="inline-actions">
-        <strong>AIoT · Nhiệt độ</strong>
-        <span class="badge" id="aiot-status" role="status">Chờ dữ liệu</span>
-      </div>
-      <span id="aiot-detail"></span>
-      <span id="aiot-forest"></span>
-      <button class="btn btn-sm" type="button" id="aiot-demo" aria-expanded="false"
-              aria-controls="aiot-demo-result" disabled>Mô phỏng +6,5 °C</button>
-      <div id="aiot-demo-result" role="status" hidden></div>
-    </div>
-    <figure>
-      <div class="chart">
-        <canvas id="chart" aria-label="Biểu đồ nhiệt độ và độ ẩm"></canvas>
-        <p class="chart-empty" id="chart-empty">Phiên làm việc chưa được xác thực.</p>
-        <div class="chart-tooltip" id="chart-tooltip" hidden></div>
-      </div>
-      <figcaption class="trend-footer">
-        <div class="legend-group">
-          <span class="series temperature-key">Nhiệt độ (°C)</span>
-          <span class="series humidity-key">Độ ẩm (%)</span>
-          <span class="series alert-key" id="aiot-count" hidden></span>
-          <span class="chart-meta" id="sample-count"></span>
+        <div class="inline-actions">
+          <div class="segmented" role="group" aria-label="Khoảng thời gian biểu đồ">
+            <button type="button" data-minutes="15" aria-pressed="false" disabled>15 phút</button>
+            <button type="button" data-minutes="30" aria-pressed="true" disabled>30 phút</button>
+            <button type="button" data-minutes="60" aria-pressed="false" disabled>60 phút</button>
+          </div>
+          <button type="button" class="btn btn-sm" id="export-csv" disabled>Xuất CSV</button>
         </div>
+      </div>
+
+      <div class="trend-charts">
+        <figure class="trend-chart">
+          <figcaption class="series temperature-key">Nhiệt độ (°C)</figcaption>
+          <div class="chart">
+            <canvas id="chart-temp" aria-label="Biểu đồ nhiệt độ"></canvas>
+            <p class="chart-empty" id="chart-temp-empty">Phiên làm việc chưa được xác thực.</p>
+            <div class="chart-tooltip" id="chart-temp-tooltip" hidden></div>
+          </div>
+        </figure>
+        <figure class="trend-chart">
+          <figcaption class="series humidity-key">Độ ẩm không khí (%)</figcaption>
+          <div class="chart">
+            <canvas id="chart-hum" aria-label="Biểu đồ độ ẩm không khí"></canvas>
+            <p class="chart-empty" id="chart-hum-empty">Phiên làm việc chưa được xác thực.</p>
+            <div class="chart-tooltip" id="chart-hum-tooltip" hidden></div>
+          </div>
+        </figure>
+      </div>
+      <div class="trend-footer">
+        <span class="chart-meta" id="sample-count"></span>
         <span class="chart-meta" id="chart-meta">Chưa có mẫu đo</span>
-      </figcaption>
-    </figure>
-  </section>
-
-  <!-- Hàng 2: Cột trái (Bảng điều khiển thiết bị + Tự động hóa) | Cột phải (Bảng lệnh JSON ở trên + Nhật ký ở dưới) -->
-  <main class="bottom-grid">
-    <div class="left-col">
+      </div>
+    </section>
+        </div>
+        <div class="page-grid" data-view="control" hidden>
       <section class="card control" id="control" aria-labelledby="control-title">
         <div class="card-header">
           <div>
@@ -1101,7 +1048,6 @@
 
         <p class="control-note" id="command-feedback" role="status">Đăng nhập phiên để mở khóa bảng điều khiển thiết bị.</p>
       </section>
-
       <section class="card technical" id="technical" aria-labelledby="json-panel-title">
         <div class="card-header" style="margin-bottom:.6rem">
           <div>
@@ -1133,118 +1079,59 @@
         <pre class="terminal" id="payload" tabindex="0" aria-label="Nội dung JSON">Chưa có bản tin.</pre>
         <p class="copy-status" id="copy-status" role="status" hidden></p>
       </section>
-    </div>
-
-    <!-- Cột phải: Tự động hóa & Quản trị dữ liệu ở trên + Nhật ký lệnh & hoạt động ở dưới -->
-    <aside class="right-col" aria-label="Tự động hóa và Nhật ký">
-      <section class="card automation-card" aria-labelledby="alerts-title">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title" id="alerts-title">Tự động hóa &amp; Quản trị dữ liệu</h2>
-            <p>Thiết lập chế độ điều khiển, lịch tưới và sao lưu an toàn</p>
-          </div>
         </div>
-
-        <div class="setting-block">
-          <div class="setting-head">
-            <span class="setting-title">Chế độ vận hành</span>
-            <span class="tag-pill">Quản trị</span>
-          </div>
-          <p class="setting-sub" id="mode-status">Đang chờ thông tin chế độ vận hành</p>
-          <div class="segmented mode-seg" role="group" aria-label="Chế độ điều khiển">
-            <button type="button" data-mode="manual" aria-pressed="true" disabled>Thủ công</button>
-            <button type="button" data-mode="auto" aria-pressed="false" disabled>Tự động</button>
-            <button type="button" data-mode="schedule" aria-pressed="false" disabled>Theo lịch</button>
-          </div>
-          <p id="mode-feedback" class="mode-feedback" role="status" hidden></p>
+        <div data-view="schedule" hidden>
+    <section class="card" id="schedule-card" aria-labelledby="schedule-title">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="schedule-title">Lịch tưới hằng ngày · node01</h2>
+          <p>Lặp hằng ngày theo giờ Việt Nam (UTC+7). Lịch chỉ chạy ở chế độ Theo lịch.</p>
         </div>
+        <span class="badge" id="schedule-mode" data-tone="quiet">Chờ trạng thái</span>
+      </div>
 
-        <div class="setting-block">
-          <div class="setting-head">
-            <span class="setting-title">Ngưỡng nhiệt độ tự động (°C)</span>
-            <span class="tag-pill">Quản trị</span>
+      <div class="setting-block">
+        <div class="setting-head"><span class="setting-title">Chế độ vận hành hiện tại</span></div>
+        <p class="setting-sub" id="mode-status">Đang chờ thông tin chế độ vận hành</p>
+      </div>
+
+      <div class="setting-block">
+        <form id="schedule-form" class="threshold-inline schedule-form" data-admin-only hidden>
+          <div class="field-mini">
+            <label for="schedule-time">Giờ tưới</label>
+            <input type="time" id="schedule-time" value="06:00" required disabled>
           </div>
-          <form id="auto-threshold-form" class="threshold-inline">
-            <div class="field-mini">
-              <label for="auto-stop-temp">Ngưỡng tắt (≤)</label>
-              <input id="auto-stop-temp" type="number" step="0.5" min="0" max="79" value="30">
-            </div>
-            <div class="field-mini">
-              <label for="auto-start-temp">Ngưỡng bật (≥)</label>
-              <input id="auto-start-temp" type="number" step="0.5" min="1" max="80" value="32">
-            </div>
-            <button type="submit" class="btn btn-primary btn-sm" id="apply-thresholds" disabled>Lưu ngưỡng</button>
-          </form>
-          <p id="threshold-feedback" class="mode-feedback" role="status" hidden></p>
-        </div>
-
-        <div class="setting-block">
-          <div class="backup-row">
-            <div>
-              <div class="setting-head" style="margin-bottom:.15rem">
-                <span class="setting-title">Sao lưu &amp; kiểm tra toàn vẹn</span>
-                <span class="tag-pill">Quản trị</span>
-              </div>
-              <p class="setting-sub" style="margin:0">Chụp bản sao trực tuyến kèm mã kiểm tra SHA-256</p>
-            </div>
-            <button type="button" class="btn btn-sm" id="run-backup" disabled>Sao lưu ngay</button>
+          <div class="field-mini">
+            <label for="schedule-duration">Thời gian (giây)</label>
+            <input type="number" id="schedule-duration" min="3" max="300" step="1" value="30" required disabled>
           </div>
-          <p class="backup-result" id="backup-result" hidden></p>
+          <button type="submit" class="btn btn-primary btn-sm" id="schedule-add" disabled>+ Thêm lịch</button>
+        </form>
+        <p class="mode-feedback schedule-feedback" id="schedule-feedback" role="status" hidden></p>
+        <p class="setting-sub" id="schedule-status" role="status">Chờ xác thực phiên làm việc.</p>
+        <p class="setting-sub" data-admin-only hidden>Tắt hoặc xóa lịch áp dụng cho lần tưới tiếp theo. Dùng nút Tắt bơm trong <a href="#control">bảng điều khiển</a> để kết thúc lượt đang chạy.</p>
+        <div class="table-scroll schedule-table">
+          <table>
+            <caption class="sr-only">Các lịch tưới đã lưu</caption>
+            <thead><tr><th scope="col">Giờ</th><th scope="col">Thời gian</th><th scope="col">Trạng thái</th><th scope="col" data-admin-only hidden>Thao tác</th></tr></thead>
+            <tbody id="schedule-rows"><tr><td colspan="4" class="journal-empty">Chưa tải lịch tưới.</td></tr></tbody>
+          </table>
         </div>
+      </div>
 
-        <div class="safety-specs" aria-label="Thông số bảo vệ an toàn">
-          <span class="spec-pill" id="spec-ttl">Hiệu lực lệnh: 5s</span>
-          <span class="spec-pill" id="spec-ack">Hạn phản hồi: 5s</span>
-          <span class="spec-pill" id="spec-run">Thời gian chạy: 30s</span>
-          <span class="spec-pill" id="spec-stale">Cảnh báo cũ: 30s</span>
+      <div class="setting-block">
+        <div class="setting-head"><span class="setting-title">Lịch sử thực hiện</span></div>
+        <div class="table-scroll schedule-table schedule-history">
+          <table>
+            <caption class="sr-only">Lịch sử thực hiện lịch tưới</caption>
+            <thead><tr><th scope="col">Dự kiến</th><th scope="col">Kết quả</th><th scope="col">Chi tiết</th></tr></thead>
+            <tbody id="schedule-history"><tr><td colspan="3" class="journal-empty">Chưa có dữ liệu.</td></tr></tbody>
+          </table>
         </div>
-      </section>
-
-      <section class="card" id="schedule-card" aria-labelledby="schedule-title">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title" id="schedule-title">Lịch tưới tại biên · node01</h2>
-            <p>Lặp hằng ngày theo giờ Việt Nam (UTC+7). Lịch chỉ chạy ở chế độ Theo lịch.</p>
-          </div>
-          <span class="badge" id="schedule-mode" data-tone="quiet">Chờ trạng thái</span>
+      </div>
+    </section>
         </div>
-
-        <div class="setting-block">
-          <form id="schedule-form" class="threshold-inline schedule-form">
-            <div class="field-mini">
-              <label for="schedule-time">Giờ tưới</label>
-              <input type="time" id="schedule-time" value="06:00" required disabled>
-            </div>
-            <div class="field-mini">
-              <label for="schedule-duration">Thời gian (giây)</label>
-              <input type="number" id="schedule-duration" min="3" max="300" step="1" value="30" required disabled>
-            </div>
-            <button type="submit" class="btn btn-primary btn-sm" id="schedule-add" disabled>+ Thêm lịch</button>
-          </form>
-          <p class="mode-feedback schedule-feedback" id="schedule-feedback" role="status" hidden></p>
-          <p class="setting-sub" id="schedule-status" role="status">Chờ xác thực phiên làm việc.</p>
-          <p class="setting-sub">Tắt hoặc xóa lịch áp dụng cho lần tưới tiếp theo. Dùng nút Dừng để kết thúc lượt đang chạy.</p>
-          <div class="table-scroll schedule-table">
-            <table>
-              <caption class="sr-only">Các lịch tưới đã lưu</caption>
-              <thead><tr><th scope="col">Giờ</th><th scope="col">Thời gian</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
-              <tbody id="schedule-rows"><tr><td colspan="4" class="journal-empty">Chưa tải lịch tưới.</td></tr></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="setting-block">
-          <div class="setting-head"><span class="setting-title">Lịch sử thực hiện</span></div>
-          <div class="table-scroll schedule-table schedule-history">
-            <table>
-              <caption class="sr-only">Lịch sử thực hiện lịch tưới</caption>
-              <thead><tr><th scope="col">Dự kiến</th><th scope="col">Kết quả</th><th scope="col">Chi tiết</th></tr></thead>
-              <tbody id="schedule-history"><tr><td colspan="3" class="journal-empty">Chưa có dữ liệu.</td></tr></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
+        <div data-view="journal" hidden>
       <section class="card journal" id="journal" aria-labelledby="journal-title">
         <div class="card-header">
           <div>
@@ -1281,7 +1168,101 @@
           <li class="activity-empty">Chưa có sự kiện nào được ghi nhận trong phiên này.</li>
         </ul>
       </section>
-    </aside>
-  </main>
+        </div>
+        <div data-view="admin" hidden>
+      <section class="card automation-card" aria-labelledby="alerts-title">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="alerts-title">Cài đặt hệ thống</h2>
+            <p>Chế độ vận hành, ngưỡng tự động và bản sao lưu dữ liệu</p>
+          </div>
+        </div>
+
+        <div class="setting-block">
+          <div class="setting-head"><span class="setting-title">Chế độ vận hành</span></div>
+          <p class="setting-sub">Chọn phương thức điều khiển máy bơm từ máy chủ trung tâm.</p>
+        <div class="segmented mode-seg" role="group" aria-label="Chế độ điều khiển">
+          <button type="button" data-mode="manual" aria-pressed="true" disabled>Thủ công</button>
+          <button type="button" data-mode="auto" aria-pressed="false" disabled>Tự động</button>
+          <button type="button" data-mode="schedule" aria-pressed="false" disabled>Theo lịch</button>
+        </div>
+        <p id="mode-feedback" class="mode-feedback" role="status" hidden></p>
+        </div>
+
+        <div class="setting-block">
+          <div class="setting-head">
+            <span class="setting-title">Ngưỡng nhiệt độ tự động (°C)</span>
+
+          </div>
+          <form id="auto-threshold-form" class="threshold-inline">
+            <div class="field-mini">
+              <label for="auto-stop-temp">Ngưỡng tắt (≤)</label>
+              <input id="auto-stop-temp" type="number" step="0.5" min="0" max="79" value="30">
+            </div>
+            <div class="field-mini">
+              <label for="auto-start-temp">Ngưỡng bật (≥)</label>
+              <input id="auto-start-temp" type="number" step="0.5" min="1" max="80" value="32">
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm" id="apply-thresholds" disabled>Lưu ngưỡng</button>
+          </form>
+          <p id="threshold-feedback" class="mode-feedback" role="status" hidden></p>
+        </div>
+
+        <div class="setting-block">
+          <div class="backup-row">
+            <div>
+              <div class="setting-head" style="margin-bottom:.15rem">
+                <span class="setting-title">Sao lưu &amp; kiểm tra toàn vẹn</span>
+
+              </div>
+              <p class="setting-sub" style="margin:0">Chụp bản sao trực tuyến kèm mã kiểm tra SHA-256</p>
+            </div>
+            <button type="button" class="btn btn-sm" id="run-backup" disabled>Sao lưu ngay</button>
+          </div>
+          <p class="backup-result" id="backup-result" hidden></p>
+        </div>
+
+        <div class="safety-specs" aria-label="Thông số bảo vệ an toàn">
+          <span class="spec-pill" id="spec-ttl">Hiệu lực lệnh: 5s</span>
+          <span class="spec-pill" id="spec-ack">Hạn phản hồi: 5s</span>
+          <span class="spec-pill" id="spec-run">Thời gian chạy: 30s</span>
+          <span class="spec-pill" id="spec-stale">Cảnh báo cũ: 30s</span>
+        </div>
+      </section>
+        </div>
+        <div class="accounts-page" data-view="accounts" hidden>
+          <section class="card account-list" aria-labelledby="account-list-title">
+            <div class="card-header">
+              <div><h2 class="card-title" id="account-list-title">Danh sách tài khoản</h2><p>Quản lý tài khoản người vận hành và quyền truy cập nhà kính.</p></div>
+              <button type="button" class="btn btn-primary" id="account-add">+ Thêm tài khoản</button>
+            </div>
+            <p class="account-feedback" id="accounts-feedback" role="status" hidden></p>
+            <div class="table-scroll account-table">
+              <table>
+                <thead><tr><th scope="col">Tài khoản</th><th scope="col">Vai trò</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
+                <tbody id="account-rows"><tr><td colspan="4" class="journal-empty">Đang tải tài khoản…</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="card account-editor" id="account-editor" hidden aria-labelledby="account-editor-title">
+            <div class="card-header"><div><h2 class="card-title" id="account-editor-title">Thêm tài khoản</h2><p id="account-editor-desc">Tạo tài khoản người vận hành mới.</p></div></div>
+            <form id="account-form">
+              <label for="account-username">Tên đăng nhập</label>
+              <input id="account-username" name="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{2,31}" autocomplete="off" autocapitalize="none" spellcheck="false">
+              <small>3–32 ký tự, gồm chữ, số, dấu chấm, gạch dưới và gạch ngang.</small>
+              <label for="account-password">Mật khẩu</label>
+              <input id="account-password" name="password" type="password" minlength="10" maxlength="128" required autocomplete="new-password">
+              <small id="account-password-help">Ít nhất 10 ký tự.</small>
+              <span class="account-form-label">Vai trò</span><p class="account-role">Người vận hành</p>
+              <label class="account-check" id="account-status-field" hidden><input type="checkbox" id="account-enabled" checked> Cho phép đăng nhập</label>
+              <p class="account-feedback" id="account-form-feedback" role="status" hidden></p>
+              <div class="inline-actions account-form-actions"><button type="submit" class="btn btn-primary" id="account-save">Lưu tài khoản</button><button type="button" class="btn" id="account-cancel">Hủy</button></div>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+  <div id="app-toast" class="app-toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
 </body>
 </html>

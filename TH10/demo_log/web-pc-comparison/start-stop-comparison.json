@@ -1,0 +1,92 @@
+[
+  {
+    "environment": "Mobile PWA (viewport 390x844)",
+    "ack_latency_ms": 121,
+    "record": {
+      "cmd_id": "62bd04e1-2391-4131-a5f1-a4c09445961d",
+      "device_id": "node01",
+      "cmd": "START",
+      "issued_at_ms": 1797849218860,
+      "run_limit_sec": 30.0,
+      "duty_pct": 75,
+      "rest_sec": 6.0,
+      "source": "manual",
+      "status": "confirmed",
+      "reason": "sandbox_start",
+      "late_ack": null,
+      "ack": {
+        "result": "executed",
+        "duplicate": false,
+        "reason": "sandbox_start",
+        "state": "RUNNING",
+        "received_at_ms": 1797849218981
+      }
+    }
+  },
+  {
+    "environment": "Mobile PWA (viewport 390x844)",
+    "ack_latency_ms": 121,
+    "record": {
+      "cmd_id": "142b831a-ad5d-4a4c-a520-22c292f1c48b",
+      "device_id": "node01",
+      "cmd": "STOP",
+      "issued_at_ms": 1797849227609,
+      "source": "manual",
+      "status": "confirmed",
+      "reason": "sandbox_stop",
+      "late_ack": null,
+      "ack": {
+        "result": "executed",
+        "duplicate": false,
+        "reason": "sandbox_stop",
+        "state": "STOPPED",
+        "received_at_ms": 1797849227730
+      }
+    }
+  },
+  {
+    "environment": "Web PC",
+    "ack_latency_ms": 124,
+    "record": {
+      "cmd_id": "1dfd1f1a-f656-4902-81fe-3a69a93695e3",
+      "device_id": "node01",
+      "cmd": "START",
+      "issued_at_ms": 1797849634651,
+      "run_limit_sec": 30.0,
+      "duty_pct": 75,
+      "rest_sec": 6.0,
+      "source": "manual",
+      "status": "confirmed",
+      "reason": "sandbox_start",
+      "late_ack": null,
+      "ack": {
+        "result": "executed",
+        "duplicate": false,
+        "reason": "sandbox_start",
+        "state": "RUNNING",
+        "received_at_ms": 1797849634775
+      }
+    }
+  },
+  {
+    "environment": "Web PC",
+    "ack_latency_ms": 122,
+    "record": {
+      "cmd_id": "335b6d0b-ee12-44bf-9655-405cbd3e64fa",
+      "device_id": "node01",
+      "cmd": "STOP",
+      "issued_at_ms": 1797849645913,
+      "source": "manual",
+      "status": "confirmed",
+      "reason": "sandbox_stop",
+      "late_ack": null,
+      "ack": {
+        "result": "executed",
+        "duplicate": false,
+        "reason": "sandbox_stop",
+        "state": "STOPPED",
+        "received_at_ms": 1797849646035
+      }
+    }
+  }
+]

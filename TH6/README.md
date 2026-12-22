@@ -54,6 +54,10 @@ Giao diện trong [dashboard/index.html](dashboard/index.html) hiển thị giá
    - **Vì sao `timeout` không có nghĩa là thiết bị đã tắt, mà chỉ có nghĩa là "chưa xác nhận"?** Vì gói tin có thể bị rớt ở chiều phản hồi (`ESP32 -> Broker -> API`) **sau khi** ESP32 đã bật tải thành công, hoặc gói tin bị trễ mạng Wi-Fi. Nếu mặc định coi timeout là "đã tắt" sẽ dẫn tới đánh giá sai trạng thái an toàn hoặc tự động phát lặp lệnh bật mới gây nguy hiểm. Khi `ack` đến muộn sau mốc 5 giây, `server.py` đối chiếu đúng `cmd_id` và ghi bổ sung vào trường `late_ack` (`ack_late`) chứ không tự gửi lại lệnh.
 4. **Bị từ chối (`rejected` — nhãn đỏ):** Bị chặn ngay tại API (`invalid_token`, `mode_conflict`, `broker_unavailable`) hoặc bị `SafetyTask` tại ESP32 từ chối vì an toàn (`fault_locked`, `sensor_invalid`, `already_running`).
 
+### Còi khi lệnh bật bơm không vào RUNNING
+
+ESP32 phát còi một lần sau **2 lần liên tiếp** nhận được lệnh START/PUMP_ON đủ điều kiện nhưng FSM không chuyển sang `RUNNING`. Lệnh bị chặn có chủ đích vì đang nghỉ, khóa lỗi, cảm biến lỗi hoặc nút dừng được nhấn không tính là lỗi khởi động; lần chạy thành công, STOP hoặc RESET sẽ xóa bộ đếm. Cảnh báo này dựa trên trạng thái điều khiển của ESP32, không đo được nước có thực sự chảy hay không. Mất ACK sau khi bơm đã vào `RUNNING` không tự bật còi; muốn phát hiện bơm kẹt/hết nước cần thêm cảm biến lưu lượng hoặc dòng điện.
+
 ## 5.2 Kết quả ba ca thử trên mô hình nhà kính
 
 1. **Ca 1 — Lệnh hợp lệ nhận ACK thật, chống trùng `cmd_id` và từ chối an toàn tại node ([cmd_ack_log.txt](cmd_ack_log.txt)):**

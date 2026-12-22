@@ -6,12 +6,9 @@ Họ tên: **Đào Phương Linh** · MSSV: **23110186**
 
 Xem [hồ sơ thiết kế, kiểm thử và giới hạn](EDGE_SCHEDULING.md) và [chuẩn bị Raspberry Pi](../SETUP_PI.md). Phần mềm lập lịch tích hợp vào TH10, giữ nguyên firmware. Phần thử nghiệm AIoT trước đây được lưu dưới đây để đối chiếu.
 
-## Demo AIoT trên Dashboard TH10
+## Hồ sơ thử nghiệm AIoT trước đây
 
-1. Khởi động lại Hub TH10, tải lại Dashboard, chọn `node01` và chờ hai mẫu hợp lệ liên tiếp. Phần AIoT không yêu cầu đổi firmware hay cài thêm thư viện.
-2. Hàng **AIoT · Nhiệt độ** hiển thị dự báo EWMA và độ lệch. Chấm đỏ trên biểu đồ đánh dấu cảnh báo. Isolation Forest là kết quả đối chiếu. Cả hai chỉ đọc dữ liệu, không thay đổi `RuleEngine`.
-3. Bấm **Mô phỏng +6,5 °C**. Máy chủ chạy ba mẫu trong RAM gồm nhiệt độ nền, một xung và nhiệt độ nền. Nền lấy từ mẫu mới của trạm hoặc dùng 27 °C nếu thiếu mẫu phù hợp. Kết quả mô phỏng tách khỏi biểu đồ, SQLite, CSV và MQTT.
-4. Chọn 15, 30 hoặc 60 phút rồi bấm **Xuất CSV** phía trên biểu đồ. Dùng `device_id`, `boot_id`, `seq` để đối chiếu từng mẫu. Giờ nhận trong CSV là UTC. Bấm **Sao lưu ngay** bằng tài khoản quản trị để giữ toàn bộ phiên.
+Phiên bản Dashboard hiện tại hiển thị hai biểu đồ nhiệt độ và độ ẩm riêng, cùng chức năng giám sát, điều khiển và lập lịch tưới. Phần giao diện AIoT đã được bỏ; mã thử nghiệm EWMA, Isolation Forest và kết quả đánh giá được lưu để đối chiếu. Dữ liệu CSV hiện xuất các số đo, cờ hợp lệ, `device_id`, `boot_id` và `seq`.
 
 ### Cách đọc kết quả
 

@@ -27,7 +27,7 @@ timedatectl status
 TH10/.venv/bin/python TH10/scripts/start_edge.py --broker-host IP_HOAC_DNS_DA_NAP --bind 0.0.0.0
 ```
 
-Thay `IP_HOAC_DNS_DA_NAP` bằng địa chỉ mà firmware đang sử dụng. Script sẽ yêu cầu mật khẩu MQTT của `ingest-service` và `control-service` cùng token Operator/Admin khác nhau (tối thiểu 24 ký tự), nếu chưa được cung cấp trong môi trường. Script giữ nguyên MQTT TLS, ACL và phân quyền HTTPS. Chỉ dùng `--insecure-http` khi thử trên loopback của máy tính.
+Thay `IP_HOAC_DNS_DA_NAP` bằng địa chỉ mà firmware đang sử dụng. Script sẽ yêu cầu mật khẩu MQTT của `ingest-service` và `control-service` cùng token Operator/Admin khác nhau (tối thiểu 24 ký tự), nếu chưa được cung cấp trong môi trường. Nếu chưa có `TH10/data/accounts.db`, nhập thêm mật khẩu Web cho `admin` và `operator` (10–128 ký tự). Script giữ nguyên MQTT TLS, ACL và phân quyền HTTPS. Chỉ dùng `--insecure-http` khi thử trên loopback của máy tính.
 
 Mở `https://IP_HOAC_DNS_DA_NAP:8443/` từ laptop hoặc điện thoại trong LAN. Trình duyệt phải tin cậy CA nội bộ hiện dùng. Khi kết thúc thử nghiệm, Ctrl+C đóng Hub và bộ thu, Broker Docker vẫn có thể thu nhận kết nối. Có thể dừng riêng Broker khi không cần nữa bằng `docker compose -f TH10/docker-compose.yml stop`.
 
@@ -68,7 +68,11 @@ TH10_INGEST_PASSWORD=...
 TH10_CONTROL_PASSWORD=...
 TH10_OPERATOR_TOKEN=...
 TH10_ADMIN_TOKEN=...
+TH10_ADMIN_PASSWORD=...
+TH10_OPERATOR_PASSWORD=...
 ```
+
+Hai mật khẩu Web dùng để khởi tạo cơ sở dữ liệu tài khoản trong lần chạy đầu tiên. Cơ sở dữ liệu này cần được lưu giữ khi chuyển máy để duy trì các tài khoản đã tạo.
 
 Tạo `/etc/systemd/system/th10-edge.service`, thay địa chỉ MQTT đã nạp:
 

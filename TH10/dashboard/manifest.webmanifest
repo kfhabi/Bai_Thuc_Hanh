@@ -1,0 +1,20 @@
+{
+  "name": "Nhà kính IoT — Giám sát & Điều khiển",
+  "short_name": "Nhà kính IoT",
+  "description": "Ứng dụng giám sát vi khí hậu, vòng lệnh ACK và lập lịch tưới nhà kính IoT (TH10).",
+  "lang": "vi",
+  "start_url": "/mobile.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#eef2ee",
+  "theme_color": "#12261e",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

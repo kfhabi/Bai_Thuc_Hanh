@@ -30,10 +30,16 @@
 #include "../../../common/fsm_safety.h"
 #include "../../../common/greenhouse_peripherals.h"
 #include "../../../common/uno_i2c.h"
+#include "start_failure_alarm.h"
 
 #ifdef TH6_MQTT_TLS
 #include <WiFiClientSecure.h>
+#ifdef TH10_DISCOVER_BROKER
+#include "greenhouse_broker.h"
+GreenhouseBrokerClient transport;
+#else
 WiFiClientSecure transport;
+#endif
 #ifndef MQTT_PORT
 #define MQTT_PORT 8883
 #endif
@@ -66,6 +72,7 @@ constexpr uint32_t kBlinkMs = 500;
 constexpr uint32_t kMaxSensorAgeMs = 7000;
 constexpr uint32_t kMaxRunMs = 15000;
 constexpr size_t kDedupSlots = 16;
+constexpr uint8_t kStartFailureAlarmThreshold = 2;
 
 enum class Action : uint8_t {
   Start,
@@ -311,6 +318,7 @@ void safetyTask(void *) {
   th3::Controller controller(kMaxRunMs, 6000);
   const uint32_t bootMs = millis();
   bool seenValid = false;
+  th6::StartFailureAlarm startFailureAlarm(kStartFailureAlarmThreshold);
   Ack seen[kDedupSlots]{};
   size_t seenIdx = 0;
   th3::State prevState = th3::State::Stopped;
@@ -392,6 +400,7 @@ void safetyTask(void *) {
       } else if (cmd.action == Action::Stop) {
         gh_buzzer::stop();
         controller.update(now, false, true, sampleValid || grace, false, mqttOnline, false);
+        startFailureAlarm.reset();
       } else if (hwStop) {
         rej = "stop_button_held";
       } else if (cmd.action == Action::Reset) {
@@ -400,13 +409,20 @@ void safetyTask(void *) {
         else {
           gh_buzzer::stop();
           controller.update(now, false, false, true, true, mqttOnline, false);
+          startFailureAlarm.reset();
         }
       } else {  // Action::Start
-        if (controller.state() == th3::State::Fault) rej = "fault_locked";
-        else if (controller.state() == th3::State::Resting) rej = "pump_resting";
-        else if (!sampleValid) rej = "sensor_invalid";
-        else if (controller.running()) rej = "already_running";
-        else {
+        bool eligibleStart = false;
+        if (controller.state() == th3::State::Fault) {
+          rej = "fault_locked";
+        } else if (controller.state() == th3::State::Resting) {
+          rej = "pump_resting";
+        } else if (!sampleValid) {
+          rej = "sensor_invalid";
+        } else if (controller.running()) {
+          rej = "already_running";
+        } else {
+          eligibleStart = true;
           if (cmd.runLimitMs >= 3000 && cmd.runLimitMs <= 300000) {
             controller.setTimeoutMs(cmd.runLimitMs);
           }
@@ -414,6 +430,13 @@ void safetyTask(void *) {
             gh_pump::setDutyPct(cmd.dutyPct);
           }
           controller.update(now, true, false, true, false, mqttOnline, false);
+          if (!controller.running()) {
+            const char *reason = controller.reason();
+            rej = reason && reason[0] ? reason : "start_not_running";
+          }
+        }
+        if (startFailureAlarm.observeStart(eligibleStart, controller.running())) {
+          gh_buzzer::playFault();
         }
       }
 

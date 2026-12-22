@@ -1,6 +1,57 @@
 'use strict';
 
 const byId = id => document.getElementById(id);
+let toastTimer;
+function showToast(message, tone = 'success') {
+  const toast = byId('app-toast');
+  if (!toast || !message) return;
+  toast.textContent = message;
+  toast.dataset.tone = tone;
+  toast.hidden = false;
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => { toast.hidden = true; }, 3000);
+}
+
+function notifyMutation(path, method, body, data, status) {
+  if (method === 'GET' || path === '/api/logout' || status === 401) return;
+  const errors = {
+    forbidden: 'Bạn không có quyền thực hiện thao tác này.',
+    mode_conflict: 'Hệ thống đang ở chế độ tự động hoặc theo lịch.',
+    fault_locked: 'Thiết bị đang khóa lỗi an toàn.',
+    sensor_invalid: 'Số đo cảm biến hiện không hợp lệ.',
+    broker_unavailable: 'Máy chủ chưa sẵn sàng kết nối MQTT.',
+    publish_failed: 'Không gửi được lệnh qua MQTT.',
+    username_taken: 'Tên đăng nhập đã được sử dụng.',
+    account_not_found: 'Tài khoản không còn tồn tại.'
+  };
+  if (status === 0 || status < 200 || status >= 300) {
+    const reason = data && (data.detail || errors[data.reason] || errors[data.error]);
+    showToast(status === 0 ? 'Không kết nối được máy chủ. Thao tác chưa hoàn tất.' :
+      (reason || (status === 403 ? errors.forbidden : `Thao tác thất bại (HTTP ${status}).`)), 'error');
+  } else if (path === '/api/commands') {
+    const labels = { START: 'bật bơm', STOP: 'dừng bơm', PUMP_ON: 'bật bơm', PUMP_OFF: 'dừng bơm', RESET: 'mở khóa lỗi', SET_LIMIT: 'cập nhật giới hạn chạy bơm', SET_DUTY: 'cập nhật công suất bơm', SET_REST: 'cập nhật thời gian nghỉ' };
+    showToast(`Đã gửi lệnh ${labels[body && body.cmd] || 'điều khiển'}; đang chờ thiết bị xác nhận.`, 'info');
+  } else if (path === '/api/mode') {
+    const modes = { manual: 'Thủ công', auto: 'Tự động', schedule: 'Theo lịch' };
+    showToast(`Đã chuyển sang chế độ ${modes[body && body.mode] || 'mới'}.`);
+  } else if (path === '/api/thresholds') {
+    showToast('Đã cập nhật ngưỡng tưới tự động.');
+  } else if (path === '/api/schedules') {
+    if (body && body.action === 'add') showToast(`Đã thêm lịch tưới lúc ${body.time}.`);
+    else if (body && body.action === 'remove') showToast('Đã xóa lịch tưới.');
+    else showToast('Đã cập nhật lịch tưới.');
+  } else if (path === '/api/backup') {
+    showToast(`Sao lưu thành công; kiểm tra toàn vẹn: ${data && data.integrity || 'hoàn tất'}.`);
+  } else if (path === '/api/accounts') {
+    showToast(`Đã tạo tài khoản ${body && body.username || 'mới'}.`);
+  } else if (method === 'DELETE' && path.indexOf('/api/accounts/') === 0) {
+    showToast('Đã xóa tài khoản.');
+  } else if (path.indexOf('/api/accounts/') === 0) {
+    showToast(`Đã cập nhật tài khoản ${body && body.username || ''}.`.trim());
+  } else {
+    showToast('Thao tác đã hoàn tất.');
+  }
+}
 const number = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 });
 const clock = new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const axisClock = new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit' });
@@ -49,13 +100,15 @@ const scheduleClock = new Intl.DateTimeFormat('vi-VN', {
   dateStyle: 'short', timeStyle: 'medium', timeZone: 'Asia/Ho_Chi_Minh'
 });
 const reasons = {
-  invalid_token: 'Mã truy cập không hợp lệ hoặc chưa đăng nhập (HTTP 401).',
+  invalid_token: 'Phiên đăng nhập không còn hiệu lực (HTTP 401).',
   forbidden: 'Tài khoản hiện tại không có quyền quản trị cho thao tác này (HTTP 403).',
   broker_unavailable: 'Máy chủ chưa sẵn sàng kết nối tới kênh truyền MQTT.',
   publish_failed: 'Không gửi được bản tin lệnh qua kênh truyền.',
   mode_conflict: 'Hệ thống đang điều khiển tự động hoặc theo lịch nên từ chối lệnh bật thủ công.',
   fault_locked: 'Thiết bị đang ở trạng thái khóa lỗi an toàn.',
   sensor_invalid: 'Số đo cảm biến hiện không hợp lệ.',
+  network_unavailable: 'Kết nối mạng trên thiết bị chưa sẵn sàng.',
+  start_not_running: 'Thiết bị chưa chuyển sang trạng thái đang chạy.',
   command_expired: 'Lệnh đã quá thời hạn hiệu lực.',
   already_running: 'Cơ cấu hiện đang trong chu kỳ chạy.',
   stop_priority: 'Thiết bị đang giữ ưu tiên dừng khẩn cấp.',
@@ -97,19 +150,34 @@ const actionLabels = {
   BUZZER_OFF: 'Còi: Tắt âm'
 };
 
-const canvas = byId('chart');
-const context = canvas.getContext('2d');
+const charts = [
+  { field: 'temp', label: 'Nhiệt độ', unit: '°C' },
+  { field: 'hum', label: 'Độ ẩm', unit: '%' }
+].map(metric => {
+  const canvas = byId('chart-' + metric.field);
+  return { ...metric, canvas, context: canvas.getContext('2d'),
+    empty: byId(`chart-${metric.field}-empty`), tooltip: byId(`chart-${metric.field}-tooltip`), bounds: null };
+});
 const jobs = [];
 const activityEvents = [];
 const apiAvailable = ['http:', 'https:'].includes(location.protocol);
 
-let activeToken = sessionStorage.getItem('greenhouse_token') || '';
 let currentRole = null;
+let accountPermissions = new Set();
+let navigatingToLogin = false;
+let activePage = 'overview';
+let accounts = [];
+let editingAccount = null;
+let accountsRequest = 0;
+let accountsSaving = false;
+const pageTitles = {
+  overview: 'Tổng quan', history: 'Lịch sử số đo', control: 'Điều khiển',
+  schedule: 'Lịch tưới', journal: 'Nhật ký', admin: 'Cài đặt hệ thống', accounts: 'Tài khoản'
+};
 let selectedDevice = 'node01';
 let service = null;
 let sample = null;
 let history = null;
-let chartBounds = null;
 let minutes = 30;
 let historyRequest = 0;
 let modeVersion = 0;
@@ -194,17 +262,80 @@ function updateRelativeAge() {
   setText(ageEl, sec < 60 ? `${sec} giây trước` : `${Math.floor(sec / 60)} phút ${sec % 60} giây trước`);
 }
 
-async function apiRequest(path, { method = 'GET', body = null, token = activeToken } = {}) {
-  const headers = {};
-  if (token) headers.Authorization = 'Bearer ' + token;
-  const options = { method, cache: 'no-store', headers, signal: AbortSignal.timeout(5000) };
+async function apiRequest(path, { method = 'GET', body = null } = {}) {
+  const headers = { 'X-Client-Platform': 'web-dashboard' };
+  const options = { method, cache: 'no-store', credentials: 'same-origin', headers, signal: AbortSignal.timeout(5000) };
   if (body !== null) {
     headers['Content-Type'] = 'application/json';
     options.body = JSON.stringify(body);
   }
-  const response = await fetch(path, options);
-  const data = await response.json();
+  let response;
+  try {
+    response = await fetch(path, options);
+  } catch (error) {
+    if (method !== 'GET') notifyMutation(path, method, body, null, 0);
+    throw error;
+  }
+  if (response.status === 401 && currentRole && path !== '/api/logout') goToLogin();
+  let data;
+  try {
+    data = await response.json();
+  } catch (error) {
+    if (method !== 'GET' && response.status !== 401) {
+      showToast('Không đọc được phản hồi máy chủ; chưa xác minh được thao tác.', 'error');
+    }
+    throw error;
+  }
+  if (method !== 'GET') notifyMutation(path, method, body, data, response.status);
   return { status: response.status, ok: response.ok, data };
+}
+
+function canManageAccounts() {
+  return currentRole === 'admin' && accountPermissions.has('accounts.read');
+}
+
+function showPage(page, { refresh = true } = {}) {
+  const allowed = Object.hasOwn(pageTitles, page) &&
+    (page !== 'admin' || currentRole === 'admin') &&
+    (page !== 'accounts' || canManageAccounts());
+  if (!allowed) {
+    page = 'overview';
+    window.history.replaceState(null, '', '#overview');
+  }
+  activePage = page;
+  setText(byId('section-title'), pageTitles[page]);
+  document.title = `${pageTitles[page]} - Nhà kính IoT`;
+  for (const nav of document.querySelectorAll('[data-tab]')) {
+    if (nav.dataset.tab === page) nav.setAttribute('aria-current', 'page');
+    else nav.removeAttribute('aria-current');
+  }
+  for (const panel of document.querySelectorAll('[data-view]')) {
+    panel.hidden = !panel.dataset.view.split(' ').includes(page);
+  }
+  if (page === 'overview' || page === 'history') requestAnimationFrame(drawHistory);
+  if (page === 'accounts' && refresh) refreshAccounts();
+}
+
+function applyRoleVisibility() {
+  for (const el of document.querySelectorAll('[data-admin-only]')) el.hidden = currentRole !== 'admin';
+  const accountNav = document.querySelector('[data-tab="accounts"]');
+  accountNav.hidden = !canManageAccounts();
+  byId('account-add').hidden = !accountPermissions.has('accounts.write');
+  byId('workspace').hidden = false;
+  showPage(location.hash.slice(1) || 'overview');
+}
+
+function goToLogin({ preservePage = true } = {}) {
+  if (navigatingToLogin) return;
+  navigatingToLogin = true;
+  if (pollTimer) clearTimeout(pollTimer);
+  if (historyTimer) clearInterval(historyTimer);
+  if (scheduleTimer) clearInterval(scheduleTimer);
+  scheduleVersion++;
+  currentRole = null;
+  byId('workspace').hidden = true;
+  const page = preservePage && Object.hasOwn(pageTitles, activePage) ? activePage : 'overview';
+  location.replace('/login.html' + (page === 'overview' ? '' : '?next=' + encodeURIComponent('/#' + page)));
 }
 
 function validValue(row, field) {
@@ -212,55 +343,67 @@ function validValue(row, field) {
 }
 
 function setSessionControlsEnabled(enabled) {
-  const selector = '#stop, #reset-fault, #pump-duty-number, #apply-pump-duty, #pump-limit-sec, #apply-pump-limit, #pump-rest-sec, #apply-pump-rest, #strip-on, #strip-blink, #strip-off, #buzzer-beep, #buzzer-melody, #buzzer-off, #json-command, #send-json, [data-minutes], [data-mode], #apply-thresholds, #run-backup';
-  for (const el of document.querySelectorAll(selector)) {
-    el.disabled = !enabled;
+  const selector = '#stop, #reset-fault, #pump-duty-number, #apply-pump-duty, #pump-limit-sec, #apply-pump-limit, #pump-rest-sec, #apply-pump-rest, #strip-on, #strip-blink, #strip-off, #buzzer-beep, #buzzer-melody, #buzzer-off, #json-command, #send-json, [data-minutes]';
+  for (const el of document.querySelectorAll(selector)) el.disabled = !enabled;
+  for (const el of document.querySelectorAll('[data-mode], #auto-start-temp, #auto-stop-temp, #apply-thresholds, #run-backup')) {
+    el.disabled = !enabled || currentRole !== 'admin';
   }
 }
 
 async function restoreSession() {
-  if (!apiAvailable || !activeToken) {
-    location.replace('/login.html');
-    return;
-  }
+  if (!apiAvailable) return;
   try {
     const res = await apiRequest('/api/whoami');
     if (res.status === 401) {
-      sessionStorage.removeItem('greenhouse_token');
-      location.replace('/login.html');
+      activePage = location.hash.slice(1) || 'overview';
+      goToLogin();
       return;
     }
-    if (!res.ok) throw new Error('http_' + res.status);
+    if (!res.ok || !['admin', 'operator'].includes(res.data.role)) throw new Error('http_' + res.status);
     currentRole = res.data.role;
-    const roleLabel = currentRole === 'admin' ? 'Quản trị viên' : 'Vận hành viên';
-    setBadge(byId('role-badge'), roleLabel, currentRole === 'admin' ? 'ok' : 'warn');
+    accountPermissions = new Set(res.data.permissions || []);
+    const roleLabel = currentRole === 'admin' ? 'Quản trị viên' : 'Người vận hành';
+    const username = res.data.username || roleLabel;
+    setText(byId('profile-name'), username);
+    setText(byId('profile-avatar'), username.slice(0, 2).toUpperCase());
+    setBadge(byId('role-badge'), roleLabel, currentRole === 'admin' ? 'ok' : 'quiet');
     setSessionControlsEnabled(true);
     byId('logout').disabled = false;
+    applyRoleVisibility();
     setText(byId('live-headline'), `Phiên ${roleLabel} đang hoạt động`);
-    setText(byId('live-sub'), 'Đã xác thực. Dữ liệu trực tiếp và điều khiển thiết bị đã được mở khóa.');
+    setText(byId('live-sub'), 'Đã xác thực phiên làm việc.');
     byId('live-strip').dataset.tone = 'ok';
     setText(byId('command-feedback'), `Đã mở khóa điều khiển với quyền ${roleLabel}.`);
-    logEvent('XÁC THỰC', `Phiên đăng nhập ${roleLabel} đã được khôi phục.`, 'ok');
+    logEvent('XÁC THỰC', `${username} đã đăng nhập với quyền ${roleLabel}.`, 'ok');
     await refreshDashboard();
     await Promise.all([refreshHistory(true), refreshSchedules()]);
+    if (!currentRole) return;
     historyTimer = setInterval(() => refreshHistory(false), 3_000);
     scheduleTimer = setInterval(refreshSchedules, 3_000);
   } catch {
     setText(byId('live-headline'), 'Không thể xác thực phiên');
     setText(byId('live-sub'), reasons.api_no_response);
     byId('live-strip').dataset.tone = 'bad';
+    byId('session-retry').hidden = false;
   }
 }
 
-function logoutSession() {
-  if (pollTimer) clearTimeout(pollTimer);
-  if (historyTimer) clearInterval(historyTimer);
-  if (scheduleTimer) clearInterval(scheduleTimer);
-  scheduleVersion++;
-  sessionStorage.removeItem('greenhouse_token');
-  activeToken = '';
-  currentRole = null;
-  location.replace('/login.html');
+async function logoutSession() {
+  const button = byId('logout');
+  button.disabled = true;
+  try {
+    const res = await apiRequest('/api/logout', { method: 'POST', body: {} });
+    if (res.ok || res.status === 401) {
+      goToLogin({ preservePage: false });
+      return;
+    }
+    throw new Error('logout_failed');
+  } catch {
+    setText(byId('live-headline'), 'Chưa thể đăng xuất');
+    setText(byId('live-sub'), 'Không kết nối được máy chủ. Hãy thử lại.');
+    byId('live-strip').dataset.tone = 'bad';
+    button.disabled = false;
+  }
 }
 
 function showSample(data) {
@@ -336,7 +479,8 @@ function showSample(data) {
   if (strip) strip.dataset.tone = availability[availKey][1];
   if (availKey === 'fresh') {
     setText(byId('live-headline'), `Đang nhận dữ liệu trực tiếp (${selectedDevice})`);
-    setText(byId('live-sub'), 'Đường truyền mã hóa hoạt động ổn định · Dữ liệu đang lưu trữ liên tục.');
+    const source = {mqtt: 'Nguồn của Hub: MQTT nhà kính.', sandbox: 'Nguồn của Hub: dữ liệu mô phỏng.'};
+    setText(byId('live-sub'), source[data.data_source] || 'Dữ liệu đang được cập nhật.');
   } else if (availKey === 'stale') {
     setText(byId('live-headline'), `Dữ liệu của ${selectedDevice} đã quá 30 giây chưa cập nhật`);
     setText(byId('live-sub'), 'Đang hiển thị mẫu gần nhất trong cơ sở dữ liệu; hãy kiểm tra nguồn hoặc kết nối trạm.');
@@ -443,11 +587,12 @@ function showService(data) {
     ? 'Đang vận hành tự động theo ngưỡng nhiệt độ'
     : (data.manual_start_allowed ? 'Đang ở chế độ điều khiển thủ công' : 'Đang bàn giao trạng thái an toàn');
   setText(byId('mode-status'), modeText);
+  setText(byId('overview-mode'), modeLabels[data.mode] || 'Chưa rõ');
   setBadge(byId('schedule-mode'), data.mode === 'schedule' ? 'Theo lịch đang bật' : 'Chưa kích hoạt',
     data.mode === 'schedule' ? 'ok' : 'quiet');
   for (const button of document.querySelectorAll('[data-mode]')) {
     button.setAttribute('aria-pressed', String(data.mode === button.dataset.mode));
-    button.disabled = modeBusy || !currentRole;
+    button.disabled = modeBusy || currentRole !== 'admin';
   }
   for (const key of ['telemetry', 'command', 'ack']) {
     setText(byId('topic-' + key), data.topics?.[key] || '—');
@@ -605,6 +750,7 @@ function applyPumpLimit(secValue) {
   if (!Number.isFinite(val) || val < 3 || val > 300) {
     feedback.dataset.tone = 'bad';
     setText(feedback, 'Giới hạn thời gian chạy máy bơm phải từ 3 đến 300 giây.');
+    showToast('Giới hạn thời gian chạy máy bơm phải từ 3 đến 300 giây.', 'error');
     return;
   }
   const clean = Math.round(val * 10) / 10;
@@ -619,6 +765,7 @@ function applyPumpDuty(pctValue) {
   if (!Number.isFinite(val) || val < 10 || val > 100) {
     feedback.dataset.tone = 'bad';
     setText(feedback, 'Công suất máy bơm phải từ 10% đến 100%.');
+    showToast('Công suất máy bơm phải từ 10% đến 100%.', 'error');
     return;
   }
   const clean = Math.round(val);
@@ -633,6 +780,7 @@ function applyPumpRest(secValue) {
   if (!Number.isFinite(val) || val < 0 || val > 300) {
     feedback.dataset.tone = 'bad';
     setText(feedback, 'Thời gian nghỉ phải từ 0 đến 300 giây.');
+    showToast('Thời gian nghỉ phải từ 0 đến 300 giây.', 'error');
     return;
   }
   const clean = Math.round(val * 10) / 10;
@@ -651,6 +799,7 @@ function sendJsonCommand(event) {
   } catch {
     setText(feedback, 'Cú pháp JSON không hợp lệ.');
     feedback.hidden = false;
+    showToast('Cú pháp JSON không hợp lệ.', 'error');
     return;
   }
   const allowedJson = ['START', 'STOP', 'PUMP_ON', 'PUMP_OFF', 'RESET', 'SET_LIMIT', 'SET_DUTY', 'SET_REST', 'STRIP_ON', 'STRIP_BLINK', 'STRIP_OFF', 'BUZZER', 'MELODY', 'BUZZER_OFF'];
@@ -659,6 +808,7 @@ function sendJsonCommand(event) {
   if (!message || !keys.length || !validKeys || !allowedJson.includes(message.cmd)) {
     setText(feedback, 'Hỗ trợ: PUMP_ON, PUMP_OFF, START, STOP, RESET, SET_LIMIT, SET_DUTY, SET_REST, STRIP_ON, STRIP_BLINK, STRIP_OFF, BUZZER, MELODY, BUZZER_OFF.');
     feedback.hidden = false;
+    showToast('Lệnh JSON không được hỗ trợ hoặc có trường không hợp lệ.', 'error');
     return;
   }
   const extra = {};
@@ -693,6 +843,12 @@ async function pollCommands() {
         const detail = commandDetail(record);
         const labelName = actionLabels[job.action] || job.action;
         logEvent('PHẢN HỒI', `${labelName}: ${label}${detail ? ' — ' + detail : ''}`, tone === 'ok' ? 'ok' : (tone === 'bad' ? 'bad' : 'warn'));
+        if (record.status !== 'pending') {
+          const message = record.late_ack
+            ? `${labelName} được xác nhận muộn.`
+            : (record.status === 'confirmed' ? `${labelName} đã được thiết bị xác nhận.` : `${labelName}: ${label}${detail ? ' — ' + detail : ''}`);
+          showToast(message, record.status === 'confirmed' ? (record.late_ack ? 'info' : 'success') : 'error');
+        }
       }
     } catch {}
   }));
@@ -700,7 +856,7 @@ async function pollCommands() {
 }
 
 async function changeMode(mode) {
-  if (!currentRole || modeBusy || !service) return;
+  if (currentRole !== 'admin' || modeBusy || !service) return;
   const feedback = byId('mode-feedback');
   feedback.hidden = true;
   modeBusy = true;
@@ -765,7 +921,7 @@ function renderScheduleSnapshot(data) {
   }
   const scheduleRows = byId('schedule-rows');
   scheduleRows.replaceChildren();
-  if (!data.schedules.length) emptyScheduleRow(scheduleRows, 4, 'Chưa có lịch tưới.');
+  if (!data.schedules.length) emptyScheduleRow(scheduleRows, currentRole === 'admin' ? 4 : 3, 'Chưa có lịch tưới.');
   for (const item of data.schedules) {
     const row = scheduleRows.insertRow();
     const planned = row.insertCell();
@@ -781,19 +937,21 @@ function renderScheduleSnapshot(data) {
     badge.className = 'badge';
     setBadge(badge, item.enabled ? 'Đã bật' : 'Đã tắt', item.enabled ? 'ok' : 'quiet');
     row.insertCell().append(badge);
-    const actions = document.createElement('div');
-    actions.className = 'schedule-actions';
-    for (const [action, label] of [['set_enabled', item.enabled ? 'Tắt' : 'Bật'], ['remove', 'Xóa']]) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'btn btn-sm';
-      button.dataset.scheduleAction = action;
-      button.textContent = label;
-      button.setAttribute('aria-label', `${label} lịch ${item.time}`);
-      button.addEventListener('click', () => mutateSchedule({ action, id: item.id, ...(action === 'set_enabled' ? { enabled: !item.enabled } : {}) }));
-      actions.append(button);
+    if (currentRole === 'admin') {
+      const actions = document.createElement('div');
+      actions.className = 'schedule-actions';
+      for (const [action, label] of [['set_enabled', item.enabled ? 'Tắt' : 'Bật'], ['remove', 'Xóa']]) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn btn-sm';
+        button.dataset.scheduleAction = action;
+        button.textContent = label;
+        button.setAttribute('aria-label', `${label} lịch ${item.time}`);
+        button.addEventListener('click', () => mutateSchedule({ action, id: item.id, ...(action === 'set_enabled' ? { enabled: !item.enabled } : {}) }));
+        actions.append(button);
+      }
+      row.insertCell().append(actions);
     }
-    row.insertCell().append(actions);
   }
   const historyRows = byId('schedule-history');
   historyRows.replaceChildren();
@@ -874,7 +1032,7 @@ async function mutateSchedule(body) {
 
 async function saveAutoThresholds(event) {
   event.preventDefault();
-  if (!apiAvailable || !currentRole) return;
+  if (!apiAvailable || currentRole !== 'admin') return;
   const feedback = byId('threshold-feedback');
   feedback.hidden = true;
   const startTemp = Number(byId('auto-start-temp').value);
@@ -882,6 +1040,7 @@ async function saveAutoThresholds(event) {
   if (!Number.isFinite(startTemp) || !Number.isFinite(stopTemp) || stopTemp >= startTemp) {
     setText(feedback, 'Ngưỡng tắt phải nhỏ hơn ngưỡng bật.');
     feedback.hidden = false;
+    showToast('Ngưỡng tắt phải nhỏ hơn ngưỡng bật.', 'error');
     return;
   }
   try {
@@ -908,7 +1067,7 @@ async function saveAutoThresholds(event) {
 }
 
 async function triggerBackup() {
-  if (!apiAvailable || !currentRole) return;
+  if (!apiAvailable || currentRole !== 'admin') return;
   const btn = byId('run-backup');
   const out = byId('backup-result');
   btn.disabled = true;
@@ -933,7 +1092,7 @@ async function triggerBackup() {
     out.dataset.tone = 'bad';
     setText(out, reasons.api_no_response);
   } finally {
-    btn.disabled = !currentRole;
+    btn.disabled = currentRole !== 'admin';
   }
 }
 
@@ -960,7 +1119,7 @@ async function refreshDashboard() {
     ),
     pollCommands()
   ]);
-  if (device === selectedDevice) pollTimer = setTimeout(refreshDashboard, 2000);
+  if (currentRole && device === selectedDevice) pollTimer = setTimeout(refreshDashboard, 2000);
 }
 
 async function refreshHistory(showLoading = false) {
@@ -968,7 +1127,6 @@ async function refreshHistory(showLoading = false) {
   const version = ++historyRequest;
   if (showLoading) {
     history = null;
-    showAiot();
     drawHistory();
   }
   try {
@@ -979,60 +1137,7 @@ async function refreshHistory(showLoading = false) {
     if (version !== historyRequest) return;
     history = { availability: 'unavailable', samples: [] };
   }
-  showAiot();
   drawHistory();
-}
-
-const aiotLabels = {
-  normal: ['Bình thường', 'ok'], alert: ['Nhiệt độ bất thường', 'bad'],
-  warming: ['Đang lấy mốc', 'quiet'], invalid: ['Mẫu không hợp lệ', 'warn']
-};
-const celsius = value => number.format(value) + ' °C';
-const verdict = alert => alert ? 'phát hiện' : 'không phát hiện';
-
-function showAiot() {
-  const rows = history?.samples || [];
-  const last = rows.at(-1);
-  const ai = last?.aiot;
-  const count = rows.filter(r => r.aiot?.status === 'alert').length;
-  byId('aiot-count').hidden = !count;
-  setText(byId('aiot-count'), count + ' mẫu bất thường');
-  const stale = last && (history.end_ms - last.ts > 30_000 ||
-    (sample?.device_id === selectedDevice && sample.ts === last.ts && sample.availability === 'stale'));
-  const state = stale ? availability.stale : aiotLabels[ai?.status] || ['Chờ dữ liệu', 'quiet'];
-  setBadge(byId('aiot-status'), ...state);
-  const ready = !stale && ai?.expected_c != null;
-  setText(byId('aiot-detail'), ready
-    ? `${clock.format(last.ts)} · EWMA ${celsius(ai.expected_c)} · Lệch ${celsius(ai.residual_c)} · Ngưỡng ±${celsius(ai.threshold_c)}`
-    : (!stale && ai?.range_alert ? 'Nhiệt độ ngoài dải 0–60 °C' : ''));
-  setText(byId('aiot-forest'), ready
-    ? `Isolation Forest · ${ai.forest_score.toFixed(3)} (${ai.forest_alert ? 'nghi vấn' : 'ổn định'})` : '');
-  byId('aiot-demo').disabled = !history && byId('aiot-demo-result').hidden;
-}
-
-async function toggleDemo() {
-  const btn = byId('aiot-demo');
-  const panel = byId('aiot-demo-result');
-  const device = selectedDevice;
-  panel.hidden = !panel.hidden;
-  btn.setAttribute('aria-expanded', String(!panel.hidden));
-  setText(btn, panel.hidden ? 'Mô phỏng +6,5 °C' : 'Đóng mô phỏng');
-  if (panel.hidden) return;
-  setText(panel, 'Đang mô phỏng…');
-  try {
-    const res = await apiRequest('/api/aiot/demo?device=' + encodeURIComponent(device));
-    if (!res.ok || !res.data.simulated) throw new Error();
-    if (device !== selectedDevice) return;
-    const { temps, results, live_base } = res.data;
-    const spike = results[1];
-    const title = document.createElement('strong');
-    title.textContent = `MÔ PHỎNG · ${temps.map(celsius).join(' → ')}`;
-    panel.replaceChildren(title, ` · ${live_base ? 'Theo mẫu mới nhất' : 'Dùng nhiệt độ mẫu'}. Không lưu hay gửi lệnh.`,
-      document.createElement('br'), `Kiểm dải 0–60 °C ${verdict(spike.range_alert)} · ` +
-      `EWMA ${verdict(spike.status === 'alert')} · Isolation Forest ${verdict(spike.forest_alert)}`);
-  } catch {
-    setText(panel, 'Không chạy được mô phỏng. Hãy kiểm tra kết nối và đăng nhập.');
-  }
 }
 
 function historyBounds(values, field) {
@@ -1055,7 +1160,7 @@ function chartPalette() {
   };
 }
 
-function drawSeries(rows, bounds, top, bottom, field, unit, color, palette) {
+function drawSeries(context, rows, bounds, top, bottom, field, unit, color, palette) {
   const usable = rows.filter(row => validValue(row, field)).map(row => row[field]);
   if (!usable.length) {
     context.fillStyle = palette.axis;
@@ -1093,8 +1198,7 @@ function drawSeries(rows, bounds, top, bottom, field, unit, color, palette) {
     }
     const point = {
       x: bounds.left + (row.ts - bounds.start) * bounds.scale,
-      y: bottom - (row[field] - low) / (high - low) * (bottom - top),
-      alert: field === 'temp' && row.aiot?.status === 'alert'
+      y: bottom - (row[field] - low) / (high - low) * (bottom - top)
     };
     if (lastTime !== null && row.ts - lastTime > 30_000) {
       if (current.length) runs.push(current);
@@ -1151,70 +1255,61 @@ function drawSeries(rows, bounds, top, bottom, field, unit, color, palette) {
   context.arc(latest.x, latest.y, 3.6, 0, 2 * Math.PI);
   context.fill();
   context.stroke();
-  context.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent-bad');
-  for (const run of runs) for (const point of run) {
-    if (!point.alert) continue;
-    context.beginPath();
-    context.arc(point.x, point.y, 4.5, 0, 2 * Math.PI);
-    context.fill();
-    context.stroke();
-  }
   context.restore();
 }
 
 function drawHistory() {
   const rows = history?.samples || [];
-  const empty = byId('chart-empty');
-  byId('chart-tooltip').hidden = true;
-  empty.hidden = rows.length > 0;
-  if (!rows.length) {
-    const text = !currentRole
-      ? 'Phiên làm việc chưa được xác thực.'
-      : (!history ? 'Đang tải dữ liệu lịch sử…'
-        : (history.availability === 'unavailable' ? 'Không đọc được dữ liệu lịch sử.'
-          : `Chưa có mẫu đo của ${selectedDevice} trong ${minutes} phút vừa qua.`));
-    setText(empty, text);
-  }
   setText(byId('sample-count'), rows.length ? number.format(rows.length) + ' mẫu' : '');
   byId('export-csv').disabled = rows.length === 0;
-
-  const width = canvas.clientWidth;
-  const height = canvas.clientHeight;
-  if (!context || width <= 0 || height <= 0) return;
-  const ratio = window.devicePixelRatio || 1;
-  canvas.width = Math.round(width * ratio);
-  canvas.height = Math.round(height * ratio);
-  context.setTransform(ratio, 0, 0, ratio, 0, 0);
-  chartBounds = null;
-  if (!rows.length) return;
   const palette = chartPalette();
-  const left = 48;
-  const right = width - 14;
-  const start = history.start_ms;
-  const span = history.end_ms - start;
-  chartBounds = { left, right, start, scale: (right - left) / span };
-  context.font = '11px "Cascadia Mono", Consolas, ui-monospace, monospace';
-  context.textBaseline = 'middle';
-  const middle = (height - 22) / 2;
-  drawSeries(rows, chartBounds, 14, middle - 10, 'temp', '°', palette.temp, palette);
-  drawSeries(rows, chartBounds, middle + 14, height - 30, 'hum', '%', palette.hum, palette);
-  context.fillStyle = palette.axis;
-  const positions = width > 430 ? [0, 1 / 3, 2 / 3, 1] : [0, 0.5, 1];
-  for (const fraction of positions) {
-    context.textAlign = fraction === 0 ? 'left' : (fraction === 1 ? 'right' : 'center');
-    context.fillText(axisClock.format(start + span * fraction), left + (right - left) * fraction, height - 12);
+  const emptyText = !currentRole ? 'Phiên làm việc chưa được xác thực.'
+    : (!history ? 'Đang tải dữ liệu lịch sử…'
+      : (history.availability === 'unavailable' ? 'Không đọc được dữ liệu lịch sử.'
+        : `Chưa có mẫu đo của ${selectedDevice} trong ${minutes} phút vừa qua.`));
+  for (const chart of charts) {
+    const { canvas, context, empty, tooltip, field, unit } = chart;
+    chart.bounds = null;
+    tooltip.hidden = true;
+    empty.hidden = rows.length > 0;
+    if (!rows.length) setText(empty, emptyText);
+
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!context || width <= 0 || height <= 0) continue;
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (!rows.length) continue;
+
+    const left = 58;
+    const right = width - 14;
+    const start = history.start_ms;
+    const span = history.end_ms - start;
+    if (span <= 0 || right <= left) continue;
+    chart.bounds = { left, right, start, scale: (right - left) / span };
+    context.font = '11px "Cascadia Mono", Consolas, ui-monospace, monospace';
+    context.textBaseline = 'middle';
+    drawSeries(context, rows, chart.bounds, 14, height - 30, field, unit, palette[field], palette);
+    context.fillStyle = palette.axis;
+    const positions = width > 430 ? [0, 1 / 3, 2 / 3, 1] : [0, 0.5, 1];
+    for (const fraction of positions) {
+      context.textAlign = fraction === 0 ? 'left' : (fraction === 1 ? 'right' : 'center');
+      context.fillText(axisClock.format(start + span * fraction), left + (right - left) * fraction, height - 12);
+    }
   }
 }
 
-function showChartPoint(event) {
-  if (!chartBounds) return;
-  const tooltip = byId('chart-tooltip');
+function showChartPoint(event, chart) {
+  const { bounds, tooltip, canvas, field, label, unit } = chart;
+  if (!bounds) return;
   const x = event.offsetX;
-  if (x < chartBounds.left || x > chartBounds.right) {
+  if (x < bounds.left || x > bounds.right) {
     tooltip.hidden = true;
     return;
   }
-  const time = chartBounds.start + (x - chartBounds.left) / chartBounds.scale;
+  const time = bounds.start + (x - bounds.left) / bounds.scale;
   const rows = history.samples;
   let low = 0;
   let high = rows.length - 1;
@@ -1228,10 +1323,8 @@ function showChartPoint(event) {
     tooltip.hidden = true;
     return;
   }
-  const temp = validValue(nearest, 'temp') ? number.format(nearest.temp) + ' °C' : '—';
-  const hum = validValue(nearest, 'hum') ? number.format(nearest.hum) + ' %' : '—';
-  const warning = nearest.aiot?.status === 'alert' ? '\nAIoT · Nhiệt độ bất thường' : '';
-  setText(tooltip, clock.format(nearest.ts) + '\nNhiệt độ ' + temp + ' · Độ ẩm ' + hum + warning);
+  const value = validValue(nearest, field) ? number.format(nearest[field]) + ' ' + unit : '—';
+  setText(tooltip, clock.format(nearest.ts) + '\n' + label + ': ' + value);
   tooltip.hidden = false;
   tooltip.style.left = Math.max(5, Math.min(x + 9, canvas.clientWidth - tooltip.offsetWidth - 6)) + 'px';
 }
@@ -1252,7 +1345,7 @@ function csvText(value) {
 
 function exportCsv() {
   if (!history?.samples.length) return;
-  const rows = ['received_at_utc,device_id,temp_c,temp_valid,hum_percent,hum_valid,rain_binary,rain_valid,boot_id,seq,aiot_status,ewma_expected_c,forest_score,forest_alert'];
+  const rows = ['received_at_utc,device_id,temp_c,temp_valid,hum_percent,hum_valid,rain_binary,rain_valid,boot_id,seq'];
   for (const row of history.samples) {
     rows.push([
       new Date(row.ts).toISOString(),
@@ -1263,8 +1356,7 @@ function exportCsv() {
       validValue(row, 'hum') ? 1 : 0,
       Number.isFinite(row.rain) ? row.rain : '',
       validValue(row, 'rain') ? 1 : 0,
-      csvText(row.boot_id), row.seq, row.aiot?.status, row.aiot?.expected_c,
-      row.aiot?.forest_score, row.aiot?.forest_alert
+      csvText(row.boot_id), row.seq
     ].join(','));
   }
   triggerDownload(`nha-kinh-${selectedDevice}-${minutes}phut.csv`, rows.join('\r\n') + '\r\n');
@@ -1279,6 +1371,177 @@ function exportEventsCsv() {
   triggerDownload('nhat-ky-hoat-dong-nha-kinh.csv', rows.join('\r\n') + '\r\n');
 }
 
+function accountFeedback(id, message, tone = 'quiet') {
+  const el = byId(id);
+  setText(el, message);
+  el.dataset.tone = tone;
+  el.hidden = !message;
+}
+
+function accountError(res) {
+  const errors = {
+    invalid_input: 'Thông tin tài khoản chưa hợp lệ.',
+    username_taken: 'Tên đăng nhập đã được sử dụng.',
+    account_not_found: 'Tài khoản không còn tồn tại.',
+    protected_account: 'Không thể thay đổi tài khoản quản trị hệ thống.',
+    forbidden: 'Bạn không có quyền quản lý tài khoản.'
+  };
+  return errors[res.data?.error] || res.data?.detail || 'Không thực hiện được yêu cầu.';
+}
+
+function renderAccounts() {
+  const rows = byId('account-rows');
+  rows.replaceChildren();
+  if (!accounts.length) emptyScheduleRow(rows, 4, 'Chưa có tài khoản nào.');
+  const canEdit = accountPermissions.has('accounts.write');
+  for (const account of accounts) {
+    const row = rows.insertRow();
+    row.insertCell().textContent = account.username;
+    row.insertCell().textContent = account.role === 'admin' ? 'Quản trị viên' : 'Người vận hành';
+    const status = document.createElement('span');
+    status.className = 'badge';
+    setBadge(status, account.enabled ? 'Hoạt động' : 'Đã khóa', account.enabled ? 'ok' : 'quiet');
+    row.insertCell().append(status);
+    const actionCell = row.insertCell();
+    if (account.role === 'admin') {
+      actionCell.textContent = 'Tài khoản hệ thống';
+      continue;
+    }
+    if (!canEdit) {
+      actionCell.textContent = '—';
+      continue;
+    }
+    const actions = document.createElement('div');
+    actions.className = 'account-actions';
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'btn btn-sm';
+    edit.textContent = 'Sửa';
+    edit.setAttribute('aria-label', `Sửa tài khoản ${account.username}`);
+    edit.disabled = accountsSaving;
+    edit.addEventListener('click', () => openAccountEditor(account));
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'btn btn-sm btn-stop';
+    remove.textContent = 'Xóa';
+    remove.setAttribute('aria-label', `Xóa tài khoản ${account.username}`);
+    remove.disabled = accountsSaving;
+    remove.addEventListener('click', () => deleteAccount(account));
+    actions.append(edit, remove);
+    actionCell.append(actions);
+  }
+}
+
+async function refreshAccounts() {
+  if (!canManageAccounts()) return;
+  const request = ++accountsRequest;
+  try {
+    const res = await apiRequest('/api/accounts');
+    if (request !== accountsRequest || !canManageAccounts()) return;
+    if (!res.ok || !Array.isArray(res.data.accounts)) {
+      accountFeedback('accounts-feedback', accountError(res), 'bad');
+      return;
+    }
+    accounts = res.data.accounts;
+    renderAccounts();
+  } catch {
+    if (request === accountsRequest) accountFeedback('accounts-feedback', 'Không tải được tài khoản. Hãy thử lại.', 'bad');
+  }
+}
+
+function openAccountEditor(account = null) {
+  if (!canManageAccounts() || !accountPermissions.has('accounts.write') || accountsSaving) return;
+  editingAccount = account;
+  const existing = Boolean(account);
+  setText(byId('account-editor-title'), existing ? 'Sửa tài khoản' : 'Thêm tài khoản');
+  setText(byId('account-editor-desc'), existing ? `Cập nhật quyền đăng nhập của ${account.username}.` : 'Tạo tài khoản người vận hành mới.');
+  byId('account-form').reset();
+  byId('account-username').value = account?.username || '';
+  byId('account-password').required = !existing;
+  byId('account-enabled').checked = account?.enabled ?? true;
+  byId('account-status-field').hidden = !existing;
+  setText(byId('account-password-help'), existing ? 'Để trống nếu giữ mật khẩu hiện tại; mật khẩu mới ít nhất 10 ký tự.' : 'Ít nhất 10 ký tự.');
+  accountFeedback('account-form-feedback', '');
+  byId('account-editor').hidden = false;
+  byId('account-username').focus();
+}
+
+function closeAccountEditor() {
+  byId('account-editor').hidden = true;
+  byId('account-form').reset();
+  editingAccount = null;
+  accountFeedback('account-form-feedback', '');
+}
+
+function setAccountBusy(busy) {
+  accountsSaving = busy;
+  for (const el of document.querySelectorAll('#account-form input, #account-form button, #account-add, .account-actions button')) {
+    el.disabled = busy;
+  }
+}
+
+async function saveAccount(event) {
+  event.preventDefault();
+  if (!canManageAccounts() || !accountPermissions.has('accounts.write') || accountsSaving) return;
+  const username = byId('account-username').value.trim();
+  const password = byId('account-password').value;
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]{2,31}$/.test(username) ||
+      ((!editingAccount || password) && (password.length < 10 || !password.trim()))) {
+    accountFeedback('account-form-feedback', 'Kiểm tra tên đăng nhập và mật khẩu ít nhất 10 ký tự.', 'bad');
+    showToast('Kiểm tra tên đăng nhập và mật khẩu ít nhất 10 ký tự.', 'error');
+    return;
+  }
+  const editing = editingAccount;
+  const body = editing ? { username, enabled: byId('account-enabled').checked } : { username, role: 'operator' };
+  if (password) body.password = password;
+  const path = editing ? '/api/accounts/' + encodeURIComponent(editing.id) : '/api/accounts';
+  setAccountBusy(true);
+  accountFeedback('account-form-feedback', '');
+  try {
+    const res = await apiRequest(path, { method: editing ? 'PUT' : 'POST', body });
+    if (!res.ok) {
+      accountFeedback('account-form-feedback', accountError(res), 'bad');
+      return;
+    }
+    closeAccountEditor();
+    accountFeedback('accounts-feedback', editing ? 'Đã cập nhật tài khoản.' : 'Đã tạo tài khoản người vận hành.', 'ok');
+    logEvent('TÀI KHOẢN', `${editing ? 'Cập nhật' : 'Tạo'} tài khoản ${username}.`, 'ok');
+    await refreshAccounts();
+  } catch {
+    accountFeedback('account-form-feedback', reasons.api_no_response, 'bad');
+  } finally {
+    setAccountBusy(false);
+  }
+}
+
+async function deleteAccount(account) {
+  if (!canManageAccounts() || !accountPermissions.has('accounts.write') || accountsSaving || account.role === 'admin') return;
+  if (!window.confirm(`Xóa tài khoản "${account.username}"? Người này sẽ không thể đăng nhập.`)) return;
+  setAccountBusy(true);
+  try {
+    const res = await apiRequest('/api/accounts/' + encodeURIComponent(account.id), { method: 'DELETE' });
+    if (!res.ok) {
+      accountFeedback('accounts-feedback', accountError(res), 'bad');
+      return;
+    }
+    if (editingAccount?.id === account.id) closeAccountEditor();
+    accountFeedback('accounts-feedback', `Đã xóa tài khoản ${account.username}.`, 'ok');
+    logEvent('TÀI KHOẢN', `Xóa tài khoản ${account.username}.`, 'ok');
+    await refreshAccounts();
+  } catch {
+    accountFeedback('accounts-feedback', reasons.api_no_response, 'bad');
+  } finally {
+    setAccountBusy(false);
+  }
+}
+
+window.addEventListener('hashchange', () => {
+  if (currentRole) showPage(location.hash.slice(1) || 'overview');
+});
+byId('account-add').addEventListener('click', () => openAccountEditor());
+byId('account-cancel').addEventListener('click', closeAccountEditor);
+byId('account-form').addEventListener('submit', saveAccount);
+
 for (const btn of document.querySelectorAll('[data-log-tab]')) {
   btn.addEventListener('click', () => {
     activeLogTab = btn.dataset.logTab;
@@ -1292,7 +1555,6 @@ for (const btn of document.querySelectorAll('[data-log-tab]')) {
 }
 
 byId('device-select')?.addEventListener('change', (e) => {
-  if (!byId('aiot-demo-result').hidden) toggleDemo();
   selectedDevice = e.target.value;
   lastAvailability = null;
   setText(byId('device'), selectedDevice);
@@ -1309,7 +1571,10 @@ byId('schedule-form')?.addEventListener('submit', event => {
   event.preventDefault();
   const time = byId('schedule-time').value;
   const duration = Number(byId('schedule-duration').value);
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time) || !Number.isInteger(duration) || duration < 3 || duration > 300) return;
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time) || !Number.isInteger(duration) || duration < 3 || duration > 300) {
+    showToast('Giờ tưới hoặc thời lượng chưa hợp lệ.', 'error');
+    return;
+  }
   mutateSchedule({ action: 'add', time, duration_sec: duration });
 });
 byId('pump-limit-form')?.addEventListener('submit', (e) => {
@@ -1327,7 +1592,6 @@ byId('run-backup')?.addEventListener('click', triggerBackup);
 byId('logout')?.addEventListener('click', logoutSession);
 byId('json-form')?.addEventListener('submit', sendJsonCommand);
 byId('export-csv')?.addEventListener('click', exportCsv);
-byId('aiot-demo').addEventListener('click', toggleDemo);
 byId('export-events')?.addEventListener('click', exportEventsCsv);
 
 for (const btn of document.querySelectorAll('[data-command]')) {
@@ -1358,14 +1622,17 @@ byId('copy-payload').addEventListener('click', async () => {
   status.hidden = false;
 });
 
-canvas.addEventListener('pointermove', showChartPoint);
-canvas.addEventListener('pointerleave', () => { byId('chart-tooltip').hidden = true; });
+for (const chart of charts) {
+  chart.canvas.addEventListener('pointermove', event => showChartPoint(event, chart));
+  chart.canvas.addEventListener('pointerleave', () => { chart.tooltip.hidden = true; });
+}
 
 renderActivityLog();
 renderPayload();
 
 if (apiAvailable) {
-  new ResizeObserver(drawHistory).observe(canvas.parentElement);
+  const resizeObserver = new ResizeObserver(drawHistory);
+  for (const chart of charts) resizeObserver.observe(chart.canvas.parentElement);
   setInterval(updateRelativeAge, 1_000);
   restoreSession();
 }

@@ -16,6 +16,9 @@ import time
 
 TH10 = Path(__file__).resolve().parents[1]
 VN_TZ = timezone(timedelta(hours=7))
+sys.path.insert(0, str(TH10))
+
+from services.web_accounts import accounts_initialized  # noqa: E402
 
 
 def read_secret(name, min_length=1):
@@ -79,6 +82,9 @@ def main():
         )}
         if credentials["TH10_OPERATOR_TOKEN"] == credentials["TH10_ADMIN_TOKEN"]:
             raise ValueError("Token Operator và Admin phải khác nhau")
+        if not accounts_initialized(TH10 / "data" / "accounts.db"):
+            credentials["TH10_ADMIN_PASSWORD"] = read_secret("TH10_ADMIN_PASSWORD", 10)
+            credentials["TH10_OPERATOR_PASSWORD"] = read_secret("TH10_OPERATOR_PASSWORD", 10)
         env = {**os.environ, **credentials, "PYTHONUNBUFFERED": "1", "PYTHONUTF8": "1"}
         env["TH5_MQTT_PASSWORD"] = credentials["TH10_INGEST_PASSWORD"]
         python = sys.executable

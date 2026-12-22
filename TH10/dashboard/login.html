@@ -3,153 +3,153 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#12261e">
-  <title>Đăng nhập - Trung tâm Nhà kính</title>
+  <meta name="theme-color" content="#15372b">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <title>Đăng nhập - Nhà kính IoT</title>
   <style>
     :root {
       color-scheme: light;
-      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-      color: #13221b;
-      background: #eef2ee;
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #182920;
+      background: #f1f5f1;
+      --brand: #16654a;
+      --muted: #60736a;
+      --border: #d4ded6;
     }
-    * { box-sizing: border-box; }
-    body {
-      min-height: 100vh;
-      margin: 0;
-      display: grid;
-      place-items: center;
-      padding: 1rem;
-      background:
-        radial-gradient(circle at 20% 10%, rgba(60, 166, 124, .18), transparent 30rem),
-        linear-gradient(135deg, #eef4ef, #e5ece7);
-    }
-    .login-card {
-      width: min(420px, 100%);
-      padding: 2rem;
-      border: 1px solid #d0ddd5;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, .96);
-      box-shadow: 0 18px 45px -24px rgba(18, 38, 30, .38);
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: .8rem;
-      margin-bottom: 1.4rem;
-    }
-    .brand-mark {
-      width: 46px;
-      height: 46px;
-      display: grid;
-      place-items: center;
-      border-radius: 12px;
-      color: #fff;
-      background: linear-gradient(145deg, #27916c, #145941);
-      font-size: 1.35rem;
-    }
-    h1 { margin: 0; font-size: 1.25rem; }
-    .subtitle { margin: .25rem 0 0; color: #64766d; font-size: .86rem; }
-    label {
-      display: block;
-      margin-bottom: .45rem;
-      font-size: .86rem;
-      font-weight: 700;
-    }
-    input {
-      width: 100%;
-      min-height: 46px;
-      padding: .68rem .8rem;
-      border: 1px solid #bac9c0;
-      border-radius: 9px;
-      font: inherit;
-    }
-    input:focus {
-      outline: 2px solid #16654a;
-      outline-offset: 2px;
-      border-color: #16654a;
-    }
-    button {
-      width: 100%;
-      min-height: 46px;
-      margin-top: .8rem;
-      border: 0;
-      border-radius: 9px;
-      color: #fff;
-      background: #16654a;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button:hover { background: #104e39; }
-    button:disabled { cursor: wait; opacity: .65; }
-    .feedback {
-      min-height: 2.2rem;
-      margin: .8rem 0 0;
-      color: #b8233c;
-      font-size: .84rem;
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; }
+    .login-layout { width: min(900px, 100%); display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); background: #fff; border: 1px solid var(--border); border-radius: 20px; overflow: hidden; box-shadow: 0 12px 38px rgba(26, 57, 41, .08); }
+    .brand-panel { min-height: 500px; padding: 2.6rem 2.5rem; color: #f5fbf6; background: #15372b; display: flex; flex-direction: column; justify-content: space-between; }
+    .brand { display: flex; gap: .75rem; align-items: center; }
+    .brand img { width: 46px; height: 46px; border-radius: 12px; }
+    .brand strong { display: block; font-size: 1.12rem; font-weight: 700; }
+    .brand small { display: block; margin-top: .16rem; color: #b2d2c0; font-size: .75rem; }
+    .brand-copy h1 { margin: 0; max-width: 285px; font-size: 2.15rem; line-height: 1.28; letter-spacing: -.04em; font-weight: 720; }
+    .brand-copy p { margin: 1rem 0 0; max-width: 290px; color: #c7dfd1; font-size: .92rem; line-height: 1.6; }
+    .brand-foot { color: #b2d2c0; font-size: .78rem; }
+    .login-panel { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 3rem 3.25rem; }
+    h2 { font-size: 1.9rem; letter-spacing: -.035em; margin: 0; font-weight: 730; }
+    .subtitle { color: var(--muted); font-size: .89rem; margin: .45rem 0 1.7rem; line-height: 1.45; }
+    .field { margin-bottom: 1.2rem; }
+    label { display: block; font-size: .85rem; font-weight: 650; margin-bottom: .42rem; }
+    input { width: 100%; min-height: 46px; padding: .65rem .8rem; border-radius: 8px; border: 1px solid #bccbc0; font: inherit; color: #182920; background: #fff; }
+    input::placeholder { color: #88988d; }
+    :is(input,button,a):focus-visible { outline: 2px solid #16654a; outline-offset: 3px; }
+    .password-wrap { position: relative; }
+    .password-wrap input { padding-right: 4rem; }
+    .password-toggle { font: inherit; position: absolute; right: .45rem; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: var(--brand); padding: .4rem; border-radius: 5px; font-size: .77rem; font-weight: 650; cursor: pointer; }
+    .submit { width: 100%; min-height: 47px; margin-top: .15rem; border: 1px solid var(--brand); border-radius: 8px; color: #fff; background: var(--brand); font: inherit; font-size: .92rem; font-weight: 700; cursor: pointer; }
+    .submit:hover { background: #104e39; }
+    .submit:disabled { opacity: .65; cursor: wait; }
+    .feedback { padding: .55rem .7rem; margin: .8rem 0 0; min-height: 0; background: #fdeef0; color: #9c2637; font-size: .84rem; line-height: 1.45; border-radius: 7px; }
+    .feedback[hidden] { display: none; }
+    .login-footer { display: flex; flex-wrap: wrap; gap: .5rem 1rem; padding-top: 1rem; margin-top: 1.6rem; border-top: 1px solid #e6ebe6; font-size: .78rem; }
+    .login-footer a { color: var(--brand); font-weight: 600; text-decoration: none; }
+    .login-footer a:hover { text-decoration: underline; }
+    @media (max-width: 690px) {
+      body { padding: 1rem; }
+      .login-layout { grid-template-columns: 1fr; max-width: 440px; }
+      .brand-panel { min-height: 0; padding: 1.2rem 1.5rem; }
+      .brand-copy, .brand-foot { display: none; }
+      .login-panel { padding: 1.9rem 1.5rem 2rem; }
     }
   </style>
 </head>
 <body>
-  <main class="login-card">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">GH</div>
-      <div>
-        <h1>Trung tâm Nhà kính</h1>
-        <p class="subtitle">Giám sát &amp; điều khiển an toàn</p>
+  <main class="login-layout">
+    <section class="brand-panel" aria-label="Nhà kính IoT">
+      <div class="brand"><img src="/icon.svg" alt=""><div><strong>Nhà kính IoT</strong><small>Trung tâm điều khiển</small></div></div>
+      <div class="brand-copy"><h1>Quản lý nhà kính từ một nơi.</h1><p>Theo dõi tình trạng môi trường, điều khiển thiết bị và quản lý lịch tưới.</p></div>
+      <span class="brand-foot">Hệ thống giám sát nhà kính TH10</span>
+    </section>
+    <section class="login-panel" aria-labelledby="login-heading">
+      <h2 id="login-heading">Đăng nhập</h2>
+      <p class="subtitle">Sử dụng tài khoản được cấp để truy cập hệ thống.</p>
+      <form id="login-form">
+        <div class="field">
+          <label for="username">Tên đăng nhập</label>
+          <input type="text" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Nhập tên đăng nhập" required maxlength="32">
+        </div>
+        <div class="field">
+          <label for="password">Mật khẩu</label>
+          <div class="password-wrap">
+            <input type="password" id="password" name="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required maxlength="128">
+            <button type="button" class="password-toggle" id="password-toggle" aria-controls="password" aria-pressed="false">Hiện</button>
+          </div>
+        </div>
+        <button id="login-button" class="submit" type="submit">Đăng nhập</button>
+        <p class="feedback" id="login-feedback" role="alert" hidden></p>
+      </form>
+      <div class="login-footer">
+        <a href="/ca.crt">Tải chứng chỉ HTTPS</a>
       </div>
-    </div>
-    <form id="login-form">
-      <label for="token">Mã truy cập phiên</label>
-      <input id="token" type="password" autocomplete="current-password" placeholder="Nhập mã vận hành hoặc quản trị" required>
-      <button id="login-button" type="submit">Đăng nhập</button>
-    </form>
-    <p class="feedback" id="login-feedback" role="alert"></p>
+    </section>
   </main>
   <script>
     'use strict';
     const form = document.getElementById('login-form');
-    const input = document.getElementById('token');
+    const username = document.getElementById('username');
+    const password = document.getElementById('password');
+    const toggle = document.getElementById('password-toggle');
     const button = document.getElementById('login-button');
     const feedback = document.getElementById('login-feedback');
-    const savedToken = sessionStorage.getItem('greenhouse_token');
+    const isMobile = window.matchMedia('(max-width: 760px)').matches ||
+      (window.innerWidth < 1200 &&
+        ((navigator.userAgentData && navigator.userAgentData.mobile === true) ||
+          /Android|iPhone|iPod|Mobile/i.test(navigator.userAgent)));
+    const requestedNext = new URLSearchParams(location.search).get('next');
+    const allowedNext = /^\/#(overview|history|control|schedule|journal|admin|accounts)$/;
+    const targetPath = isMobile ? '/mobile.html' :
+      (requestedNext === '/mobile.html' ? '/' :
+        (allowedNext.test(requestedNext || '') ? requestedNext : '/'));
+    const clientTag = isMobile ? 'mobile-pwa' : 'web-dashboard';
 
-    async function verifyToken(token) {
-      const response = await fetch('/api/whoami', {
-        headers: { Authorization: 'Bearer ' + token },
-        cache: 'no-store',
-        signal: AbortSignal.timeout(5000)
-      });
-      return response;
+    function showError(message) {
+      feedback.textContent = message;
+      feedback.hidden = !message;
     }
 
-    if (savedToken) {
-      verifyToken(savedToken).then(response => {
-        if (response.ok) location.replace('/');
-      }).catch(() => {});
-    }
+    toggle.addEventListener('click', () => {
+      const visible = password.type === 'password';
+      password.type = visible ? 'text' : 'password';
+      toggle.textContent = visible ? 'Ẩn' : 'Hiện';
+      toggle.setAttribute('aria-pressed', String(visible));
+    });
+
+    fetch('/api/whoami', {
+      headers: { 'X-Client-Platform': clientTag }, credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(5000)
+    }).then(response => {
+      if (response.ok) location.replace(targetPath);
+    }).catch(() => {});
 
     form.addEventListener('submit', async event => {
       event.preventDefault();
-      if (!input.reportValidity()) return;
-      const token = input.value.trim();
-      feedback.textContent = '';
+      if (!form.reportValidity()) return;
+      showError('');
       button.disabled = true;
-      button.textContent = 'Đang xác thực…';
+      button.textContent = 'Đang đăng nhập…';
       try {
-        const response = await verifyToken(token);
+        const response = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Client-Platform': clientTag },
+          body: JSON.stringify({ username: username.value.trim(), password: password.value }),
+          credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(5000)
+        });
         if (response.status === 401) {
-          feedback.textContent = 'Mã truy cập không hợp lệ.';
-          input.select();
+          showError('Tên đăng nhập hoặc mật khẩu không đúng.');
+          password.select();
           return;
         }
         if (!response.ok) {
-          feedback.textContent = 'Máy chủ không thể xác thực phiên.';
+          const data = await response.json().catch(() => ({}));
+          showError(data.detail || 'Máy chủ chưa thể đăng nhập. Hãy thử lại.');
           return;
         }
-        sessionStorage.setItem('greenhouse_token', token);
-        location.replace('/');
+        password.value = '';
+        location.replace(targetPath);
       } catch {
-        feedback.textContent = 'Không kết nối được đến máy chủ.';
+        showError('Không kết nối được đến máy chủ. Hãy kiểm tra kết nối và thử lại.');
       } finally {
         button.disabled = false;
         button.textContent = 'Đăng nhập';

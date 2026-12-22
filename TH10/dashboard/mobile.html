@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12261e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <title>Nhà kính IoT · Ứng dụng Di động</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef3ef;
+      --card: #ffffff;
+      --well: #f4f7f5;
+      --head: #12261e;
+      --ink: #13221b;
+      --sub: #4d5f57;
+      --muted: #687a71;
+      --border: #d5dfd8;
+      --brand: #16654a;
+      --brand-soft: #e3f4ed;
+      --ok: #146c4e;
+      --warn: #a66508;
+      --bad: #b8233c;
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0 auto;
+      max-width: 560px;
+      min-height: 100vh;
+      padding: 0 0 5.2rem;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, input, select { font: inherit; }
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: .85rem 1rem .75rem;
+      background: linear-gradient(135deg, #11241c, #18362a);
+      color: #f4f9f6;
+      box-shadow: 0 8px 20px -12px rgba(10, 25, 19, .55);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .6rem;
+    }
+    .title-wrap h1 { margin: 0; font-size: 1.05rem; letter-spacing: -.01em; }
+    .title-wrap p { margin: .15rem 0 0; font-size: .76rem; color: #b5cbc0; }
+    .header-badges { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .55rem; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: .22rem .58rem;
+      border-radius: 999px;
+      font-size: .73rem;
+      font-weight: 700;
+      background: rgba(255,255,255,.12);
+      color: #e9f4ef;
+    }
+    .pill[data-tone="ok"] { background: #dcf5ea; color: #0f573e; }
+    .pill[data-tone="warn"] { background: #fef1d6; color: #834e04; }
+    .pill[data-tone="bad"] { background: #fde6ea; color: #9c1930; }
+    .toolbar {
+      display: flex;
+      gap: .5rem;
+      margin-top: .6rem;
+      align-items: center;
+    }
+    .toolbar select {
+      flex: 1;
+      min-height: 38px;
+      padding: .35rem .6rem;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,.22);
+      background: rgba(255,255,255,.1);
+      color: #fff;
+      font-size: .84rem;
+    }
+    .toolbar select option { color: #13221b; background: #fff; }
+    .btn-ghost {
+      min-height: 38px;
+      padding: .35rem .7rem;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,.24);
+      background: rgba(255,255,255,.08);
+      color: #f4f9f6;
+      font-size: .78rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    .alert-banner {
+      margin: .75rem .85rem 0;
+      padding: .68rem .85rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: .82rem;
+      line-height: 1.4;
+    }
+    .alert-banner[data-tone="ok"] { background: #e6f6ee; border-color: #addbc5; color: #10523b; }
+    .alert-banner[data-tone="warn"] { background: #fef4dd; border-color: #ebd091; color: #7e4b05; }
+    .alert-banner[data-tone="bad"] { background: #fde9ed; border-color: #edb4c0; color: #961a30; }
+    main { padding: .75rem .85rem; }
+    .view-section { display: flex; flex-direction: column; gap: .75rem; }
+    .card {
+      padding: .9rem;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      box-shadow: 0 3px 10px -6px rgba(18, 38, 30, .14);
+    }
+    .card h2 { margin: 0 0 .55rem; font-size: .92rem; color: var(--sub); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .65rem;
+    }
+    .kpi-box {
+      padding: .8rem;
+      border-radius: 12px;
+      background: var(--well);
+      border: 1px solid var(--border);
+    }
+    .kpi-label { font-size: .76rem; color: var(--muted); font-weight: 600; }
+    .kpi-num { margin: .25rem 0 .15rem; font-size: 1.55rem; font-weight: 800; letter-spacing: -.02em; }
+    .kpi-num.temp { color: #c4451f; }
+    .kpi-num.hum { color: #0f6780; }
+    .kpi-sub { margin: 0; font-size: .74rem; color: var(--sub); }
+    canvas {
+      width: 100%;
+      height: 175px;
+      display: block;
+      border-radius: 10px;
+      background: #f9fbf9;
+      border: 1px solid #e1e8e3;
+    }
+    .seg-row { display: flex; gap: .4rem; margin-bottom: .55rem; }
+    .seg-btn {
+      flex: 1;
+      min-height: 38px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--well);
+      font-weight: 700;
+      font-size: .8rem;
+      color: var(--sub);
+    }
+    .seg-btn.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
+    .btn-touch {
+      min-height: 52px;
+      padding: .65rem .8rem;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--well);
+      color: var(--ink);
+      font-weight: 750;
+      font-size: .88rem;
+    }
+    .btn-touch.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .btn-touch.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+    .btn-touch.warn { background: #fef1d6; border-color: #e4be70; color: #7b4804; }
+    .btn-touch:disabled { opacity: .45; }
+    .ack-box {
+      margin-top: .65rem;
+      padding: .72rem;
+      border-radius: 10px;
+      background: var(--well);
+      border-left: 4px solid var(--brand);
+      font-size: .8rem;
+      line-height: 1.45;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: .45rem;
+      align-items: end;
+      margin-top: .5rem;
+    }
+    .field-row label { display: block; font-size: .75rem; font-weight: 600; color: var(--sub); }
+    .field-row input {
+      width: 100%;
+      min-height: 42px;
+      margin-top: .2rem;
+      padding: .4rem .55rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .btn-apply {
+      min-height: 42px;
+      padding: 0 .85rem;
+      border-radius: 8px;
+      border: 0;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 700;
+      font-size: .82rem;
+    }
+    .list-clean { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .45rem; }
+    .list-item {
+      padding: .6rem .7rem;
+      border-radius: 10px;
+      background: var(--well);
+      border: 1px solid var(--border);
+      font-size: .79rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .5rem;
+    }
+    .mono { font-family: "Cascadia Mono", "Consolas", monospace; font-size: .74rem; }
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      max-width: 560px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom);
+      box-shadow: 0 -6px 18px -10px rgba(18, 38, 30, .2);
+    }
+    .bottom-nav.has-admin { grid-template-columns: repeat(5, 1fr); }
+    .nav-tab {
+      min-height: 54px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: .75rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: .15rem;
+      padding: .35rem .12rem;
+    }
+    .nav-tab.active { color: var(--brand); background: var(--brand-soft); }
+    .account-header { display: flex; justify-content: space-between; align-items: flex-start; gap: .55rem; }
+    .account-header h2 { margin-bottom: .2rem; }
+    .account-header .btn-touch { flex: none; min-height: 40px; padding: .45rem .6rem; font-size: .8rem; }
+    .account-list-item { display: block; overflow-wrap: anywhere; }
+    .account-identity .kpi-sub { margin-top: .15rem; }
+    .account-actions { display: flex; gap: .45rem; margin-top: .55rem; }
+    .account-actions .btn-touch { flex: 1; min-height: 40px; padding: .45rem; font-size: .8rem; }
+    .account-feedback { margin: .5rem 0; padding: .55rem .65rem; border-radius: 8px; background: var(--well); color: var(--sub); font-size: .8rem; line-height: 1.4; }
+    .account-feedback[data-tone="ok"] { background: #e6f6ee; color: #10523b; }
+    .account-feedback[data-tone="bad"] { background: #fde9ed; color: #961a30; }
+    .account-editor-form { display: flex; flex-direction: column; gap: .45rem; margin-top: .55rem; }
+    .account-editor-form label { font-size: .78rem; font-weight: 650; color: var(--sub); }
+    .account-editor-form input:not([type="checkbox"]) { width: 100%; min-height: 42px; padding: .45rem .6rem; border: 1px solid var(--border); border-radius: 8px; }
+    .account-editor-form small { color: var(--muted); font-size: .74rem; }
+    .account-status { display: flex; align-items: center; gap: .5rem; }
+    .account-form-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .3rem; }
+    .app-toast {
+      position: fixed;
+      z-index: 1000;
+      left: 50%;
+      bottom: calc(5.5rem + env(safe-area-inset-bottom));
+      width: min(32rem, calc(100vw - 1.5rem));
+      transform: translateX(-50%);
+      padding: .8rem 1rem;
+      border: 1px solid #b9dfcd;
+      border-radius: 12px;
+      background: #e6f6ee;
+      color: #10523b;
+      box-shadow: 0 12px 32px rgb(15 34 25 / 18%);
+      font-size: .88rem;
+      line-height: 1.4;
+      text-align: center;
+    }
+    .app-toast[data-tone="error"] { border-color: #f0c4cb; background: #fde9ed; color: #961a30; }
+    .app-toast[data-tone="info"] { border-color: #bfdaef; background: #e8f3fc; color: #174b70; }
+    .app-toast[hidden] { display: none; }
+  </style>
+  <script>
+    const mobileDevice = window.matchMedia('(max-width: 760px)').matches ||
+      (window.innerWidth < 1200 &&
+        ((navigator.userAgentData && navigator.userAgentData.mobile === true) ||
+          /Android|iPhone|iPod|Mobile/i.test(navigator.userAgent)));
+    if (!mobileDevice) {
+      window.location.replace('/');
+    }
+  </script>
+  <script src="/mobile.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <div class="title-wrap">
+        <h1>Nhà kính IoT</h1>
+        <p id="m-updated">Đang kết nối máy chủ…</p>
+      </div>
+    </div>
+    <div class="header-badges">
+      <span class="pill" id="m-role" data-tone="warn">Chờ xác thực</span>
+      <span class="pill" id="m-fresh" data-tone="warn">Chờ số đo</span>
+      <span class="pill" id="m-broker">MQTT: —</span>
+      <span class="pill mono" id="m-rtt">RTT: — ms</span>
+    </div>
+    <div class="toolbar">
+      <select id="m-device" aria-label="Chọn trạm cảm biến" disabled>
+        <option value="node01">node01 · Trạm điều khiển chính</option>
+        <option value="node02">node02 · Trạm đo dự phòng</option>
+      </select>
+      <button type="button" class="btn-ghost" id="m-logout" hidden>Đăng xuất</button>
+    </div>
+  </header>
+
+  <div class="alert-banner" id="m-banner" data-tone="warn" role="status">
+    Đang kiểm tra phiên đăng nhập và đồng bộ trạng thái nhà kính…
+  </div>
+
+  <main id="m-main" hidden>
+    <!-- TAB 1: GIÁM SÁT -->
+    <section class="view-section" id="view-monitor">
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">Nhiệt độ</div>
+          <div class="kpi-num temp" id="m-temp">—</div>
+          <p class="kpi-sub" id="m-temp-sub">Chờ dữ liệu</p>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Độ ẩm không khí</div>
+          <div class="kpi-num hum" id="m-hum">—</div>
+          <p class="kpi-sub" id="m-hum-sub">Chờ dữ liệu</p>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Cảm biến mưa (YL-83)</div>
+          <div class="kpi-num" id="m-rain" style="font-size:1.2rem">—</div>
+          <p class="kpi-sub" id="m-rain-sub">ADC: —</p>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Máy bơm &amp; FSM</div>
+          <div class="kpi-num" id="m-pump" style="font-size:1.2rem">—</div>
+          <p class="kpi-sub" id="m-pump-sub">Chế độ: —</p>
+        </div>
+      </div>
+
+      <article class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.45rem">
+          <h2 style="margin:0">Diễn biến Nhiệt độ &amp; Độ ẩm</h2>
+          <button type="button" class="seg-btn" id="m-export-csv" style="flex:none;min-height:30px;padding:0 .6rem">Xuất CSV</button>
+        </div>
+        <div class="seg-row">
+          <button type="button" class="seg-btn" data-min="15">15 phút</button>
+          <button type="button" class="seg-btn active" data-min="30">30 phút</button>
+          <button type="button" class="seg-btn" data-min="60">60 phút</button>
+        </div>
+        <canvas id="m-chart" width="480" height="175"></canvas>
+        <p class="kpi-sub" id="m-chart-caption" style="margin-top:.4rem">Đỏ: Nhiệt độ (°C) · Xanh: Độ ẩm (%RH). Khoảng đứt nét phản ánh mẫu lỗi/mất cập nhật.</p>
+      </article>
+    </section>
+
+    <!-- TAB 2: ĐIỀU KHIỂN -->
+    <section class="view-section" id="view-control" hidden>
+      <article class="card">
+        <h2>Điều khiển Máy bơm an toàn (cmd_id ↔ ACK)</h2>
+        <div class="action-grid">
+          <button type="button" class="btn-touch primary" id="btn-start">BẬT BƠM (START)</button>
+          <button type="button" class="btn-touch danger" id="btn-stop">DỪNG KHẨN (STOP)</button>
+        </div>
+        <button type="button" class="btn-touch warn" id="btn-reset" style="width:100%;margin-top:.55rem">MỞ KHÓA LỖI AN TOÀN (RESET FAULT)</button>
+
+        <div class="ack-box" id="m-ack-box">
+          <strong>Trạng thái vòng lệnh:</strong> Sẵn sàng gửi lệnh.<br>
+          <span class="mono" id="m-ack-detail">cmd_id: —</span>
+        </div>
+
+        <div class="field-row">
+          <div>
+            <label for="in-limit">Hạn chạy (3–300s)</label>
+            <input id="in-limit" type="number" min="3" max="300" value="30">
+          </div>
+          <div>
+            <label for="in-duty">Công suất PWM (%)</label>
+            <input id="in-duty" type="number" min="10" max="100" value="75">
+          </div>
+          <button type="button" class="btn-apply" id="btn-apply-pump">Áp dụng</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Đèn chiếu sáng &amp; Còi báo hiệu tại vườn</h2>
+        <div class="seg-row">
+          <button type="button" class="btn-touch" data-cmd="STRIP_ON" style="flex:1">Đèn: Bật</button>
+          <button type="button" class="btn-touch" data-cmd="STRIP_BLINK" style="flex:1">Nhấp nháy</button>
+          <button type="button" class="btn-touch" data-cmd="STRIP_OFF" style="flex:1">Đèn: Tắt</button>
+        </div>
+        <div class="seg-row" style="margin-bottom:0">
+          <button type="button" class="btn-touch" data-cmd="BUZZER" style="flex:1">Còi: Bíp</button>
+          <button type="button" class="btn-touch" data-cmd="MELODY" style="flex:1">Phát nhạc</button>
+          <button type="button" class="btn-touch" data-cmd="BUZZER_OFF" style="flex:1">Tắt còi</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- TAB 3: LỊCH TƯỚI -->
+    <section class="view-section" id="view-auto" hidden>
+      <article class="card">
+        <h2>Chế độ vận hành hiện tại</h2>
+        <div class="kpi-num" id="m-mode-status" style="font-size:1.2rem">—</div>
+        <p class="kpi-sub" id="m-threshold-status">Ngưỡng tưới tự động: —</p>
+      </article>
+
+      <article class="card">
+        <h2>Lịch tưới hằng ngày (UTC+7)</h2>
+        <p class="kpi-sub" id="m-sched-note" style="margin-bottom:.55rem">Chỉ được xem lịch tưới.</p>
+        <div class="field-row" style="margin-bottom:.6rem" data-permission="schedule.write" hidden>
+          <div>
+            <label for="in-sched-time">Giờ (HH:MM)</label>
+            <input id="in-sched-time" type="time" value="06:30">
+          </div>
+          <div>
+            <label for="in-sched-dur">Thời lượng (s)</label>
+            <input id="in-sched-dur" type="number" min="3" max="300" value="15">
+          </div>
+          <button type="button" class="btn-apply" id="btn-add-sched">Thêm</button>
+        </div>
+        <ul class="list-clean" id="m-sched-list">
+          <li class="list-item">Đang tải danh sách lịch tưới…</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- TAB 4: NHẬT KÝ & ĐỒNG BỘ -->
+    <section class="view-section" id="view-logs" hidden>
+      <article class="card">
+        <h2>Thống kê Kết nối Đa nền tảng</h2>
+        <p class="kpi-sub" id="m-net-stats">Nền tảng: mobile-pwa · Độ trễ API trung bình: — ms</p>
+        <p class="kpi-sub" style="margin-top:.4rem">
+          <a href="/ca.crt" style="color:var(--brand);font-weight:700">Tải chứng chỉ CA gốc (ca.crt)</a> để tin cậy kết nối HTTPS trên điện thoại.
+        </p>
+      </article>
+
+      <article class="card">
+        <h2>Nhật ký Lệnh Đồng bộ Máy chủ (/api/commands)</h2>
+        <ul class="list-clean" id="m-cmd-list">
+          <li class="list-item">Chưa có lệnh điều khiển nào.</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- TAB 5: QUẢN TRỊ -->
+    <section class="view-section" id="view-admin" hidden>
+      <article class="card" data-permission="mode.write" hidden>
+        <h2>Thay đổi chế độ vận hành</h2>
+        <div class="seg-row">
+          <button type="button" class="seg-btn" data-mode="manual">Thủ công</button>
+          <button type="button" class="seg-btn" data-mode="auto">Tự động</button>
+          <button type="button" class="seg-btn" data-mode="schedule">Theo lịch</button>
+        </div>
+      </article>
+      <article class="card" data-permission="thresholds.write" hidden>
+        <h2>Ngưỡng tự động</h2>
+        <div class="field-row">
+          <div>
+            <label for="in-start-t">Ngưỡng bật (°C)</label>
+            <input id="in-start-t" type="number" step="0.5" value="32">
+          </div>
+          <div>
+            <label for="in-stop-t">Ngưỡng tắt (°C)</label>
+            <input id="in-stop-t" type="number" step="0.5" value="30">
+          </div>
+          <button type="button" class="btn-apply" id="btn-save-thresh">Lưu</button>
+        </div>
+      </article>
+      <article class="card" data-permission="backup.run" hidden>
+        <h2>Sao lưu dữ liệu</h2>
+        <button type="button" class="btn-touch primary" id="btn-backup" style="width:100%">Sao lưu ngay</button>
+        <p class="kpi-sub mono" id="m-backup-info" style="margin-top:.5rem;word-break:break-all">Chưa chạy sao lưu trong phiên này.</p>
+      </article>
+      <article class="card" data-permission="accounts.read" hidden>
+        <div class="account-header">
+          <div>
+            <h2>Quản lý tài khoản</h2>
+            <p class="kpi-sub">Tạo và quản lý tài khoản người vận hành.</p>
+          </div>
+          <button type="button" class="btn-touch primary" id="m-account-add" data-permission="accounts.write" hidden>+ Thêm</button>
+        </div>
+        <p class="account-feedback" id="m-accounts-feedback" role="status" hidden></p>
+        <ul class="list-clean" id="m-account-list">
+          <li class="list-item">Đang tải tài khoản…</li>
+        </ul>
+      </article>
+      <article class="card" id="m-account-editor" hidden aria-labelledby="m-account-editor-title">
+        <h2 id="m-account-editor-title">Thêm tài khoản</h2>
+        <p class="kpi-sub" id="m-account-editor-desc">Tạo tài khoản người vận hành mới.</p>
+        <form class="account-editor-form" id="m-account-form">
+          <label for="m-account-username">Tên đăng nhập</label>
+          <input id="m-account-username" name="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{2,31}" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <small>3–32 ký tự, gồm chữ, số, dấu chấm, gạch dưới và gạch ngang.</small>
+          <label for="m-account-password">Mật khẩu</label>
+          <input id="m-account-password" name="password" type="password" required minlength="10" maxlength="128" autocomplete="new-password">
+          <small id="m-account-password-help">Ít nhất 10 ký tự.</small>
+          <div><strong>Vai trò:</strong> Người vận hành</div>
+          <label class="account-status" id="m-account-status-field" hidden>
+            <input type="checkbox" id="m-account-enabled" checked>
+            Cho phép đăng nhập
+          </label>
+          <p class="account-feedback" id="m-account-form-feedback" role="status" hidden></p>
+          <div class="account-form-actions">
+            <button type="submit" class="btn-touch primary" id="m-account-save">Lưu</button>
+            <button type="button" class="btn-touch" id="m-account-cancel">Hủy</button>
+          </div>
+        </form>
+      </article>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" id="m-navigation" aria-label="Điều hướng di động" hidden>
+    <button type="button" class="nav-tab active" data-view="view-monitor" aria-current="page"><span aria-hidden="true">📊</span><span>Giám sát</span></button>
+    <button type="button" class="nav-tab" data-view="view-control"><span aria-hidden="true">🎛️</span><span>Điều khiển</span></button>
+    <button type="button" class="nav-tab" data-view="view-auto"><span aria-hidden="true">⏱️</span><span>Lịch tưới</span></button>
+    <button type="button" class="nav-tab" data-view="view-logs"><span aria-hidden="true">📋</span><span>Nhật ký</span></button>
+    <button type="button" class="nav-tab" id="m-admin-nav" data-view="view-admin" hidden><span aria-hidden="true">⚙️</span><span>Quản trị</span></button>
+  </nav>
+  <div id="app-toast" class="app-toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+</body>
+</html>

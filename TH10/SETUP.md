@@ -54,10 +54,12 @@ powershell -ExecutionPolicy Bypass -File .\TH10\scripts\start_system.ps1 -Broker
 ```
 
 Script tự động:
-1. Yêu cầu nhập ẩn mật khẩu `ingest-service`, `control-service` và 2 Bearer token (`operator`, `admin` tối thiểu 24 ký tự) nếu chưa đặt trong biến môi trường.
+1. Yêu cầu nhập ẩn mật khẩu `ingest-service`, `control-service` và 2 Bearer token (`operator`, `admin` tối thiểu 24 ký tự) nếu chưa đặt trong biến môi trường. Khi khởi tạo cơ sở dữ liệu tài khoản lần đầu, nhập thêm `TH10_ADMIN_PASSWORD` và `TH10_OPERATOR_PASSWORD` khác nhau (10–128 ký tự). Tên đăng nhập mặc định là `admin` và `operator`, có thể cấu hình bằng `TH10_ADMIN_USERNAME` và `TH10_OPERATOR_USERNAME` trước lần khởi tạo.
 2. Khởi chạy container Mosquitto TLS + ACL ở cổng `8883` (`TZ=Asia/Ho_Chi_Minh`).
 3. Khởi chạy bộ thu đa node `TH5/ingest_service.py` (`--topic "sv23110186/+/telemetry"`) ghi vào SQLite WAL `TH10/data/greenhouse.db`.
 4. Khởi chạy máy chủ trung tâm `TH10/services/hub_server.py` phục vụ Dashboard web tại `https://127.0.0.1:8443/` (hoặc thêm `-InsecureHttp -HubPort 8060` nếu muốn mở nhanh `http://127.0.0.1:8060/` trên trình duyệt cục bộ không cảnh báo chứng chỉ tự ký, trong khi MQTT vẫn mã hóa TLS `8883`).
+
+Đăng nhập Web bằng tên tài khoản và mật khẩu đã tạo. Quản trị viên quản lý tài khoản vận hành trong tab **Tài khoản**. Quyền vận hành được giới hạn tại cả giao diện và API. Hồ sơ tài khoản lưu trong `TH10/data/accounts.db`; cần bảo quản riêng khi chuyển máy hoặc sao lưu. Các Bearer token vẫn được dùng để xác thực API cho những phần mềm khách đã tích hợp.
 
 ## 5. Kiểm tra tự động tầng phần mềm
 
